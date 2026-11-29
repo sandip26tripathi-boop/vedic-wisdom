@@ -136,9 +136,9 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full backdrop-blur-xl bg-[#FAF9F6]/95 dark:bg-[#0B0F19]/95 border-b border-[#D4AF37]/25 shadow-xs transition-colors duration-300">
+    <header className="sticky top-0 z-50 w-full backdrop-blur-xl bg-[#FAF6F0]/95 dark:bg-[#150B0E]/95 border-b border-[#EAE0D2] dark:border-[#38161D] shadow-xs transition-colors duration-300">
       {/* Top Advisory Hotline Ticker */}
-      <div className="w-full bg-gradient-to-r from-[#0B0F19] via-[#1E293B] to-[#0B0F19] text-[#F3E5AB] text-xs py-1 px-3 sm:px-4 border-b border-[#D4AF37]/30">
+      <div className="w-full bg-gradient-to-r from-[#4A0E17] via-[#5A111C] to-[#360910] text-[#FAF6F0] text-xs py-1 px-3 sm:px-4 border-b border-[#D4AF37]/30">
         <div className="max-w-7xl mx-auto flex items-center justify-between text-[11px] sm:text-xs gap-2">
           <div className="flex items-center space-x-2 min-w-0 flex-1">
             <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
@@ -156,14 +156,14 @@ export const Header: React.FC<HeaderProps> = ({
 
           <div className="hidden sm:flex items-center space-x-3 shrink-0">
             <a 
-              href="https://wa.me/919009448601" 
+              href="https://wa.me/919039757766" 
               target="_blank" 
               rel="noopener noreferrer" 
-              aria-label="Direct WhatsApp contact (+91 90094 48601)"
+              aria-label="Direct WhatsApp contact (+91 9039757766)"
               className="text-[#F3E5AB] hover:text-white transition-colors flex items-center space-x-1 font-mono text-[11px]"
             >
               <span>WhatsApp:</span>
-              <strong className="underline">+91 90094 48601</strong>
+              <strong className="underline">+91 9039757766</strong>
             </a>
           </div>
         </div>
@@ -322,6 +322,19 @@ export const Header: React.FC<HeaderProps> = ({
               <GraduationCap className="w-3.5 h-3.5 text-emerald-500" />
               <span>{t.nav.academy}</span>
             </button>
+
+            {/* AstroVastu AI Pro Direct Launch */}
+            <a 
+              href="/astrovastu"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-purple-700 via-indigo-600 to-amber-600 hover:from-purple-600 hover:to-amber-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-purple-900/30 transition-transform hover:scale-105"
+              title="AstroVastu AI Pro - Enterprise Vedic Ephemeris & Gemini 2.5 Flash Suite"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#fbbf24] animate-pulse" />
+              <span>AstroVastu AI Pro</span>
+              <span className="text-[9px] bg-amber-400 text-slate-950 px-1 py-0.2 rounded font-black">PRO</span>
+            </a>
 
             {/* 5. More ▾ Dropdown (KP CIL, Shubh Muhurta, Numerology, Leadership, FAQ, AI Copilot) */}
             <div 
@@ -500,11 +513,22 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             </div>
 
+            {/* Mobile Language Switcher Button */}
+            <button
+              type="button"
+              onClick={() => onLanguageChange(currentLang === 'en' ? 'hi' : 'en')}
+              className="md:hidden min-h-[40px] px-2.5 py-1 text-xs font-bold rounded-xl text-[#4A0E17] dark:text-[#E0A96D] bg-[#4A0E17]/10 dark:bg-[#D4AF37]/15 border border-[#4A0E17]/25 dark:border-[#D4AF37]/30 shadow-2xs transition-colors cursor-pointer"
+              title="Toggle Hindi / English"
+              aria-label="Toggle language"
+            >
+              {currentLang === 'en' ? 'हिन्दी' : 'EN'}
+            </button>
+
             {/* Theme Toggle (Day / Night Mode) - Mobile Header Icon Button */}
             <button
               type="button"
               onClick={onThemeToggle}
-              className="sm:hidden min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl text-slate-800 dark:text-slate-100 bg-white/90 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 shadow-2xs transition-colors cursor-pointer"
+              className="sm:hidden min-h-[40px] min-w-[40px] flex items-center justify-center p-2 rounded-xl text-slate-800 dark:text-slate-100 bg-white/90 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 shadow-2xs transition-colors cursor-pointer"
               title={currentTheme === 'dark' ? (currentLang === 'en' ? 'Switch to Day Mode' : 'दिन मोड करें') : (currentLang === 'en' ? 'Switch to Night Mode' : 'रात मोड करें')}
               aria-label="Toggle Day and Night Mode"
             >
@@ -840,6 +864,21 @@ export const Header: React.FC<HeaderProps> = ({
               </span>
               <ArrowRight className="w-3.5 h-3.5 text-[#D4AF37]" />
             </button>
+
+            {/* AstroVastu AI Pro Mobile Button */}
+            <a
+              href="/astrovastu"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileMenuOpen(false)}
+              className="min-h-[44px] text-left py-2.5 px-3 rounded-xl font-bold text-white bg-gradient-to-r from-purple-700 via-indigo-600 to-amber-600 flex items-center justify-between cursor-pointer shadow-md shadow-purple-900/20"
+            >
+              <span className="flex items-center space-x-2.5">
+                <Sparkles className="w-4 h-4 text-amber-300" />
+                <span>AstroVastu AI Pro Suite</span>
+              </span>
+              <span className="text-[10px] bg-amber-400 text-slate-950 font-black px-1.5 py-0.5 rounded">NEW AI</span>
+            </a>
 
             {/* 1. Astrology */}
             <button

@@ -57,8 +57,8 @@ export const Footer: React.FC<FooterProps> = ({
   };
 
   const statutoryDisclaimerText = isHi
-    ? "अस्वीकरण: परामर्श एवं वास्तु रिपोर्ट प्राचीन भारतीय प्रेक्षणात्मक शास्त्रों पर आधारित पारंपरिक मार्गदर्शक पद्धतियां हैं। ये केवल व्यक्तिगत, दिशात्मक और गृह-सज्जा योजना हेतु अभिप्रेत हैं। ये किसी भी प्रकार से प्रमाणित चिकित्सा, मनोवैज्ञानिक, कानूनी, वित्तीय अथवा लाइसेंस प्राप्त सिविल इंजीनियरिंग सलाह का विकल्प नहीं हैं। प्रत्येक व्यक्ति का अनुभव व दृष्टिकोण भिन्न हो सकता है।"
-    : "Disclaimer: Consultations and spatial reports are traditional advisory practices rooted in classical Indian observational sciences. They are intended solely for personal, directional, and architectural planning. They do not substitute for certified medical, psychological, legal, financial, or licensed structural engineering advice. Individual perspectives and experiences may vary.";
+    ? "अस्वीकरण: वास्तु शास्त्र प्राचीन भारतीय प्रेक्षणात्मक स्थापत्य एवं दिशा-विज्ञान पर आधारित एक पारंपरिक ज्ञान प्रणाली है और यह वैज्ञानिक रूप से सिद्ध नहीं है। यह केवल व्यक्तिगत, दिशात्मक और गृह-सज्जा योजना हेतु पारंपरिक मार्गदर्शक पद्धति है। यह किसी भी प्रकार से प्रमाणित सिविल इंजीनियरिंग, आर्किटेक्चरल, चिकित्सा अथवा कानूनी सलाह का विकल्प नहीं है। प्रत्येक व्यक्ति का अनुभव व दृष्टिकोण भिन्न हो सकता है।"
+    : "Disclaimer: Vastu Shastra is a traditional knowledge system and cultural advisory practice rooted in ancient Indian spatial geometry; it is not scientifically proven or a substitute for licensed architectural, structural engineering, medical, or legal advice. Consultations and spatial reports are intended solely for personal, directional, and traditional planning purposes.";
 
   return (
     <footer 
@@ -94,15 +94,21 @@ export const Footer: React.FC<FooterProps> = ({
                 : "Founded on empirical research, non-demolition metallic energy strip boundary alignment, and classical KP cuspal interlinks. Zero fear-mongering and zero structural demolition."}
             </p>
 
-            <div className="pt-2 text-xs text-slate-400 space-y-1.5">
+            <div className="pt-2 text-xs text-slate-400 space-y-2">
               <div className="flex items-center space-x-2 text-slate-300">
                 <MapPin className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                 <span>Central Advisory Desk: Bhopal, MP, India</span>
               </div>
               <div className="flex items-center space-x-2 text-slate-300">
-                <Phone className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <a href="https://wa.me/919009448601" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-400">
-                  Direct WhatsApp: +91 90094 48601
+                <Phone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <a href="https://wa.me/919039757766" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-300 font-medium">
+                  Mobile / WhatsApp: +91 9039757766
+                </a>
+              </div>
+              <div className="flex items-center space-x-2 text-slate-300">
+                <Mail className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+                <a href="mailto:ask.sandeepktripathi@gmail.com" className="hover:text-amber-300 font-medium">
+                  Email: ask.sandeepktripathi@gmail.com
                 </a>
               </div>
             </div>
@@ -383,12 +389,12 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
 
         {/* DYNAMIC COPYRIGHT & ATTRIBUTION */}
-        <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
+        <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-3">
           <div>
-            © 2026 <span className="text-slate-300 font-semibold">Vedic Wisdom</span>. {isHi ? "सर्वाधिकार सुरक्षित।" : "All rights reserved."}
+            © 2026 <span className="text-amber-200 font-semibold">Vedic Wisdom – AI Vastu Pro</span>. {isHi ? "सर्वाधिकार सुरक्षित।" : "All rights reserved."}
           </div>
-          <div className="text-[11px] text-slate-500">
-            M.Sc. Mathematics Research Lineage | Classical KP & Spatial Alignment
+          <div className="text-[11px] text-amber-300/90 font-medium">
+            Developed by Sandeep K. Tripathi — Astro-Vastu Researcher & Business Consultant
           </div>
         </div>
 

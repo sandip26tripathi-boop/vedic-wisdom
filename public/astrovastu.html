@@ -1,0 +1,3034 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>AstroVastu AI Pro | Enterprise AI Vedic Astrology & Energy Vastu Suite</title>
+  <meta name="description" content="Enterprise-grade AI Vedic Astrology and Energy Vastu platform powered by Astronomy Engine, KP Sub-Lord calculations, and Google Gemini 2.5 Flash." />
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%230B0F19' stroke='%23D4AF37' stroke-width='3'/%3E%3Cpolygon points='50,14 84,76 16,76' fill='none' stroke='%23D4AF37' stroke-width='2.5'/%3E%3Cpolygon points='50,86 84,24 16,24' fill='none' stroke='%238B5CF6' stroke-width='2'/%3E%3Ccircle cx='50' cy='50' r='8' fill='%23D4AF37'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            astro: {
+              950: '#070514',
+              900: '#0d0a21',
+              850: '#130e30',
+              800: '#1a1343',
+              700: '#2b1e6e',
+              600: '#4c349e',
+              500: '#734ed9',
+              400: '#9b7bf0',
+              300: '#c5b1f8',
+              200: '#ded3fc',
+              100: '#efe9fd',
+              50: '#f8f6fe',
+            },
+            gold: {
+              300: '#fde68a',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              accent: '#D4AF37'
+            }
+          },
+          fontFamily: {
+            cinzel: ['Cinzel', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            hindi: ['Tiro Devanagari Hindi', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Astronomy Engine JS (astronomy-engine@2.1.19) -->
+  <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+  <!-- Marked.js for Markdown Rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 12, 41, 0.2);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(212, 175, 55, 0.6);
+    }
+
+    /* Kundli SVG Interactive Styling */
+    .kundli-house {
+      transition: all 0.25s ease-in-out;
+      cursor: pointer;
+    }
+    .kundli-house:hover {
+      fill: rgba(139, 92, 246, 0.28) !important;
+      stroke: #fbbf24 !important;
+      stroke-width: 2.5px;
+    }
+
+    /* Glowing Pulsing Animations */
+    @keyframes cosmic-pulse {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.05); }
+    }
+    .cosmic-glow {
+      animation: cosmic-pulse 6s infinite ease-in-out;
+    }
+
+    /* Print Stylesheet for Saving PDF / Printing Dossier */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .no-print, header, #chatPanel, #intakeSection, #modalApiKey, #modalCredits, #modalHouseDetail, .tab-buttons {
+        display: none !important;
+      }
+      #printDossierHeader {
+        display: block !important;
+      }
+      #mainContentGrid {
+        display: block !important;
+      }
+      .chart-container, .analysis-container {
+        page-break-inside: avoid;
+        margin-bottom: 2rem;
+      }
+      svg {
+        max-width: 380px !important;
+        margin: 0 auto;
+      }
+      .print-card {
+        border: 1px solid #d1d5db !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 dark:bg-astro-950 text-slate-800 dark:text-slate-100 min-h-screen font-sans transition-colors duration-200 selection:bg-purple-500/30 selection:text-gold-accent flex flex-col">
+
+  <!-- Ambient Cosmic Gradient Background Overlay -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-40 dark:opacity-60">
+    <div class="absolute -top-[20%] -left-[10%] w-[50vw] h-[50vw] rounded-full bg-gradient-to-br from-purple-700/20 via-indigo-800/10 to-transparent blur-3xl cosmic-glow"></div>
+    <div class="absolute top-[40%] -right-[15%] w-[45vw] h-[45vw] rounded-full bg-gradient-to-bl from-amber-600/15 via-purple-900/10 to-transparent blur-3xl cosmic-glow" style="animation-delay: -3s;"></div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- TOP NAVIGATION HEADER -->
+  <!-- ========================================================================= -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/80 dark:bg-astro-900/85 border-b border-purple-200/50 dark:border-purple-900/40 shadow-sm transition-all duration-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      
+      <!-- Brand & Title -->
+      <div class="flex items-center space-x-3">
+        <a href="/" class="group flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-700 via-indigo-600 to-amber-500 p-0.5 shadow-md shadow-purple-900/30 flex items-center justify-center transition-transform group-hover:scale-105">
+            <div class="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center">
+              <i class="fa-solid fa-dharmachakra text-gold-accent text-lg"></i>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="font-cinzel text-lg sm:text-xl font-bold tracking-tight bg-gradient-to-r from-purple-700 via-indigo-500 to-amber-600 dark:from-purple-200 dark:via-purple-100 dark:to-gold-accent bg-clip-text text-transparent">
+                AstroVastu <span class="text-gold-accent font-black">AI Pro</span>
+              </span>
+              <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-100 text-purple-800 dark:bg-purple-950/80 dark:text-purple-300 border border-purple-300 dark:border-purple-800">
+                Enterprise v2.5
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-purple-300/70 hidden sm:block">
+              Astronomical Vedic Ephemeris & Spatial Vastu Engine
+            </p>
+          </div>
+        </a>
+      </div>
+
+      <!-- Center: Live Astronomical Clock & Sidereal Status -->
+      <div class="hidden xl:flex items-center space-x-4 px-3 py-1.5 rounded-full bg-purple-50/80 dark:bg-astro-850/80 border border-purple-200/60 dark:border-purple-800/40 text-xs">
+        <div class="flex items-center space-x-1.5 text-slate-600 dark:text-purple-200">
+          <i class="fa-regular fa-clock text-gold-accent text-[11px]"></i>
+          <span class="font-medium">UTC:</span>
+          <span id="liveUtcClock" class="font-mono text-purple-600 dark:text-purple-300">--:--:--</span>
+        </div>
+        <span class="text-slate-300 dark:text-purple-800">|</span>
+        <div class="flex items-center space-x-1.5 text-slate-600 dark:text-purple-200">
+          <i class="fa-solid fa-earth-americas text-purple-500 text-[11px]"></i>
+          <span class="font-medium">IST:</span>
+          <span id="liveIstClock" class="font-mono text-purple-600 dark:text-purple-300">--:--:--</span>
+        </div>
+      </div>
+
+      <!-- Right Controls: Token Wallet, Language, Theme, API Key, Print -->
+      <div class="flex items-center space-x-2 sm:space-x-3">
+        
+        <!-- Simulated Token Wallet / AstroCredits -->
+        <button id="btnCreditModal" title="Click to view AstroCredits or top-up" class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700/50 text-amber-700 dark:text-amber-300 text-xs font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/40 transition">
+          <i class="fa-solid fa-coins text-gold-accent text-sm"></i>
+          <span id="headerCreditsCount">5,000</span>
+          <span class="text-[10px] opacity-75 hidden sm:inline">Credits</span>
+        </button>
+
+        <!-- Bilingual Switcher: EN / HI -->
+        <div class="flex items-center rounded-lg p-0.5 bg-slate-200/80 dark:bg-astro-850 border border-slate-300 dark:border-purple-800/60 text-xs font-semibold">
+          <button id="langBtnEn" class="px-2 py-1 rounded-md bg-purple-600 text-white shadow-sm transition">
+            EN
+          </button>
+          <button id="langBtnHi" class="px-2 py-1 rounded-md text-slate-600 dark:text-purple-300 hover:text-purple-600 dark:hover:text-white transition">
+            हिन्दी
+          </button>
+        </div>
+
+        <!-- Gemini API Key Modal Trigger -->
+        <button id="btnOpenApiKeyModal" title="Configure Google Gemini API Key" class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-purple-50 dark:bg-astro-800/80 border border-purple-200 dark:border-purple-700/60 text-purple-700 dark:text-purple-200 text-xs font-medium hover:border-gold-accent transition">
+          <i class="fa-solid fa-key text-gold-accent text-xs"></i>
+          <span class="hidden md:inline">API Key</span>
+          <span id="apiKeyStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        </button>
+
+        <!-- Dark / Light Mode Toggle -->
+        <button id="btnThemeToggle" title="Toggle Light / Dark Mode" class="w-9 h-9 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-astro-800 border border-slate-200 dark:border-purple-800/60 text-slate-600 dark:text-purple-300 hover:text-gold-accent transition">
+          <i id="themeIcon" class="fa-solid fa-moon"></i>
+        </button>
+
+        <!-- Print / PDF Report Button -->
+        <button id="btnPrintReport" title="Print or Save PDF Astrological Dossier" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-purple-700 to-indigo-600 text-white text-xs font-semibold hover:from-purple-600 hover:to-indigo-500 shadow-md shadow-purple-900/20 transition">
+          <i class="fa-solid fa-file-pdf"></i>
+          <span class="hidden sm:inline">Dossier PDF</span>
+        </button>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- PRINT-ONLY DOSSIER HEADER -->
+  <!-- ========================================================================= -->
+  <div id="printDossierHeader" class="hidden p-6 border-b border-gray-300">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-bold font-cinzel text-purple-900">AstroVastu AI Pro</h1>
+        <p class="text-xs text-gray-600">Enterprise Classical Vedic Kundli & Panchamahabhutas Energy Vastu Dossier</p>
+      </div>
+      <div class="text-right text-xs text-gray-500">
+        <p id="printGeneratedDate">Generated on: </p>
+        <p>Ayanamsa: Chitrapaksha / Lahiri | Ephemeris: Astronomy Engine 2.1.19</p>
+      </div>
+    </div>
+    <div id="printUserSummary" class="mt-4 grid grid-cols-4 gap-2 text-xs bg-gray-50 p-3 rounded border border-gray-200">
+      <!-- Populated via JS -->
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MAIN APPLICATION CONTAINER -->
+  <!-- ========================================================================= -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 z-10">
+
+    <!-- HERO / BANNER ANNOUNCEMENT -->
+    <div class="rounded-2xl bg-gradient-to-r from-purple-900/30 via-indigo-900/20 to-purple-950/40 p-4 sm:p-5 border border-purple-500/20 backdrop-blur-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div class="flex items-center space-x-3.5">
+        <div class="w-10 h-10 rounded-xl bg-gold-accent/20 border border-gold-accent/40 flex items-center justify-center text-gold-accent shrink-0">
+          <i class="fa-solid fa-sparkles text-lg"></i>
+        </div>
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-purple-100 font-cinzel">
+            Precision Vedic Mathematical Engine & Gemini 2.5 Flash Astrological AI
+          </h2>
+          <p class="text-xs text-slate-600 dark:text-purple-300/80">
+            True Sidereal Lagna (LST), Planetary Positions, 249 KP Sub-Lords, Vimshottari Mahadasha/Antardasha & 16-Zone Energy Vastu.
+          </p>
+        </div>
+      </div>
+      
+      <!-- Quick Demo Persona Presets -->
+      <div class="flex items-center flex-wrap gap-2 text-xs">
+        <span class="text-slate-500 dark:text-purple-400 font-medium text-[11px]">Instant Demo:</span>
+        <button onclick="loadSamplePersona('delhi')" class="px-2.5 py-1 rounded-md bg-white/70 dark:bg-astro-800 border border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-200 hover:border-gold-accent transition">
+          🇮🇳 Delhi (1995)
+        </button>
+        <button onclick="loadSamplePersona('mumbai')" class="px-2.5 py-1 rounded-md bg-white/70 dark:bg-astro-800 border border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-200 hover:border-gold-accent transition">
+          🇮🇳 Mumbai (1988)
+        </button>
+        <button onclick="loadSamplePersona('london')" class="px-2.5 py-1 rounded-md bg-white/70 dark:bg-astro-800 border border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-200 hover:border-gold-accent transition">
+          🇬🇧 London (1992)
+        </button>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- USER INTAKE & GEOLOCATION FORM -->
+    <!-- ======================================================================= -->
+    <section id="intakeSection" class="rounded-2xl bg-white dark:bg-astro-900/90 border border-purple-200 dark:border-purple-900/50 shadow-lg p-5 sm:p-6 backdrop-blur-xl">
+      <div class="flex items-center justify-between pb-4 mb-4 border-b border-purple-100 dark:border-purple-900/40">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-950/80 flex items-center justify-center text-purple-600 dark:text-purple-300">
+            <i class="fa-solid fa-user-astronaut"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold font-cinzel text-slate-900 dark:text-white" data-i18n="intake_title">
+              Client Birth Particulars & Geolocation
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-purple-300/70" data-i18n="intake_subtitle">
+              Calculates Greenwich Mean Sidereal Time (GMST) and True Sidereal Ascendant (Chitra Paksha / Lahiri)
+            </p>
+          </div>
+        </div>
+        <div class="text-[11px] text-purple-600 dark:text-gold-accent font-semibold flex items-center space-x-1">
+          <i class="fa-solid fa-satellite-dish"></i>
+          <span>OSM Nominatim Active</span>
+        </div>
+      </div>
+
+      <form id="kundliForm" onsubmit="event.preventDefault(); handleComputeKundli();" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        
+        <!-- Full Name -->
+        <div class="space-y-1">
+          <label class="block text-xs font-semibold text-slate-700 dark:text-purple-200" data-i18n="label_name">
+            Full Name
+          </label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+              <i class="fa-regular fa-user text-xs"></i>
+            </span>
+            <input type="text" id="intakeName" required value="Aarav Sharma"
+              class="w-full pl-8 pr-3 py-2 text-xs rounded-lg bg-slate-50 dark:bg-astro-850 border border-slate-200 dark:border-purple-800/60 focus:outline-none focus:ring-2 focus:ring-purple-500 text-slate-800 dark:text-white" />
+          </div>
+        </div>
+
+        <!-- Date of Birth -->
+        <div class="space-y-1">
+          <label class="block text-xs font-semibold text-slate-700 dark:text-purple-200" data-i18n="label_dob">
+            Date of Birth
+          </label>
+          <div class="relative">
+            <input type="date" id="intakeDob" required value="1995-10-15"
+              class="w-full px-3 py-2 text-xs rounded-lg bg-slate-50 dark:bg-astro-850 border border-slate-200 dark:border-purple-800/60 focus:outline-none focus:ring-2 focus:ring-purple-500 text-slate-800 dark:text-white" />
+          </div>
+        </div>
+
+        <!-- Time of Birth -->
+        <div class="space-y-1">
+          <label class="block text-xs font-semibold text-slate-700 dark:text-purple-200" data-i18n="label_tob">
+            Time of Birth (24h)
+          </label>
+          <div class="relative">
+            <input type="time" step="1" id="intakeTob" required value="14:30:00"
+              class="w-full px-3 py-2 text-xs rounded-lg bg-slate-50 dark:bg-astro-850 border border-slate-200 dark:border-purple-800/60 focus:outline-none focus:ring-2 focus:ring-purple-500 text-slate-800 dark:text-white" />
+          </div>
+        </div>
+
+        <!-- Time Zone Dropdown -->
+        <div class="space-y-1">
+          <label class="block text-xs font-semibold text-slate-700 dark:text-purple-200" data-i18n="label_tz">
+            Time Zone Offset
+          </label>
+          <select id="intakeTz"
+            class="w-full px-3 py-2 text-xs rounded-lg bg-slate-50 dark:bg-astro-850 border border-slate-200 dark:border-purple-800/60 focus:outline-none focus:ring-2 focus:ring-purple-500 text-slate-800 dark:text-white">
+            <option value="5.5" selected>IST (+05:30) - India, Sri Lanka</option>
+            <option value="0.0">UTC / GMT (+00:00) - London, Reykjavik</option>
+            <option value="1.0">CET (+01:00) - Paris, Berlin, Rome</option>
+            <option value="2.0">EET (+02:00) - Cairo, Athens, Helsinki</option>
+            <option value="3.0">AST (+03:00) - Riyadh, Doha, Moscow</option>
+            <option value="4.0">GST (+04:00) - Dubai, Abu Dhabi</option>
+            <option value="6.0">BST (+06:00) - Dhaka, Almaty</option>
+            <option value="7.0">ICT (+07:00) - Bangkok, Jakarta</option>
+            <option value="8.0">SGT (+08:00) - Singapore, Hong Kong</option>
+            <option value="9.0">JST (+09:00) - Tokyo, Seoul</option>
+            <option value="10.0">AEST (+10:00) - Sydney, Melbourne</option>
+            <option value="-5.0">EST (-05:00) - New York, Toronto</option>
+            <option value="-6.0">CST (-06:00) - Chicago, Houston</option>
+            <option value="-7.0">MST (-07:00) - Denver, Phoenix</option>
+            <option value="-8.0">PST (-08:00) - Los Angeles, San Francisco</option>
+          </select>
+        </div>
+
+        <!-- City Search Autocomplete (OpenStreetMap Nominatim) -->
+        <div class="space-y-1 relative">
+          <label class="block text-xs font-semibold text-slate-700 dark:text-purple-200" data-i18n="label_city">
+            City of Birth (OSM Search)
+          </label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+              <i class="fa-solid fa-location-dot text-xs text-purple-400"></i>
+            </span>
+            <input type="text" id="citySearchInput" autocomplete="off"
+              value="New Delhi, Delhi, India"
+              placeholder="Search city e.g. Mumbai, London..."
+              class="w-full pl-8 pr-7 py-2 text-xs rounded-lg bg-slate-50 dark:bg-astro-850 border border-slate-200 dark:border-purple-800/60 focus:outline-none focus:ring-2 focus:ring-purple-500 text-slate-800 dark:text-white" />
+            <span id="citySearchSpinner" class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-purple-400 hidden">
+              <i class="fa-solid fa-circle-notch fa-spin text-xs"></i>
+            </span>
+          </div>
+
+          <!-- Autocomplete Dropdown List -->
+          <div id="cityDropdown" class="absolute left-0 right-0 top-full mt-1 max-h-56 overflow-y-auto rounded-lg bg-white dark:bg-astro-850 border border-purple-200 dark:border-purple-700 shadow-xl z-50 hidden">
+            <!-- Populated via JS Nominatim fetch -->
+          </div>
+        </div>
+
+        <!-- Lat/Lon Hidden / Override Inputs -->
+        <input type="hidden" id="intakeLat" value="28.6139" />
+        <input type="hidden" id="intakeLon" value="77.2090" />
+        <input type="hidden" id="intakeCityDisplay" value="New Delhi, Delhi, India" />
+
+        <!-- Form Submit Bar -->
+        <div class="sm:col-span-2 lg:col-span-5 flex flex-col sm:flex-row items-center justify-between pt-2 gap-3">
+          <div class="text-xs text-slate-500 dark:text-purple-300/80 flex items-center space-x-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Target Coordinates:</span>
+            <span id="coordsDisplay" class="font-mono text-purple-600 dark:text-purple-300 font-semibold">28.6139° N, 77.2090° E</span>
+            <button type="button" onclick="toggleManualCoords()" class="text-[11px] underline text-slate-400 hover:text-purple-500">
+              Manual Override
+            </button>
+          </div>
+
+          <div id="manualCoordsRow" class="hidden flex items-center space-x-2 text-xs">
+            <input type="number" step="0.0001" id="manualLat" placeholder="Lat" class="w-20 px-2 py-1 rounded bg-slate-100 dark:bg-astro-800 text-xs border border-purple-700">
+            <input type="number" step="0.0001" id="manualLon" placeholder="Lon" class="w-20 px-2 py-1 rounded bg-slate-100 dark:bg-astro-800 text-xs border border-purple-700">
+            <button type="button" onclick="applyManualCoords()" class="px-2 py-1 rounded bg-purple-700 text-white text-[11px]">Apply</button>
+          </div>
+
+          <button type="submit" id="btnCalculate"
+            class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-700 via-indigo-600 to-amber-600 hover:from-purple-600 hover:to-amber-500 text-white font-bold text-xs shadow-lg shadow-purple-900/30 flex items-center justify-center space-x-2 transition transform hover:scale-[1.02] active:scale-[0.98]">
+            <i class="fa-solid fa-wand-magic-sparkles text-gold-accent"></i>
+            <span data-i18n="btn_compute">Compute Kundli & Vastu Matrix</span>
+          </button>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- ASTROLOGICAL SUMMARY STATUS CARDS -->
+    <!-- ======================================================================= -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+      
+      <!-- Lagna (Ascendant) Card -->
+      <div class="rounded-xl bg-white dark:bg-astro-900/80 border border-purple-200 dark:border-purple-900/40 p-4 shadow-sm backdrop-blur-md">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-purple-300">
+          <span class="font-medium" data-i18n="summary_lagna">Ascendant (Lagna)</span>
+          <i class="fa-solid fa-compass text-purple-400"></i>
+        </div>
+        <div class="mt-2 flex items-baseline justify-between">
+          <div>
+            <h4 id="summaryLagnaSign" class="text-base sm:text-lg font-bold font-cinzel text-purple-700 dark:text-purple-200">
+              Libra (Tula)
+            </h4>
+            <p id="summaryLagnaDeg" class="text-xs text-slate-500 dark:text-purple-400 font-mono">
+              02° 10' 34"
+            </p>
+          </div>
+          <span id="summaryLagnaLord" class="text-xs font-semibold px-2 py-0.5 rounded bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
+            Lord: Venus
+          </span>
+        </div>
+      </div>
+
+      <!-- Moon Sign (Janma Rashi) Card -->
+      <div class="rounded-xl bg-white dark:bg-astro-900/80 border border-purple-200 dark:border-purple-900/40 p-4 shadow-sm backdrop-blur-md">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-purple-300">
+          <span class="font-medium" data-i18n="summary_moon">Moon Sign (Rashi)</span>
+          <i class="fa-solid fa-moon text-gold-accent"></i>
+        </div>
+        <div class="mt-2 flex items-baseline justify-between">
+          <div>
+            <h4 id="summaryMoonSign" class="text-base sm:text-lg font-bold font-cinzel text-amber-600 dark:text-gold-accent">
+              Gemini (Mithuna)
+            </h4>
+            <p id="summaryMoonDeg" class="text-xs text-slate-500 dark:text-purple-400 font-mono">
+              18° 42' 11"
+            </p>
+          </div>
+          <span id="summaryMoonLord" class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-gold-accent">
+            Lord: Mercury
+          </span>
+        </div>
+      </div>
+
+      <!-- Janma Nakshatra & Pada Card -->
+      <div class="rounded-xl bg-white dark:bg-astro-900/80 border border-purple-200 dark:border-purple-900/40 p-4 shadow-sm backdrop-blur-md">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-purple-300">
+          <span class="font-medium" data-i18n="summary_nakshatra">Birth Nakshatra</span>
+          <i class="fa-solid fa-star text-indigo-400"></i>
+        </div>
+        <div class="mt-2 flex items-baseline justify-between">
+          <div>
+            <h4 id="summaryNakshatra" class="text-base sm:text-lg font-bold font-cinzel text-indigo-700 dark:text-indigo-200">
+              Ardra (Pada 4)
+            </h4>
+            <p id="summaryNakLord" class="text-xs text-slate-500 dark:text-purple-400 font-mono">
+              Lord: Rahu
+            </p>
+          </div>
+          <span id="summaryNakPada" class="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+            Charan: 4
+          </span>
+        </div>
+      </div>
+
+      <!-- Current Running Vimshottari Dasha Card -->
+      <div class="rounded-xl bg-white dark:bg-astro-900/80 border border-purple-200 dark:border-purple-900/40 p-4 shadow-sm backdrop-blur-md">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-purple-300">
+          <span class="font-medium" data-i18n="summary_dasha">Current Vimshottari Dasha</span>
+          <i class="fa-solid fa-hourglass-half text-emerald-400"></i>
+        </div>
+        <div class="mt-2 flex items-baseline justify-between">
+          <div>
+            <h4 id="summaryRunningDasha" class="text-base sm:text-lg font-bold font-cinzel text-emerald-600 dark:text-emerald-300">
+              Mercury - Mars
+            </h4>
+            <p id="summaryDashaPeriod" class="text-xs text-slate-500 dark:text-purple-400 font-mono">
+              Until Oct 2027
+            </p>
+          </div>
+          <span id="summaryDashaBalance" class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+            Active
+          </span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- DUAL MODE TABS: VEDIC ASTROLOGY vs ENERGY VASTU SUITE -->
+    <!-- ======================================================================= -->
+    <div class="flex items-center justify-between border-b border-purple-200 dark:border-purple-900/50 pb-2 tab-buttons">
+      <div class="flex space-x-2">
+        <button id="tabBtnAstro" onclick="switchSuiteTab('astro')"
+          class="flex items-center space-x-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-purple-600 text-white border-purple-600 shadow-md shadow-purple-900/30">
+          <i class="fa-solid fa-circle-nodes"></i>
+          <span data-i18n="tab_astro">Vedic Kundli & KP Astrological Suite</span>
+        </button>
+        <button id="tabBtnVastu" onclick="switchSuiteTab('vastu')"
+          class="flex items-center space-x-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-slate-100 dark:bg-astro-850 text-slate-700 dark:text-purple-300 border-slate-200 dark:border-purple-800/60 hover:text-gold-accent">
+          <i class="fa-solid fa-fire-flame-curved text-amber-500"></i>
+          <span data-i18n="tab_vastu">Energy Vastu & Panchamahabhutas (5 Elements)</span>
+        </button>
+      </div>
+
+      <div class="text-xs text-slate-500 dark:text-purple-400 hidden md:block">
+        <span class="font-mono">Ayanamsa: <strong id="summaryAyanamsa" class="text-purple-600 dark:text-gold-accent">24° 13' 50"</strong></span>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- MAIN WORKSPACE GRID: VISUAL CHART + ANALYSIS + COMMERCIAL CHATBOT -->
+    <!-- ======================================================================= -->
+    <div id="mainContentGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- ===================================================================== -->
+      <!-- LEFT / CENTER COLUMN (7 of 12 cols): CHART & SUITE DETAILS -->
+      <!-- ===================================================================== -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- KUNDLI CHART SECTION -->
+        <div class="rounded-2xl bg-white dark:bg-astro-900/90 border border-purple-200 dark:border-purple-900/50 p-5 shadow-lg backdrop-blur-xl chart-container">
+          
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center space-x-2">
+              <i class="fa-solid fa-vector-square text-gold-accent"></i>
+              <h3 class="font-cinzel font-bold text-sm sm:text-base text-slate-900 dark:text-white" data-i18n="chart_title">
+                North Indian Natal Kundli (D-1 Rashi Chakra)
+              </h3>
+            </div>
+            <span class="text-[11px] text-slate-400 dark:text-purple-300/70">
+              Interactive • Tap house for Karakatwa
+            </span>
+          </div>
+
+          <!-- DYNAMIC 400x400 SVG NORTH INDIAN KUNDLI CHART -->
+          <div class="relative w-full max-w-[420px] mx-auto aspect-square p-1.5 rounded-2xl bg-gradient-to-br from-purple-900/40 via-astro-950 to-indigo-950 border border-purple-500/30 shadow-2xl flex items-center justify-center">
+            
+            <svg id="northIndianSvg" viewBox="0 0 400 400" class="w-full h-full select-none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <!-- Gold Accent Linear Gradient -->
+                <linearGradient id="goldBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#D4AF37" />
+                  <stop offset="50%" stop-color="#F59E0B" />
+                  <stop offset="100%" stop-color="#9B7BF0" />
+                </linearGradient>
+                <radialGradient id="houseBgGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#1B1442" stop-opacity="0.8" />
+                  <stop offset="100%" stop-color="#0B091A" stop-opacity="0.95" />
+                </radialGradient>
+              </defs>
+
+              <!-- Outer Frame -->
+              <rect x="2" y="2" width="396" height="396" fill="url(#houseBgGrad)" stroke="url(#goldBorder)" stroke-width="3" rx="8" />
+
+              <!-- 12 House Polygons (Clickable & Dynamically Populated) -->
+              <g id="kundliHousesGroup">
+                <!-- House 1 (Top Center Diamond) -->
+                <polygon id="housePoly_1" class="kundli-house" points="200,0 100,100 200,200 300,100" fill="rgba(115, 78, 217, 0.12)" stroke="#9B7BF0" stroke-width="1.2" onclick="showHouseModal(1)" />
+                <!-- House 2 (Upper Left Triangle) -->
+                <polygon id="housePoly_2" class="kundli-house" points="0,0 200,0 100,100" fill="rgba(76, 52, 158, 0.08)" stroke="#9B7BF0" stroke-width="1.2" onclick="showHouseModal(2)" />
+                <!-- House 3 (Left-Top Triangle) -->
+                <polygon id="housePoly_3" class="kundli-house" points="0,0 100,100 0,200" fill="rgba(76, 52, 158, 0.08)" stroke="#9B7BF0" stroke-width="1.2" onclick="showHouseModal(3)" />
+                <!-- House 4 (Left Center Diamond) -->
+                <polygon id="housePoly_4" class="kundli-house" points="100,100 0,200 100,300 200,200" fill="rgba(115, 78, 217, 0.12)" stroke="#9B7BF0" stroke-width="1.2" onclick="showHouseModal(4)" />
+                <!-- House 5 (Left-Bottom Triangle) -->
+                <polygon id="housePoly_5" class="kundli-house" points="0,200 100,300 0,400" fill="rgba(76, 52, 158, 0.08)" stroke="#9B7BF0" stroke-width="1.2" onclick="showHouseModal(5)" />
+                <!-- House 6 (Lower Left Triangle) -->
+                <polygon id="housePoly_6" class="kundli-house" points="0,400 100,300 200,400" fill="rgba(76, 52, 158, 0.08)" stroke="#9B7BF0" stroke-width="1.2" onclick="showHouseModal(6)" />
+                <!-- House 7 (Bottom Center Diamond) -->
+                <polygon id="housePoly_7" class="kundli-house" points="200,200 100,300 200,400 300,300" fill="rgba(115, 78, 217, 0.12)" stroke="#9B7BF0" stroke-width="1.2" onclick="showHouseModal(7)" />
+                <!-- House 8 (Lower Right Triangle) -->
+                <polygon id="housePoly_8" class="kundli-house" points="200,400 300,300 400,400" fill="rgba(76, 52, 158, 0.08)" stroke="#9B7BF0" stroke-width="1.2" onclick="showHouseModal(8)" />
+                <!-- House 9 (Right-Bottom Triangle) -->
+                <polygon id="housePoly_9" class="kundli-house" points="400,200 300,300 400,400" fill="rgba(76, 52, 158, 0.08)" stroke="#9B7BF0" stroke-width="1.2" onclick="showHouseModal(9)" />
+                <!-- House 10 (Right Center Diamond) -->
+                <polygon id="housePoly_10" class="kundli-house" points="200,200 300,100 400,200 300,300" fill="rgba(115, 78, 217, 0.12)" stroke="#9B7BF0" stroke-width="1.2" onclick="showHouseModal(10)" />
+                <!-- House 11 (Right-Top Triangle) -->
+                <polygon id="housePoly_11" class="kundli-house" points="400,0 300,100 400,200" fill="rgba(76, 52, 158, 0.08)" stroke="#9B7BF0" stroke-width="1.2" onclick="showHouseModal(11)" />
+                <!-- House 12 (Upper Right Triangle) -->
+                <polygon id="housePoly_12" class="kundli-house" points="200,0 300,100 400,0" fill="rgba(76, 52, 158, 0.08)" stroke="#9B7BF0" stroke-width="1.2" onclick="showHouseModal(12)" />
+              </g>
+
+              <!-- Diagonals & Central Diamond Lines -->
+              <line x1="0" y1="0" x2="400" y2="400" stroke="#D4AF37" stroke-width="1.5" opacity="0.6" />
+              <line x1="400" y1="0" x2="0" y2="400" stroke="#D4AF37" stroke-width="1.5" opacity="0.6" />
+              <line x1="200" y1="0" x2="0" y2="200" stroke="#D4AF37" stroke-width="1.5" opacity="0.6" />
+              <line x1="0" y1="200" x2="200" y2="400" stroke="#D4AF37" stroke-width="1.5" opacity="0.6" />
+              <line x1="200" y1="400" x2="400" y2="200" stroke="#D4AF37" stroke-width="1.5" opacity="0.6" />
+              <line x1="400" y1="200" x2="200" y2="0" stroke="#D4AF37" stroke-width="1.5" opacity="0.6" />
+
+              <!-- Dynamic House Numbers & Occupying Planets Group -->
+              <g id="kundliTextGroup">
+                <!-- Injected via renderKundliSvg() -->
+              </g>
+            </svg>
+
+          </div>
+
+          <!-- Chart Legend -->
+          <div class="mt-4 pt-3 border-t border-purple-100 dark:border-purple-900/40 flex flex-wrap items-center justify-between text-[11px] text-slate-500 dark:text-purple-300/80 gap-2">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center space-x-1">
+                <span class="w-2.5 h-2.5 rounded-full bg-gold-accent inline-block"></span>
+                <span>Gold = Rashi No. (1-12)</span>
+              </span>
+              <span class="flex items-center space-x-1">
+                <span class="w-2.5 h-2.5 rounded-full bg-purple-400 inline-block"></span>
+                <span>White = Occupying Planet</span>
+              </span>
+              <span class="flex items-center space-x-1">
+                <span class="text-rose-400 font-bold">(R)</span>
+                <span>= Retrograde</span>
+              </span>
+            </div>
+            <button onclick="animateKundliSpin()" class="text-purple-600 dark:text-purple-300 hover:text-gold-accent text-xs">
+              <i class="fa-solid fa-arrows-rotate mr-1"></i> Re-Render
+            </button>
+          </div>
+
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- TAB CONTENT A: VEDIC ASTROLOGY ANALYSIS -->
+        <!-- =================================================================== -->
+        <div id="suiteTabAstro" class="space-y-6">
+
+          <!-- 9 Graha Planetary Ephemeris & KP Sub-Lords Table -->
+          <div class="rounded-2xl bg-white dark:bg-astro-900/90 border border-purple-200 dark:border-purple-900/50 p-5 shadow-lg backdrop-blur-xl">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-table-cells text-gold-accent"></i>
+                <h3 class="font-cinzel font-bold text-sm sm:text-base text-slate-900 dark:text-white" data-i18n="table_planets_title">
+                  Planetary Ephemeris & KP Sub-Lord Analysis (249 Subdivisions)
+                </h3>
+              </div>
+              <span class="text-xs px-2 py-0.5 rounded bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-mono">
+                Chitrapaksha / Lahiri
+              </span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-slate-700 dark:text-purple-200">
+                <thead class="text-[11px] uppercase bg-slate-100 dark:bg-astro-850 text-slate-500 dark:text-purple-300 border-b border-purple-200 dark:border-purple-800/60">
+                  <tr>
+                    <th class="py-2.5 px-3">Planet</th>
+                    <th class="py-2.5 px-3">Motion</th>
+                    <th class="py-2.5 px-3">Sidereal Deg</th>
+                    <th class="py-2.5 px-3">Rashi (Sign)</th>
+                    <th class="py-2.5 px-3">House</th>
+                    <th class="py-2.5 px-3">Nakshatra (Pada)</th>
+                    <th class="py-2.5 px-3">Sign Lord</th>
+                    <th class="py-2.5 px-3">Star Lord</th>
+                    <th class="py-2.5 px-3 text-gold-accent font-bold">KP Sub-Lord</th>
+                  </tr>
+                </thead>
+                <tbody id="planetaryTableBody" class="divide-y divide-purple-100 dark:divide-purple-900/30 font-mono">
+                  <!-- Populated dynamically via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 12 Bhava (Houses) Cusps & Significations -->
+          <div class="rounded-2xl bg-white dark:bg-astro-900/90 border border-purple-200 dark:border-purple-900/50 p-5 shadow-lg backdrop-blur-xl">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-landmark text-purple-400"></i>
+                <h3 class="font-cinzel font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                  12 Bhava (House) Cuspal Interlinks
+                </h3>
+              </div>
+              <span class="text-xs text-slate-400 dark:text-purple-300/70">
+                Equal Bhava / Whole Sign
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3" id="bhavasCardGrid">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+          <!-- Astrological Yogas Detected -->
+          <div class="rounded-2xl bg-white dark:bg-astro-900/90 border border-purple-200 dark:border-purple-900/50 p-5 shadow-lg backdrop-blur-xl">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-crown text-gold-accent"></i>
+                <h3 class="font-cinzel font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                  Classical Planetary Yogas Formed
+                </h3>
+              </div>
+              <span id="yogasCountBadge" class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-gold-accent">
+                3 Yogas Active
+              </span>
+            </div>
+            <div id="yogasContainer" class="space-y-3">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+          <!-- Vimshottari Dasha Sequence -->
+          <div class="rounded-2xl bg-white dark:bg-astro-900/90 border border-purple-200 dark:border-purple-900/50 p-5 shadow-lg backdrop-blur-xl">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-timeline text-emerald-400"></i>
+                <h3 class="font-cinzel font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                  Vimshottari Dasha 120-Year Lifecycle Progression
+                </h3>
+              </div>
+              <span class="text-xs text-slate-400 dark:text-purple-300/70">
+                Starting from Birth
+              </span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left text-slate-700 dark:text-purple-200 font-mono">
+                <thead class="bg-slate-100 dark:bg-astro-850 text-slate-500 dark:text-purple-300">
+                  <tr>
+                    <th class="py-2 px-3">Mahadasha</th>
+                    <th class="py-2 px-3">Years</th>
+                    <th class="py-2 px-3">Start Date</th>
+                    <th class="py-2 px-3">End Date</th>
+                    <th class="py-2 px-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dashaTableBody" class="divide-y divide-purple-100 dark:divide-purple-900/30">
+                  <!-- Populated dynamically via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- TAB CONTENT B: ENERGY VASTU & ELEMENTAL BALANCE -->
+        <!-- =================================================================== -->
+        <div id="suiteTabVastu" class="space-y-6 hidden">
+          
+          <!-- Panchamahabhutas (5 Great Elements) Balance Gauge -->
+          <div class="rounded-2xl bg-white dark:bg-astro-900/90 border border-purple-200 dark:border-purple-900/50 p-5 shadow-lg backdrop-blur-xl">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-shapes text-amber-500"></i>
+                <h3 class="font-cinzel font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                  Panchamahabhutas (5 Great Elements) Natal Equilibrium
+                </h3>
+              </div>
+              <span id="dominantElementBadge" class="text-xs font-semibold px-2 py-0.5 rounded bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
+                Dominant: Agni (Fire)
+              </span>
+            </div>
+
+            <!-- Elemental Percentage Breakdown Bars -->
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-3" id="elementsGaugeContainer">
+              <!-- Agni (Fire) -->
+              <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-center">
+                <div class="w-8 h-8 mx-auto rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center text-sm mb-1.5">
+                  <i class="fa-solid fa-fire"></i>
+                </div>
+                <h5 class="text-xs font-bold text-rose-500 dark:text-rose-400">Agni (Fire)</h5>
+                <p id="elementVal_fire" class="text-lg font-black font-mono text-slate-900 dark:text-white mt-1">28%</p>
+                <div class="w-full bg-rose-200 dark:bg-rose-950 rounded-full h-1.5 mt-2 overflow-hidden">
+                  <div id="elementBar_fire" class="bg-rose-500 h-1.5 rounded-full" style="width: 28%"></div>
+                </div>
+                <p class="text-[10px] text-slate-500 dark:text-rose-300/80 mt-1.5">SE / Agneya Zone</p>
+              </div>
+
+              <!-- Prithvi (Earth) -->
+              <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-center">
+                <div class="w-8 h-8 mx-auto rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-sm mb-1.5">
+                  <i class="fa-solid fa-mountain"></i>
+                </div>
+                <h5 class="text-xs font-bold text-amber-600 dark:text-amber-400">Prithvi (Earth)</h5>
+                <p id="elementVal_earth" class="text-lg font-black font-mono text-slate-900 dark:text-white mt-1">22%</p>
+                <div class="w-full bg-amber-200 dark:bg-amber-950 rounded-full h-1.5 mt-2 overflow-hidden">
+                  <div id="elementBar_earth" class="bg-amber-500 h-1.5 rounded-full" style="width: 22%"></div>
+                </div>
+                <p class="text-[10px] text-slate-500 dark:text-amber-300/80 mt-1.5">SW / Nairutya Zone</p>
+              </div>
+
+              <!-- Vayu (Air) -->
+              <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30 text-center">
+                <div class="w-8 h-8 mx-auto rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-sm mb-1.5">
+                  <i class="fa-solid fa-wind"></i>
+                </div>
+                <h5 class="text-xs font-bold text-sky-600 dark:text-sky-400">Vayu (Air)</h5>
+                <p id="elementVal_air" class="text-lg font-black font-mono text-slate-900 dark:text-white mt-1">24%</p>
+                <div class="w-full bg-sky-200 dark:bg-sky-950 rounded-full h-1.5 mt-2 overflow-hidden">
+                  <div id="elementBar_air" class="bg-sky-500 h-1.5 rounded-full" style="width: 24%"></div>
+                </div>
+                <p class="text-[10px] text-slate-500 dark:text-sky-300/80 mt-1.5">NW / Vayavya Zone</p>
+              </div>
+
+              <!-- Jal (Water) -->
+              <div class="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 text-center">
+                <div class="w-8 h-8 mx-auto rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-sm mb-1.5">
+                  <i class="fa-solid fa-droplet"></i>
+                </div>
+                <h5 class="text-xs font-bold text-blue-600 dark:text-blue-400">Jal (Water)</h5>
+                <p id="elementVal_water" class="text-lg font-black font-mono text-slate-900 dark:text-white mt-1">16%</p>
+                <div class="w-full bg-blue-200 dark:bg-blue-950 rounded-full h-1.5 mt-2 overflow-hidden">
+                  <div id="elementBar_water" class="bg-blue-500 h-1.5 rounded-full" style="width: 16%"></div>
+                </div>
+                <p class="text-[10px] text-slate-500 dark:text-blue-300/80 mt-1.5">NE / Ishan Zone</p>
+              </div>
+
+              <!-- Akash (Space / Ether) -->
+              <div class="p-3 rounded-xl bg-purple-500/10 border border-purple-500/30 text-center">
+                <div class="w-8 h-8 mx-auto rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center text-sm mb-1.5">
+                  <i class="fa-solid fa-infinity"></i>
+                </div>
+                <h5 class="text-xs font-bold text-purple-600 dark:text-purple-400">Akash (Space)</h5>
+                <p id="elementVal_space" class="text-lg font-black font-mono text-slate-900 dark:text-white mt-1">10%</p>
+                <div class="w-full bg-purple-200 dark:bg-purple-950 rounded-full h-1.5 mt-2 overflow-hidden">
+                  <div id="elementBar_space" class="bg-purple-500 h-1.5 rounded-full" style="width: 10%"></div>
+                </div>
+                <p class="text-[10px] text-slate-500 dark:text-purple-300/80 mt-1.5">Brahmasthan (Center)</p>
+              </div>
+            </div>
+
+            <div id="elementalDiagnosisText" class="mt-4 p-3.5 rounded-xl bg-purple-50/60 dark:bg-astro-850/60 border border-purple-200/50 dark:border-purple-800/40 text-xs text-slate-700 dark:text-purple-200 leading-relaxed">
+              <!-- Dynamically populated diagnosis based on chart elements -->
+            </div>
+          </div>
+
+          <!-- 8-Directional & 16-Zone Spatial Vastu Matrix -->
+          <div class="rounded-2xl bg-white dark:bg-astro-900/90 border border-purple-200 dark:border-purple-900/50 p-5 shadow-lg backdrop-blur-xl">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-compass-drafting text-gold-accent"></i>
+                <h3 class="font-cinzel font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                  Spatial Directional Matrix & Non-Demolition Remedies
+                </h3>
+              </div>
+              <span class="text-xs text-slate-400 dark:text-purple-300/70">
+                0% Structural Demolition
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="vastuZonesGrid">
+              <!-- Dynamically populated via JS -->
+            </div>
+          </div>
+
+          <!-- Gemstone & Energetic Mineral Prescription -->
+          <div class="rounded-2xl bg-white dark:bg-astro-900/90 border border-purple-200 dark:border-purple-900/50 p-5 shadow-lg backdrop-blur-xl">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-gem text-purple-400"></i>
+                <h3 class="font-cinzel font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                  Personalized Gemstone, Metallic & Yantric Prescription
+                </h3>
+              </div>
+              <span class="text-xs text-amber-500 font-semibold">
+                Functional Benefic
+              </span>
+            </div>
+            <div id="remediesContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- RIGHT COLUMN (5 of 12 cols): COMMERCIAL AI CHATBOT (GEMINI 2.5 FLASH) -->
+      <!-- ===================================================================== -->
+      <div id="chatPanel" class="lg:col-span-5 sticky top-20">
+        <div class="rounded-2xl bg-white dark:bg-astro-900/95 border border-purple-200 dark:border-purple-900/50 shadow-2xl backdrop-blur-2xl flex flex-col h-[740px] max-h-[85vh] overflow-hidden">
+          
+          <!-- Chatbot Header -->
+          <div class="px-4 py-3 bg-gradient-to-r from-purple-900/50 via-indigo-900/40 to-astro-950 border-b border-purple-200 dark:border-purple-800/60 flex items-center justify-between">
+            <div class="flex items-center space-x-2.5">
+              <div class="relative">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-amber-500 p-0.5 flex items-center justify-center shadow">
+                  <div class="w-full h-full bg-slate-900 rounded-[6px] flex items-center justify-center text-gold-accent text-xs">
+                    <i class="fa-solid fa-robot"></i>
+                  </div>
+                </div>
+                <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-slate-900"></span>
+              </div>
+              <div>
+                <h3 class="text-xs sm:text-sm font-bold font-cinzel text-slate-900 dark:text-white flex items-center space-x-1.5">
+                  <span>AstroVastu AI Copilot</span>
+                  <span class="text-[9px] font-mono px-1.5 py-0.2 rounded bg-purple-950 text-purple-300 border border-purple-800">
+                    2.5-flash
+                  </span>
+                </h3>
+                <p class="text-[10px] text-slate-500 dark:text-purple-300/70">
+                  Strictly anchored to calculated Kundli & Vastu
+                </p>
+              </div>
+            </div>
+
+            <!-- Chat Actions: Clear, Language indicator -->
+            <div class="flex items-center space-x-1.5">
+              <button onclick="clearChatHistory()" title="Clear chat history" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-purple-900/30 transition text-xs">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Consultation Chips Bar -->
+          <div class="px-3 py-2 bg-purple-50/70 dark:bg-astro-850/90 border-b border-purple-100 dark:border-purple-900/40 overflow-x-auto whitespace-nowrap space-x-1.5 flex items-center text-[11px]">
+            <span class="text-[10px] font-semibold text-slate-400 dark:text-purple-400 uppercase tracking-wider pl-1">Ask:</span>
+            <button onclick="askQuickPrompt('career')" class="px-2.5 py-1 rounded-full bg-white dark:bg-astro-800 border border-purple-200 dark:border-purple-700 hover:border-gold-accent text-slate-700 dark:text-purple-200 shrink-0 transition" data-i18n="chip_career">
+              💼 Career & Timing
+            </button>
+            <button onclick="askQuickPrompt('marriage')" class="px-2.5 py-1 rounded-full bg-white dark:bg-astro-800 border border-purple-200 dark:border-purple-700 hover:border-gold-accent text-slate-700 dark:text-purple-200 shrink-0 transition" data-i18n="chip_marriage">
+              💍 Marriage & Harmony
+            </button>
+            <button onclick="askQuickPrompt('vastu')" class="px-2.5 py-1 rounded-full bg-white dark:bg-astro-800 border border-purple-200 dark:border-purple-700 hover:border-gold-accent text-slate-700 dark:text-purple-200 shrink-0 transition" data-i18n="chip_vastu">
+              🏠 Vastu & Non-Demolition
+            </button>
+            <button onclick="askQuickPrompt('wealth')" class="px-2.5 py-1 rounded-full bg-white dark:bg-astro-800 border border-purple-200 dark:border-purple-700 hover:border-gold-accent text-slate-700 dark:text-purple-200 shrink-0 transition" data-i18n="chip_wealth">
+              💰 Wealth & Cash Flow
+            </button>
+            <button onclick="askQuickPrompt('gemstone')" class="px-2.5 py-1 rounded-full bg-white dark:bg-astro-800 border border-purple-200 dark:border-purple-700 hover:border-gold-accent text-slate-700 dark:text-purple-200 shrink-0 transition" data-i18n="chip_gemstone">
+              💎 Gemstone Advisory
+            </button>
+          </div>
+
+          <!-- Chat Conversation Scroll Area -->
+          <div id="chatMessages" class="flex-grow p-4 overflow-y-auto space-y-3 text-xs leading-relaxed">
+            <!-- Initial Greeting Message -->
+            <div class="flex items-start space-x-2.5">
+              <div class="w-6 h-6 rounded-md bg-purple-700 text-gold-accent flex items-center justify-center shrink-0 text-[10px] mt-0.5">
+                <i class="fa-solid fa-dharmachakra"></i>
+              </div>
+              <div class="max-w-[85%] rounded-2xl rounded-tl-sm px-3.5 py-2.5 bg-slate-100 dark:bg-astro-850 border border-purple-200 dark:border-purple-800/60 text-slate-800 dark:text-purple-100 shadow-sm">
+                <p id="initialGreetingText">
+                  Namaste! I am your <strong>AstroVastu AI Copilot</strong>, powered by Google Gemini 2.5 Flash and calibrated to classical Vedic Astrology (Parashara &amp; KP) and 16-Zone Energy Vastu.
+                  <br/><br/>
+                  Your natal chart is synchronized. Ask me about career timing, relationship compatibility, health dosha, or directional non-demolition remedies.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Typing Indicator (Hidden by default) -->
+          <div id="chatTypingIndicator" class="px-4 py-2 flex items-center space-x-2 text-xs text-purple-600 dark:text-purple-400 hidden">
+            <div class="flex space-x-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-purple-500 animate-bounce"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce" style="animation-delay: 0.2s"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-bounce" style="animation-delay: 0.4s"></span>
+            </div>
+            <span class="font-mono text-[11px]" id="typingStatusText">Consulting astronomical ephemeris...</span>
+          </div>
+
+          <!-- Chat Input Bar -->
+          <div class="p-3 bg-slate-50 dark:bg-astro-850/80 border-t border-purple-200 dark:border-purple-800/60">
+            <form id="chatForm" onsubmit="event.preventDefault(); handleSendChatMessage();" class="flex items-center space-x-2">
+              <input type="text" id="chatInput" placeholder="Ask about career, marriage, dasha or vastu..."
+                class="flex-grow px-3.5 py-2.5 text-xs rounded-xl bg-white dark:bg-astro-900 border border-purple-200 dark:border-purple-700/80 focus:outline-none focus:ring-2 focus:ring-purple-500 text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-purple-400/50" />
+              <button type="submit" id="btnSendMessage"
+                class="w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-700 to-indigo-600 text-white flex items-center justify-center hover:from-purple-600 hover:to-indigo-500 transition shadow-md shadow-purple-900/30 shrink-0">
+                <i class="fa-solid fa-paper-plane text-xs"></i>
+              </button>
+            </form>
+            <div class="mt-1.5 flex items-center justify-between text-[10px] text-slate-400 dark:text-purple-400/70 px-1">
+              <span>Model: gemini-2.5-flash</span>
+              <span>150 credits / query</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: SECURE GEMINI API KEY CONFIGURATION -->
+  <!-- ========================================================================= -->
+  <div id="modalApiKey" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-astro-900 border border-purple-200 dark:border-purple-800 shadow-2xl p-6 relative">
+      <button onclick="closeApiKeyModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-sm">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-center space-x-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-gold-accent border border-gold-accent/30 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-key"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold font-cinzel text-slate-900 dark:text-white">
+            Google Gemini API Configuration
+          </h3>
+          <p class="text-xs text-slate-500 dark:text-purple-300/70">
+            Secure client-side storage for model: <code class="font-mono text-purple-400">gemini-2.5-flash</code>
+          </p>
+        </div>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <p class="text-slate-600 dark:text-purple-200 leading-relaxed">
+          Your key is saved strictly in your browser's <code class="bg-purple-950 px-1.5 py-0.5 rounded text-purple-300 font-mono">localStorage</code>. It is never logged or stored on our external servers.
+        </p>
+
+        <div class="space-y-1.5">
+          <label class="block font-semibold text-slate-700 dark:text-purple-200">
+            Gemini API Key
+          </label>
+          <div class="relative">
+            <input type="password" id="inputApiKeyModal" placeholder="AIzaSy..."
+              class="w-full px-3 py-2 pr-9 text-xs rounded-lg bg-slate-50 dark:bg-astro-850 border border-purple-300 dark:border-purple-700 text-slate-800 dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            <button type="button" onclick="toggleApiKeyVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-white">
+              <i id="apiKeyEyeIcon" class="fa-regular fa-eye text-xs"></i>
+            </button>
+          </div>
+          <span class="text-[11px] text-slate-400">Don't have a key? Get one for free at <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-gold-accent underline">Google AI Studio</a>.</span>
+        </div>
+
+        <div id="apiKeyTestResult" class="p-2.5 rounded-lg text-[11px] hidden">
+          <!-- Populated during connection test -->
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" onclick="testApiKeyConnection()" class="px-3 py-2 rounded-lg bg-slate-100 dark:bg-astro-800 border border-purple-700 text-purple-300 font-medium hover:text-white transition">
+            <i class="fa-solid fa-vial mr-1.5"></i> Test Connection
+          </button>
+          <div class="flex items-center space-x-2">
+            <button type="button" onclick="clearApiKeyStorage()" class="px-3 py-2 rounded-lg text-rose-400 hover:bg-rose-950/40 transition">
+              Remove
+            </button>
+            <button type="button" onclick="saveApiKeyModal()" class="px-4 py-2 rounded-lg bg-purple-700 hover:bg-purple-600 text-white font-bold shadow">
+              Save Key
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: SIMULATED TOKEN CREDITS RECHARGE -->
+  <!-- ========================================================================= -->
+  <div id="modalCredits" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-astro-900 border border-purple-200 dark:border-purple-800 shadow-2xl p-6 relative text-center">
+      <button onclick="closeCreditsModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-sm">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="w-12 h-12 mx-auto rounded-full bg-amber-500/20 text-gold-accent flex items-center justify-center text-xl mb-3">
+        <i class="fa-solid fa-coins"></i>
+      </div>
+
+      <h3 class="text-base font-bold font-cinzel text-slate-900 dark:text-white">
+        AstroCredits Wallet
+      </h3>
+      <p class="text-xs text-slate-500 dark:text-purple-300/70 mt-1">
+        Simulated commercial token balance for Gemini 2.5 Flash queries.
+      </p>
+
+      <div class="my-5 p-4 rounded-xl bg-purple-50 dark:bg-astro-850 border border-purple-200 dark:border-purple-800 text-center">
+        <span class="text-xs text-slate-400 uppercase font-semibold">Available Balance</span>
+        <h2 id="modalCreditsDisplay" class="text-3xl font-black font-mono text-amber-500 mt-1">5,000</h2>
+        <span class="text-[11px] text-purple-400">AstroCredits Active</span>
+      </div>
+
+      <button onclick="topUpCreditsDemo()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-purple-600 hover:from-amber-400 hover:to-purple-500 text-white font-bold text-xs shadow-lg transition">
+        <i class="fa-solid fa-bolt mr-1.5"></i> Top Up +2,500 Credits (Demo)
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: HOUSE KARAKATWA DETAIL MODAL -->
+  <!-- ========================================================================= -->
+  <div id="modalHouseDetail" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-astro-900 border border-purple-200 dark:border-purple-800 shadow-2xl p-6 relative">
+      <button onclick="closeHouseModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-sm">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-center space-x-3 mb-4">
+        <div id="modalHouseIconBox" class="w-10 h-10 rounded-xl bg-purple-600/20 text-purple-300 border border-purple-600/30 flex items-center justify-center text-lg font-cinzel font-bold">
+          H1
+        </div>
+        <div>
+          <h3 id="modalHouseTitle" class="text-base font-bold font-cinzel text-slate-900 dark:text-white">
+            House 1 (Tanu Bhava) - Ascendant
+          </h3>
+          <p id="modalHouseSign" class="text-xs text-gold-accent font-semibold">
+            Rashi: Libra (Tula) | Lord: Venus
+          </p>
+        </div>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-700 dark:text-purple-200">
+        <div>
+          <h5 class="font-bold text-slate-900 dark:text-purple-100">Bhava Significations (Karakatwa):</h5>
+          <p id="modalHouseKarakatwa" class="mt-1 leading-relaxed text-slate-600 dark:text-purple-300">
+            Physical constitution, personality, vitality, life direction, self-image.
+          </p>
+        </div>
+
+        <div>
+          <h5 class="font-bold text-slate-900 dark:text-purple-100">Occupying Planets:</h5>
+          <div id="modalHouseOccupants" class="mt-1 flex flex-wrap gap-1.5">
+            <!-- Badges -->
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-purple-50 dark:bg-astro-850 border border-purple-200 dark:border-purple-800">
+          <h5 class="font-bold text-slate-900 dark:text-white flex items-center space-x-1.5">
+            <i class="fa-solid fa-compass text-amber-500"></i>
+            <span>Vastu Directional Affinity:</span>
+          </h5>
+          <p id="modalHouseVastu" class="mt-1 text-slate-600 dark:text-purple-300 leading-relaxed">
+            Ishan (North-East) / East - Spiritual core, clarity, openness.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- FOOTER -->
+  <!-- ========================================================================= -->
+  <footer class="mt-auto border-t border-purple-200/50 dark:border-purple-900/40 py-6 px-4 text-center text-xs text-slate-500 dark:text-purple-400/80 bg-white/50 dark:bg-astro-950/80">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center space-x-2">
+        <i class="fa-solid fa-dharmachakra text-gold-accent"></i>
+        <span class="font-cinzel font-bold text-slate-800 dark:text-purple-200">AstroVastu AI Pro</span>
+        <span>• Enterprise Vedic Architecture</span>
+      </div>
+      <div>
+        <span>Astronomy Engine 2.1.19 • Google Gemini 2.5 Flash • OpenStreetMap Nominatim</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- JAVASCRIPT APPLICATION CORE -->
+  <!-- ========================================================================= -->
+  <script>
+    /* =========================================================================
+     * 1. CONSTANTS, DICTIONARIES & VEDIC TABLES
+     * ========================================================================= */
+    const RASHI_DATA = [
+      { id: 1, en: 'Aries', hi: 'मेष', sanskrit: 'Mesha', lord: 'Mars', lordHi: 'मंगल', element: 'fire', quality: 'Chara (Movable)' },
+      { id: 2, en: 'Taurus', hi: 'वृषभ', sanskrit: 'Vrishabha', lord: 'Venus', lordHi: 'शुक्र', element: 'earth', quality: 'Sthira (Fixed)' },
+      { id: 3, en: 'Gemini', hi: 'मिथुन', sanskrit: 'Mithuna', lord: 'Mercury', lordHi: 'बुध', element: 'air', quality: 'Dwiswabhava (Dual)' },
+      { id: 4, en: 'Cancer', hi: 'कर्क', sanskrit: 'Karka', lord: 'Moon', lordHi: 'चंद्र', element: 'water', quality: 'Chara (Movable)' },
+      { id: 5, en: 'Leo', hi: 'सिंह', sanskrit: 'Simha', lord: 'Sun', lordHi: 'सूर्य', element: 'fire', quality: 'Sthira (Fixed)' },
+      { id: 6, en: 'Virgo', hi: 'कन्या', sanskrit: 'Kanya', lord: 'Mercury', lordHi: 'बुध', element: 'earth', quality: 'Dwiswabhava (Dual)' },
+      { id: 7, en: 'Libra', hi: 'तुला', sanskrit: 'Tula', lord: 'Venus', lordHi: 'शुक्र', element: 'air', quality: 'Chara (Movable)' },
+      { id: 8, en: 'Scorpio', hi: 'वृश्चिक', sanskrit: 'Vrischika', lord: 'Mars', lordHi: 'मंगल', element: 'water', quality: 'Sthira (Fixed)' },
+      { id: 9, en: 'Sagittarius', hi: 'धनु', sanskrit: 'Dhanu', lord: 'Jupiter', lordHi: 'बृहस्पति', element: 'fire', quality: 'Dwiswabhava (Dual)' },
+      { id: 10, en: 'Capricorn', hi: 'मकर', sanskrit: 'Makara', lord: 'Saturn', lordHi: 'शनि', element: 'earth', quality: 'Chara (Movable)' },
+      { id: 11, en: 'Aquarius', hi: 'कुम्भ', sanskrit: 'Kumbha', lord: 'Saturn', lordHi: 'शनि', element: 'air', quality: 'Sthira (Fixed)' },
+      { id: 12, en: 'Pisces', hi: 'मीन', sanskrit: 'Meena', lord: 'Jupiter', lordHi: 'बृहस्पति', element: 'water', quality: 'Dwiswabhava (Dual)' },
+    ];
+
+    const NAKSHATRA_DATA = [
+      { idx: 0, name: 'Ashwini', hi: 'अश्विनी', lord: 'Ketu', dashaYears: 7 },
+      { idx: 1, name: 'Bharani', hi: 'भरणी', lord: 'Venus', dashaYears: 20 },
+      { idx: 2, name: 'Krittika', hi: 'कृत्तिका', lord: 'Sun', dashaYears: 6 },
+      { idx: 3, name: 'Rohini', hi: 'रोहिणी', lord: 'Moon', dashaYears: 10 },
+      { idx: 4, name: 'Mrigashira', hi: 'मृगशिरा', lord: 'Mars', dashaYears: 7 },
+      { idx: 5, name: 'Ardra', hi: 'आर्द्रा', lord: 'Rahu', dashaYears: 18 },
+      { idx: 6, name: 'Punarvasu', hi: 'पुनर्वसु', lord: 'Jupiter', dashaYears: 16 },
+      { idx: 7, name: 'Pushya', hi: 'पुष्य', lord: 'Saturn', dashaYears: 19 },
+      { idx: 8, name: 'Ashlesha', hi: 'आश्लेषा', lord: 'Mercury', dashaYears: 17 },
+      { idx: 9, name: 'Magha', hi: 'मघा', lord: 'Ketu', dashaYears: 7 },
+      { idx: 10, name: 'Purva Phalguni', hi: 'पूर्वाफाल्गुनी', lord: 'Venus', dashaYears: 20 },
+      { idx: 11, name: 'Uttara Phalguni', hi: 'उत्तराफाल्गुनी', lord: 'Sun', dashaYears: 6 },
+      { idx: 12, name: 'Hasta', hi: 'हस्त', lord: 'Moon', dashaYears: 10 },
+      { idx: 13, name: 'Chitra', hi: 'चित्रा', lord: 'Mars', dashaYears: 7 },
+      { idx: 14, name: 'Swati', hi: 'स्वाति', lord: 'Rahu', dashaYears: 18 },
+      { idx: 15, name: 'Vishakha', hi: 'विशाखा', lord: 'Jupiter', dashaYears: 16 },
+      { idx: 16, name: 'Anuradha', hi: 'अनुराधा', lord: 'Saturn', dashaYears: 19 },
+      { idx: 17, name: 'Jyeshtha', hi: 'ज्येष्ठा', lord: 'Mercury', dashaYears: 17 },
+      { idx: 18, name: 'Mula', hi: 'मूल', lord: 'Ketu', dashaYears: 7 },
+      { idx: 19, name: 'Purva Ashadha', hi: 'पूर्वाषाढ़ा', lord: 'Venus', dashaYears: 20 },
+      { idx: 20, name: 'Uttara Ashadha', hi: 'उत्तराषाढ़ा', lord: 'Sun', dashaYears: 6 },
+      { idx: 21, name: 'Shravana', hi: 'श्रवण', lord: 'Moon', dashaYears: 10 },
+      { idx: 22, name: 'Dhanishta', hi: 'धनिष्ठा', lord: 'Mars', dashaYears: 7 },
+      { idx: 23, name: 'Shatabhisha', hi: 'शतभिषा', lord: 'Rahu', dashaYears: 18 },
+      { idx: 24, name: 'Purva Bhadrapada', hi: 'पूर्वभाद्रपद', lord: 'Jupiter', dashaYears: 16 },
+      { idx: 25, name: 'Uttara Bhadrapada', hi: 'उत्तरभाद्रपद', lord: 'Saturn', dashaYears: 19 },
+      { idx: 26, name: 'Revati', hi: 'रेवती', lord: 'Mercury', dashaYears: 17 }
+    ];
+
+    const DASHA_LORDS_ORDER = ['Ketu', 'Venus', 'Sun', 'Moon', 'Mars', 'Rahu', 'Jupiter', 'Saturn', 'Mercury'];
+    const DASHA_YEARS_MAP = { Ketu: 7, Venus: 20, Sun: 6, Moon: 10, Mars: 7, Rahu: 18, Jupiter: 16, Saturn: 19, Mercury: 17 };
+
+    const BHAVA_SIGNIFICANCE = [
+      { house: 1, nameEn: 'Tanu Bhava (Ascendant)', nameHi: 'तनु भाव (लग्न)', karaka: 'Sun', theme: 'Self, vitality, personality, physical body, appearance', vastuDir: 'East / Ishan (NE)' },
+      { house: 2, nameEn: 'Dhana Bhava (Wealth & Speech)', nameHi: 'धन भाव', karaka: 'Jupiter', theme: 'Liquid wealth, family lineage, speech, eating habits, throat', vastuDir: 'North / Kuber Zone' },
+      { house: 3, nameEn: 'Sahaja Bhava (Courage & Siblings)', nameHi: 'सहज भाव (पराक्रम)', karaka: 'Mars', theme: 'Valor, younger siblings, short journeys, hands, communication', vastuDir: 'East-North-East' },
+      { house: 4, nameEn: 'Sukha Bhava (Mother & Property)', nameHi: 'सुख भाव (मातृ)', karaka: 'Moon', theme: 'Inner contentment, real estate, vehicles, mother, chest', vastuDir: 'North-East (Ishan)' },
+      { house: 5, nameEn: 'Putra Bhava (Intellect & Children)', nameHi: 'पुत्र भाव (संतान)', karaka: 'Jupiter', theme: 'Purva Punya, intelligence, speculative gains, progeny, heart', vastuDir: 'East (Surya)' },
+      { house: 6, nameEn: 'Ripu Bhava (Debts, Disease, Enemies)', nameHi: 'रिपु भाव (रोग-शत्रु)', karaka: 'Mars, Saturn', theme: 'Workplace routine, litigation, competition, immunity, digestion', vastuDir: 'South-South-West' },
+      { house: 7, nameEn: 'Kalatra Bhava (Spouse & Partnerships)', nameHi: 'कलत्र भाव (विवाह)', karaka: 'Venus', theme: 'Legal marriage, business contracts, foreign travel, public image', vastuDir: 'West (Varuna)' },
+      { house: 8, nameEn: 'Ayur Bhava (Longevity & Transformation)', nameHi: 'आयु भाव (गूढ़ रहस्य)', karaka: 'Saturn', theme: 'Occult wisdom, unearned inheritance, research, sudden changes', vastuDir: 'South-West (Nairutya)' },
+      { house: 9, nameEn: 'Dharma Bhava (Fortune & Higher Wisdom)', nameHi: 'धर्म भाव (भाग्य)', karaka: 'Jupiter', theme: 'Bhagya, guru, father, pilgrimage, philosophical elevation', vastuDir: 'North-East (Ishan)' },
+      { house: 10, nameEn: 'Karma Bhava (Profession & Authority)', nameHi: 'कर्म भाव (व्यवसाय)', karaka: 'Sun, Saturn', theme: 'Career status, executive power, fame, public reputation', vastuDir: 'South (Yama / Fame)' },
+      { house: 11, nameEn: 'Labha Bhava (Gains & Fulfillment)', nameHi: 'लाभ भाव (आय)', karaka: 'Jupiter', theme: 'Fulfillment of desires, elder siblings, passive income, networks', vastuDir: 'West-North-West' },
+      { house: 12, nameEn: 'Vyaya Bhava (Expenditure & Moksha)', nameHi: 'व्यय भाव (मोक्ष)', karaka: 'Saturn, Ketu', theme: 'Foreign settlement, spirituality, sleep, hospital, subconscious', vastuDir: 'North-West (Vayavya)' },
+    ];
+
+    /* =========================================================================
+     * 2. STATE MANAGEMENT
+     * ========================================================================= */
+    let appState = {
+      language: 'en',
+      theme: 'dark',
+      credits: 5000,
+      apiKey: localStorage.getItem('astrovastu_gemini_key') || '',
+      chartData: null,
+      activeTab: 'astro',
+      chatHistory: []
+    };
+
+    /* =========================================================================
+     * 3. INITIALIZATION & CLOCKS
+     * ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      initClocks();
+      initCityAutocomplete();
+      checkApiKeyStatus();
+      loadStoredCredits();
+      
+      // Auto-compute with default inputs
+      handleComputeKundli();
+    });
+
+    function initClocks() {
+      function update() {
+        const now = new Date();
+        const utcStr = now.toUTCString().split(' ')[4];
+        document.getElementById('liveUtcClock').textContent = utcStr || '--:--:--';
+
+        // IST string
+        const istOffset = 5.5 * 3600 * 1000;
+        const istTime = new Date(now.getTime() + istOffset);
+        const istHours = String(istTime.getUTCHours()).padStart(2, '0');
+        const istMin = String(istTime.getUTCMinutes()).padStart(2, '0');
+        const istSec = String(istTime.getUTCSeconds()).padStart(2, '0');
+        document.getElementById('liveIstClock').textContent = `${istHours}:${istMin}:${istSec}`;
+      }
+      update();
+      setInterval(update, 1000);
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('astrovastu_theme') || 'dark';
+      appState.theme = saved;
+      applyTheme(saved);
+
+      document.getElementById('btnThemeToggle').addEventListener('click', () => {
+        appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('astrovastu_theme', appState.theme);
+        applyTheme(appState.theme);
+      });
+    }
+
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      const icon = document.getElementById('themeIcon');
+      if (theme === 'dark') {
+        html.classList.add('dark');
+        icon.className = 'fa-solid fa-sun text-gold-accent';
+      } else {
+        html.classList.remove('dark');
+        icon.className = 'fa-solid fa-moon text-purple-600';
+      }
+    }
+
+    /* =========================================================================
+     * 4. BILINGUAL SUPPORT (EN / HI)
+     * ========================================================================= */
+    document.getElementById('langBtnEn').addEventListener('click', () => switchLanguage('en'));
+    document.getElementById('langBtnHi').addEventListener('click', () => switchLanguage('hi'));
+
+    function switchLanguage(lang) {
+      appState.language = lang;
+      const btnEn = document.getElementById('langBtnEn');
+      const btnHi = document.getElementById('langBtnHi');
+
+      if (lang === 'hi') {
+        btnHi.className = 'px-2 py-1 rounded-md bg-purple-600 text-white shadow-sm transition';
+        btnEn.className = 'px-2 py-1 rounded-md text-slate-600 dark:text-purple-300 hover:text-purple-600 dark:hover:text-white transition';
+        applyTranslations('hi');
+      } else {
+        btnEn.className = 'px-2 py-1 rounded-md bg-purple-600 text-white shadow-sm transition';
+        btnHi.className = 'px-2 py-1 rounded-md text-slate-600 dark:text-purple-300 hover:text-purple-600 dark:hover:text-white transition';
+        applyTranslations('en');
+      }
+
+      // Re-render components with translated terms
+      if (appState.chartData) {
+        renderAllChartResults(appState.chartData);
+      }
+    }
+
+    function applyTranslations(lang) {
+      const isHi = lang === 'hi';
+      document.querySelector('[data-i18n="intake_title"]').textContent = isHi ? 'जातक जन्म विवरण एवं भू-स्थान' : 'Client Birth Particulars & Geolocation';
+      document.querySelector('[data-i18n="intake_subtitle"]').textContent = isHi ? 'ग्रीनविच नाक्षत्र समय (GMST) और शुद्ध चित्रापक्षीय/लाहिड़ी लग्न की गणना' : 'Calculates Greenwich Mean Sidereal Time (GMST) and True Sidereal Ascendant (Chitra Paksha / Lahiri)';
+      document.querySelector('[data-i18n="label_name"]').textContent = isHi ? 'पूर्ण नाम' : 'Full Name';
+      document.querySelector('[data-i18n="label_dob"]').textContent = isHi ? 'जन्म तिथि' : 'Date of Birth';
+      document.querySelector('[data-i18n="label_tob"]').textContent = isHi ? 'जन्म समय (24 घंटे)' : 'Time of Birth (24h)';
+      document.querySelector('[data-i18n="label_tz"]').textContent = isHi ? 'समय क्षेत्र (Time Zone)' : 'Time Zone Offset';
+      document.querySelector('[data-i18n="label_city"]').textContent = isHi ? 'जन्म स्थान (शहर खोजें)' : 'City of Birth (OSM Search)';
+      document.querySelector('[data-i18n="btn_compute"]').textContent = isHi ? 'कुण्डली एवं वास्तु चक्र निर्मित करें' : 'Compute Kundli & Vastu Matrix';
+      
+      document.querySelector('[data-i18n="summary_lagna"]').textContent = isHi ? 'लग्न राशि' : 'Ascendant (Lagna)';
+      document.querySelector('[data-i18n="summary_moon"]').textContent = isHi ? 'चंद्र राशि' : 'Moon Sign (Rashi)';
+      document.querySelector('[data-i18n="summary_nakshatra"]').textContent = isHi ? 'जन्म नक्षत्र' : 'Birth Nakshatra';
+      document.querySelector('[data-i18n="summary_dasha"]').textContent = isHi ? 'वर्तमान विंशोत्तरी दशा' : 'Current Vimshottari Dasha';
+
+      document.querySelector('[data-i18n="tab_astro"]').textContent = isHi ? 'वैदिक कुण्डली एवं केपी ज्योतिष' : 'Vedic Kundli & KP Astrological Suite';
+      document.querySelector('[data-i18n="tab_vastu"]').textContent = isHi ? 'ऊर्जा वास्तु एवं पंचमहाभूत संतुलन' : 'Energy Vastu & Panchamahabhutas (5 Elements)';
+
+      document.querySelector('[data-i18n="chip_career"]').textContent = isHi ? '💼 आजीविका एवं पदोन्नति' : '💼 Career & Timing';
+      document.querySelector('[data-i18n="chip_marriage"]').textContent = isHi ? '💍 विवाह एवं दांपत्य' : '💍 Marriage & Harmony';
+      document.querySelector('[data-i18n="chip_vastu"]').textContent = isHi ? '🏠 वास्तु दोष एवं बिना तोड़फोड़ उपाय' : '🏠 Vastu & Non-Demolition';
+      document.querySelector('[data-i18n="chip_wealth"]').textContent = isHi ? '💰 धन, समृद्धि एवं निवेश' : '💰 Wealth & Cash Flow';
+      document.querySelector('[data-i18n="chip_gemstone"]').textContent = isHi ? '💎 रत्न एवं यंत्र परामर्श' : '💎 Gemstone Advisory';
+
+      document.getElementById('chatInput').placeholder = isHi ? 'आजीविका, विवाह, दशा अथवा वास्तु दोष के विषय में पूछें...' : 'Ask about career, marriage, dasha or vastu...';
+    }
+
+    /* =========================================================================
+     * 5. GEOLOCATION & DEBOUNCED OPENSTREETMAP NOMINATIM SEARCH
+     * ========================================================================= */
+    let debounceTimer = null;
+
+    function initCityAutocomplete() {
+      const cityInput = document.getElementById('citySearchInput');
+      const dropdown = document.getElementById('cityDropdown');
+      const spinner = document.getElementById('citySearchSpinner');
+
+      cityInput.addEventListener('input', (e) => {
+        const query = e.target.value.trim();
+        clearTimeout(debounceTimer);
+
+        if (query.length < 2) {
+          dropdown.classList.add('hidden');
+          dropdown.innerHTML = '';
+          return;
+        }
+
+        spinner.classList.remove('hidden');
+        debounceTimer = setTimeout(async () => {
+          try {
+            // First attempt OpenStreetMap Nominatim directly
+            const osmUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&addressdetails=1&limit=6`;
+            const res = await fetch(osmUrl, {
+              headers: { 'Accept-Language': 'en' }
+            });
+
+            let items = [];
+            if (res.ok) {
+              items = await res.json();
+            } else {
+              // Fallback to local server /api/geo/search
+              const fallbackRes = await fetch(`/api/geo/search?q=${encodeURIComponent(query)}`);
+              if (fallbackRes.ok) {
+                const fbData = await fallbackRes.json();
+                items = (fbData.results || []).map(r => ({
+                  display_name: r.displayName,
+                  lat: r.lat,
+                  lon: r.lon,
+                  address: { country: r.country, country_code: (r.country || '').slice(0, 2).toLowerCase() }
+                }));
+              }
+            }
+
+            renderCityDropdown(items);
+          } catch (err) {
+            console.warn('Nominatim error, using fallback:', err);
+            // Preloaded fallback cities
+            const fallbackCities = [
+              { display_name: 'New Delhi, Delhi, India', lat: 28.6139, lon: 77.2090, tz: 5.5 },
+              { display_name: 'Mumbai, Maharashtra, India', lat: 19.0760, lon: 72.8777, tz: 5.5 },
+              { display_name: 'Bengaluru, Karnataka, India', lat: 12.9716, lon: 77.5946, tz: 5.5 },
+              { display_name: 'London, Greater London, United Kingdom', lat: 51.5074, lon: -0.1278, tz: 0.0 },
+              { display_name: 'Dubai, United Arab Emirates', lat: 25.2048, lon: 55.2708, tz: 4.0 },
+              { display_name: 'New York City, New York, United States', lat: 40.7128, lon: -74.0060, tz: -5.0 }
+            ].filter(c => c.display_name.toLowerCase().includes(query.toLowerCase()));
+            renderCityDropdown(fallbackCities);
+          } finally {
+            spinner.classList.add('hidden');
+          }
+        }, 320);
+      });
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!cityInput.contains(e.target) && !dropdown.contains(e.target)) {
+          dropdown.classList.add('hidden');
+        }
+      });
+    }
+
+    function renderCityDropdown(items) {
+      const dropdown = document.getElementById('cityDropdown');
+      dropdown.innerHTML = '';
+
+      if (!items || items.length === 0) {
+        dropdown.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">No locations found. You can enter lat/long manually.</div>`;
+        dropdown.classList.remove('hidden');
+        return;
+      }
+
+      items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'px-3.5 py-2 hover:bg-purple-50 dark:hover:bg-purple-950/60 cursor-pointer border-b border-purple-100 dark:border-purple-900/30 text-xs text-slate-700 dark:text-purple-200 flex items-center justify-between';
+        
+        const lat = parseFloat(parseFloat(item.lat).toFixed(4));
+        const lon = parseFloat(parseFloat(item.lon).toFixed(4));
+        const displayName = item.display_name;
+
+        div.innerHTML = `
+          <div class="truncate pr-2">
+            <span class="font-medium">${escapeHtml(displayName)}</span>
+          </div>
+          <span class="font-mono text-[10px] text-purple-400 shrink-0">${lat}°, ${lon}°</span>
+        `;
+
+        div.addEventListener('click', () => {
+          document.getElementById('citySearchInput').value = displayName;
+          document.getElementById('intakeLat').value = lat;
+          document.getElementById('intakeLon').value = lon;
+          document.getElementById('intakeCityDisplay').value = displayName;
+          document.getElementById('coordsDisplay').textContent = `${lat}° N, ${lon}° E`;
+
+          // Infer timezone offset from country or longitude
+          const country = (item.address?.country || '').toLowerCase();
+          const countryCode = (item.address?.country_code || '').toLowerCase();
+          const tzSelect = document.getElementById('intakeTz');
+
+          if (countryCode === 'in' || country.includes('india')) {
+            tzSelect.value = '5.5';
+          } else if (countryCode === 'gb' || country.includes('united kingdom')) {
+            tzSelect.value = '0.0';
+          } else if (countryCode === 'ae' || country.includes('emirates')) {
+            tzSelect.value = '4.0';
+          } else if (countryCode === 'us') {
+            if (lon < -110) tzSelect.value = '-8.0';
+            else if (lon < -95) tzSelect.value = '-7.0';
+            else if (lon < -85) tzSelect.value = '-6.0';
+            else tzSelect.value = '-5.0';
+          } else {
+            // Rough approximation to nearest 0.5 hour
+            const approx = Math.round((lon / 15) * 2) / 2;
+            const match = Array.from(tzSelect.options).find(o => parseFloat(o.value) === approx);
+            if (match) tzSelect.value = match.value;
+          }
+
+          dropdown.classList.add('hidden');
+        });
+
+        dropdown.appendChild(div);
+      });
+
+      dropdown.classList.remove('hidden');
+    }
+
+    function toggleManualCoords() {
+      const row = document.getElementById('manualCoordsRow');
+      row.classList.toggle('hidden');
+      document.getElementById('manualLat').value = document.getElementById('intakeLat').value;
+      document.getElementById('manualLon').value = document.getElementById('intakeLon').value;
+    }
+
+    function applyManualCoords() {
+      const lat = parseFloat(document.getElementById('manualLat').value) || 28.6139;
+      const lon = parseFloat(document.getElementById('manualLon').value) || 77.2090;
+      document.getElementById('intakeLat').value = lat;
+      document.getElementById('intakeLon').value = lon;
+      document.getElementById('coordsDisplay').textContent = `${lat.toFixed(4)}°, ${lon.toFixed(4)}°`;
+      document.getElementById('manualCoordsRow').classList.add('hidden');
+    }
+
+    function loadSamplePersona(persona) {
+      if (persona === 'delhi') {
+        document.getElementById('intakeName').value = 'Aarav Sharma';
+        document.getElementById('intakeDob').value = '1995-10-15';
+        document.getElementById('intakeTob').value = '14:30:00';
+        document.getElementById('intakeTz').value = '5.5';
+        document.getElementById('citySearchInput').value = 'New Delhi, Delhi, India';
+        document.getElementById('intakeLat').value = '28.6139';
+        document.getElementById('intakeLon').value = '77.2090';
+        document.getElementById('coordsDisplay').textContent = '28.6139° N, 77.2090° E';
+      } else if (persona === 'mumbai') {
+        document.getElementById('intakeName').value = 'Priya Verma';
+        document.getElementById('intakeDob').value = '1988-01-22';
+        document.getElementById('intakeTob').value = '09:15:00';
+        document.getElementById('intakeTz').value = '5.5';
+        document.getElementById('citySearchInput').value = 'Mumbai, Maharashtra, India';
+        document.getElementById('intakeLat').value = '19.0760';
+        document.getElementById('intakeLon').value = '72.8777';
+        document.getElementById('coordsDisplay').textContent = '19.0760° N, 72.8777° E';
+      } else if (persona === 'london') {
+        document.getElementById('intakeName').value = 'Vikram Sterling';
+        document.getElementById('intakeDob').value = '1992-07-04';
+        document.getElementById('intakeTob').value = '18:45:00';
+        document.getElementById('intakeTz').value = '0.0';
+        document.getElementById('citySearchInput').value = 'London, Greater London, United Kingdom';
+        document.getElementById('intakeLat').value = '51.5074';
+        document.getElementById('intakeLon').value = '-0.1278';
+        document.getElementById('coordsDisplay').textContent = '51.5074° N, -0.1278° E';
+      }
+      handleComputeKundli();
+    }
+
+    /* =========================================================================
+     * 6. ACCURATE ASTROLOGICAL & MATHEMATICAL COMPUTATION ENGINE
+     * ========================================================================= */
+    function handleComputeKundli() {
+      const name = document.getElementById('intakeName').value.trim() || 'Seeker';
+      const dob = document.getElementById('intakeDob').value;
+      const tob = document.getElementById('intakeTob').value;
+      const tzOffset = parseFloat(document.getElementById('intakeTz').value) || 5.5;
+      const lat = parseFloat(document.getElementById('intakeLat').value) || 28.6139;
+      const lon = parseFloat(document.getElementById('intakeLon').value) || 77.2090;
+      const place = document.getElementById('citySearchInput').value;
+
+      if (!dob || !tob) {
+        alert('Please provide valid Date of Birth and Time of Birth.');
+        return;
+      }
+
+      // 1. Calculate UTC milliseconds
+      const [year, month, day] = dob.split('-').map(Number);
+      const tobParts = tob.split(':').map(Number);
+      const hours = tobParts[0] || 0;
+      const minutes = tobParts[1] || 0;
+      const seconds = tobParts[2] || 0;
+
+      const localMillis = Date.UTC(year, month - 1, day, hours, minutes, seconds);
+      const utcMillis = localMillis - (tzOffset * 3600 * 1000);
+      const utcDate = new Date(utcMillis);
+
+      // 2. Astronomy Engine AstroTime & Julian Day
+      if (typeof Astronomy === 'undefined') {
+        console.error('Astronomy Engine library not loaded');
+        alert('Error: Astronomy Engine library is loading or blocked by network.');
+        return;
+      }
+
+      const astroTime = new Astronomy.AstroTime(utcDate);
+      const JD = (utcMillis / 86400000) + 2440587.5;
+      const T = (JD - 2451545.0) / 36525; // Julian centuries from J2000
+
+      // 3. Chitra Paksha / Lahiri Ayanamsa
+      // J2000.0 Lahiri value is 23° 51' 22" (23.856111°), with standard annual precession 50.2797"/yr
+      const ayanamsa = 23.856111 + (JD - 2451545.0) * (50.2797 / 3600) / 365.25;
+
+      // 4. GMST & LST
+      const gmstHours = Astronomy.SiderealTime(astroTime); // hours [0, 24)
+      const gmstDeg = (gmstHours * 15) % 360;
+      const lstDeg = (gmstDeg + lon + 360) % 360;
+      const lstRad = lstDeg * Math.PI / 180;
+      const latRad = lat * Math.PI / 180;
+
+      // 5. Earth Obliquity of Ecliptic (eps)
+      const eps = (23.43929111 - 46.8150 * T / 3600) * (Math.PI / 180);
+
+      // 6. True Ascendant (Lagna) via Spherical Trigonometry
+      // tan(Asc_trop) = -cos(LST) / (sin(LST)*cos(eps) + tan(lat)*sin(eps))
+      const yAsc = Math.cos(lstRad);
+      const xAsc = -Math.sin(lstRad) * Math.cos(eps) - Math.tan(latRad) * Math.sin(eps);
+      let ascTrop = Math.atan2(yAsc, xAsc) * 180 / Math.PI;
+      if (ascTrop < 0) ascTrop += 360;
+
+      // Sidereal Ascendant (Lagna)
+      let ascSidereal = (ascTrop - ayanamsa + 360) % 360;
+      const lagnaRashiIdx = Math.floor(ascSidereal / 30); // 0 to 11
+      const lagnaDegInRashi = ascSidereal % 30;
+
+      // 7. Planetary Positions using Astronomy Engine Geocentric Ephemeris
+      const bodiesToCalc = [
+        { id: Astronomy.Body.Sun, nameEn: 'Sun', nameHi: 'सूर्य', symbol: '☉', abbr: 'Su' },
+        { id: Astronomy.Body.Moon, nameEn: 'Moon', nameHi: 'चंद्र', symbol: '☽', abbr: 'Mo' },
+        { id: Astronomy.Body.Mars, nameEn: 'Mars', nameHi: 'मंगल', symbol: '♂', abbr: 'Ma' },
+        { id: Astronomy.Body.Mercury, nameEn: 'Mercury', nameHi: 'बुध', symbol: '☿', abbr: 'Me' },
+        { id: Astronomy.Body.Jupiter, nameEn: 'Jupiter', nameHi: 'बृहस्पति', symbol: '♃', abbr: 'Ju' },
+        { id: Astronomy.Body.Venus, nameEn: 'Venus', nameHi: 'शुक्र', symbol: '♀', abbr: 'Ve' },
+        { id: Astronomy.Body.Saturn, nameEn: 'Saturn', nameHi: 'शनि', symbol: '♄', abbr: 'Sa' }
+      ];
+
+      // Step for retrograde velocity test (0.05 days forward)
+      const astroTimeNext = new Astronomy.AstroTime(new Date(utcMillis + 0.05 * 86400000));
+
+      const calculatedPlanets = [];
+
+      bodiesToCalc.forEach(body => {
+        const vec = Astronomy.GeoVector(body.id, astroTime, true);
+        const ecl = Astronomy.Ecliptic(vec);
+        const tropDeg = ecl.elon;
+
+        // Check retrograde motion
+        const vecNext = Astronomy.GeoVector(body.id, astroTimeNext, true);
+        const eclNext = Astronomy.Ecliptic(vecNext);
+        let dLon = eclNext.elon - ecl.elon;
+        if (dLon > 180) dLon -= 360;
+        if (dLon < -180) dLon += 360;
+        const isRetrograde = dLon < 0 && body.nameEn !== 'Sun' && body.nameEn !== 'Moon';
+
+        // Sidereal Conversion
+        const siderealDeg = (tropDeg - ayanamsa + 360) % 360;
+        const rashiIdx = Math.floor(siderealDeg / 30);
+        const degInRashi = siderealDeg % 30;
+
+        // House assignment relative to Lagna Rashi (Whole Sign)
+        const house = ((rashiIdx - lagnaRashiIdx + 12) % 12) + 1;
+
+        // Nakshatra and Pada
+        const nakInfo = getNakshatraInfo(siderealDeg);
+        const kpInfo = getKPSubLord(siderealDeg);
+
+        calculatedPlanets.push({
+          nameEn: body.nameEn,
+          nameHi: body.nameHi,
+          symbol: body.symbol,
+          abbr: body.abbr,
+          tropDeg,
+          siderealDeg,
+          rashiIdx,
+          rashiNameEn: RASHI_DATA[rashiIdx].en,
+          rashiNameHi: RASHI_DATA[rashiIdx].hi,
+          degInRashi,
+          house,
+          isRetrograde,
+          nakshatra: nakInfo.name,
+          nakshatraHi: nakInfo.hi,
+          pada: nakInfo.pada,
+          signLord: kpInfo.signLord,
+          starLord: kpInfo.starLord,
+          subLord: kpInfo.subLord,
+          dignity: getPlanetaryDignity(body.nameEn, rashiIdx)
+        });
+      });
+
+      // 8. Rahu and Ketu (Mean Lunar Nodes)
+      // Mean ascending node formula from epoch J2000.0:
+      let omega = (125.04452 - 1934.136261 * T + 0.0020708 * T * T) % 360;
+      if (omega < 0) omega += 360;
+      const rahuSidereal = (omega - ayanamsa + 360) % 360;
+      const ketuSidereal = (rahuSidereal + 180) % 360;
+
+      const rahuRashi = Math.floor(rahuSidereal / 30);
+      const ketuRashi = Math.floor(ketuSidereal / 30);
+
+      const rahuNak = getNakshatraInfo(rahuSidereal);
+      const ketuNak = getNakshatraInfo(ketuSidereal);
+
+      const rahuKP = getKPSubLord(rahuSidereal);
+      const ketuKP = getKPSubLord(ketuSidereal);
+
+      calculatedPlanets.push({
+        nameEn: 'Rahu',
+        nameHi: 'राहु',
+        symbol: '☊',
+        abbr: 'Ra',
+        tropDeg: omega,
+        siderealDeg: rahuSidereal,
+        rashiIdx: rahuRashi,
+        rashiNameEn: RASHI_DATA[rahuRashi].en,
+        rashiNameHi: RASHI_DATA[rahuRashi].hi,
+        degInRashi: rahuSidereal % 30,
+        house: ((rahuRashi - lagnaRashiIdx + 12) % 12) + 1,
+        isRetrograde: true,
+        nakshatra: rahuNak.name,
+        nakshatraHi: rahuNak.hi,
+        pada: rahuNak.pada,
+        signLord: rahuKP.signLord,
+        starLord: rahuKP.starLord,
+        subLord: rahuKP.subLord,
+        dignity: getPlanetaryDignity('Rahu', rahuRashi)
+      });
+
+      calculatedPlanets.push({
+        nameEn: 'Ketu',
+        nameHi: 'केतु',
+        symbol: '☋',
+        abbr: 'Ke',
+        tropDeg: (omega + 180) % 360,
+        siderealDeg: ketuSidereal,
+        rashiIdx: ketuRashi,
+        rashiNameEn: RASHI_DATA[ketuRashi].en,
+        rashiNameHi: RASHI_DATA[ketuRashi].hi,
+        degInRashi: ketuSidereal % 30,
+        house: ((ketuRashi - lagnaRashiIdx + 12) % 12) + 1,
+        isRetrograde: true,
+        nakshatra: ketuNak.name,
+        nakshatraHi: ketuNak.hi,
+        pada: ketuNak.pada,
+        signLord: ketuKP.signLord,
+        starLord: ketuKP.starLord,
+        subLord: ketuKP.subLord,
+        dignity: getPlanetaryDignity('Ketu', ketuRashi)
+      });
+
+      // 9. Vimshottari Dasha Engine
+      const moonPlanet = calculatedPlanets.find(p => p.nameEn === 'Moon');
+      const dashaData = calculateVimshottariDasha(moonPlanet.siderealDeg, utcDate, new Date());
+
+      // 10. Panchamahabhutas (5 Elemental Balance)
+      const elementsBalance = calculateElementalBalance(ascSidereal, moonPlanet.siderealDeg, calculatedPlanets);
+
+      // 11. Compile Complete Chart Result
+      const chartResult = {
+        name,
+        dob,
+        tob,
+        tz: tzOffset,
+        lat,
+        lon,
+        place,
+        ayanamsa,
+        gmstHours,
+        lstDeg,
+        ascSidereal,
+        lagnaRashiIdx,
+        lagnaRashiEn: RASHI_DATA[lagnaRashiIdx].en,
+        lagnaRashiHi: RASHI_DATA[lagnaRashiIdx].hi,
+        lagnaDegInRashi,
+        lagnaLord: RASHI_DATA[lagnaRashiIdx].lord,
+        moonPlanet,
+        planets: calculatedPlanets,
+        dasha: dashaData,
+        elements: elementsBalance,
+        bhavas: buildBhavaInfo(lagnaRashiIdx, calculatedPlanets)
+      };
+
+      appState.chartData = chartResult;
+
+      // Render Visualizations & Tables
+      renderAllChartResults(chartResult);
+
+      // Trigger Confetti effect on first compute
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 35,
+          spread: 60,
+          origin: { y: 0.8 },
+          colors: ['#D4AF37', '#9B7BF0', '#734ED9']
+        });
+      }
+    }
+
+    /* Helper: Nakshatra and Pada */
+    function getNakshatraInfo(deg) {
+      const nakSpan = 360 / 27; // 13.333333333°
+      const normalized = ((deg % 360) + 360) % 360;
+      const nakIdx = Math.floor(normalized / nakSpan);
+      const degInNak = normalized % nakSpan;
+      const pada = Math.floor(degInNak / (nakSpan / 4)) + 1;
+      const nak = NAKSHATRA_DATA[nakIdx] || NAKSHATRA_DATA[0];
+      return {
+        idx: nakIdx,
+        name: nak.name,
+        hi: nak.hi,
+        lord: nak.lord,
+        pada
+      };
+    }
+
+    /* Helper: KP Sub-Lord Calculation Module (249 Subdivisions) */
+    function getKPSubLord(deg) {
+      const normalized = ((deg % 360) + 360) % 360;
+      const rashiIdx = Math.floor(normalized / 30);
+      const signLord = RASHI_DATA[rashiIdx].lord;
+
+      const nakSpan = 360 / 27;
+      const nakIdx = Math.floor(normalized / nakSpan);
+      const starLord = NAKSHATRA_DATA[nakIdx].lord;
+
+      const degInNak = normalized % nakSpan;
+      const startLordIdx = DASHA_LORDS_ORDER.indexOf(starLord);
+
+      let accumulated = 0;
+      let subLord = starLord;
+
+      for (let i = 0; i < 9; i++) {
+        const curLord = DASHA_LORDS_ORDER[(startLordIdx + i) % 9];
+        const span = nakSpan * (DASHA_YEARS_MAP[curLord] / 120);
+        accumulated += span;
+        if (degInNak <= accumulated || i === 8) {
+          subLord = curLord;
+          break;
+        }
+      }
+
+      return { signLord, starLord, subLord };
+    }
+
+    /* Helper: Vimshottari Dasha Algorithm */
+    function calculateVimshottariDasha(moonDeg, birthDate, targetDate = new Date()) {
+      const nakSpan = 360 / 27;
+      const deg = ((moonDeg % 360) + 360) % 360;
+      const nakIdx = Math.floor(deg / nakSpan);
+      const degInNak = deg % nakSpan;
+
+      const birthLord = NAKSHATRA_DATA[nakIdx].lord;
+      const birthYears = DASHA_YEARS_MAP[birthLord];
+      const fracRemaining = (nakSpan - degInNak) / nakSpan;
+      const balanceYears = fracRemaining * birthYears;
+
+      const startLordIdx = DASHA_LORDS_ORDER.indexOf(birthLord);
+      const periods = [];
+      let curStart = new Date(birthDate.getTime());
+
+      // Period 1: balance of birth dasha
+      const firstDurationMs = balanceYears * 365.25 * 86400000;
+      let curEnd = new Date(curStart.getTime() + firstDurationMs);
+      periods.push({
+        lord: birthLord,
+        years: balanceYears,
+        startDate: new Date(curStart),
+        endDate: new Date(curEnd),
+        lordIdx: startLordIdx
+      });
+
+      // Subsequent 9 Mahadashas
+      let idx = (startLordIdx + 1) % 9;
+      for (let i = 0; i < 9; i++) {
+        curStart = new Date(curEnd.getTime());
+        const durMs = DASHA_YEARS_MAP[DASHA_LORDS_ORDER[idx]] * 365.25 * 86400000;
+        curEnd = new Date(curStart.getTime() + durMs);
+        periods.push({
+          lord: DASHA_LORDS_ORDER[idx],
+          years: DASHA_YEARS_MAP[DASHA_LORDS_ORDER[idx]],
+          startDate: new Date(curStart),
+          endDate: new Date(curEnd),
+          lordIdx: idx
+        });
+        idx = (idx + 1) % 9;
+      }
+
+      // Identify Running Mahadasha
+      const tTime = targetDate.getTime();
+      const currentMD = periods.find(p => tTime >= p.startDate.getTime() && tTime < p.endDate.getTime()) || periods[0];
+
+      // Calculate Antardasha within the running Mahadasha
+      const mdFullYears = DASHA_YEARS_MAP[currentMD.lord];
+      const antardashas = [];
+      let adStart = new Date(currentMD.startDate.getTime());
+
+      for (let j = 0; j < 9; j++) {
+        const adLordIdx = (currentMD.lordIdx + j) % 9;
+        const adLord = DASHA_LORDS_ORDER[adLordIdx];
+        // Exact proportional duration in milliseconds
+        const adDurationMs = (DASHA_YEARS_MAP[adLord] / 120) * (currentMD.endDate.getTime() - currentMD.startDate.getTime());
+        const adEnd = new Date(adStart.getTime() + adDurationMs);
+
+        antardashas.push({
+          lord: adLord,
+          startDate: new Date(adStart),
+          endDate: new Date(adEnd)
+        });
+        adStart = adEnd;
+      }
+
+      const currentAD = antardashas.find(a => tTime >= a.startDate.getTime() && tTime < a.endDate.getTime()) || antardashas[0];
+
+      return {
+        birthLord,
+        balanceYears,
+        currentMD: currentMD.lord,
+        currentMDStart: currentMD.startDate.toISOString().split('T')[0],
+        currentMDEnd: currentMD.endDate.toISOString().split('T')[0],
+        currentAD: currentAD.lord,
+        currentADStart: currentAD.startDate.toISOString().split('T')[0],
+        currentADEnd: currentAD.endDate.toISOString().split('T')[0],
+        allPeriods: periods,
+        antardashas
+      };
+    }
+
+    /* Helper: 12 Bhavas Structure */
+    function buildBhavaInfo(lagnaRashiIdx, planets) {
+      const bhavas = [];
+      for (let h = 1; h <= 12; h++) {
+        const rashiIndex = (lagnaRashiIdx + (h - 1)) % 12;
+        const rashi = RASHI_DATA[rashiIndex];
+        const occupants = planets.filter(p => p.house === h);
+        const sig = BHAVA_SIGNIFICANCE[h - 1];
+
+        bhavas.push({
+          house: h,
+          rashiIndex,
+          rashiNameEn: rashi.en,
+          rashiNameHi: rashi.hi,
+          rashiLord: rashi.lord,
+          occupants,
+          significance: sig
+        });
+      }
+      return bhavas;
+    }
+
+    /* Helper: Dignity */
+    function getPlanetaryDignity(planet, rashiIdx) {
+      // 0: Aries, 1: Taurus, ... 11: Pisces
+      const exaltations = { Sun: 0, Moon: 1, Mars: 9, Mercury: 5, Jupiter: 3, Venus: 11, Saturn: 6, Rahu: 1, Ketu: 8 };
+      const debilitations = { Sun: 6, Moon: 7, Mars: 3, Mercury: 11, Jupiter: 9, Venus: 5, Saturn: 0, Rahu: 7, Ketu: 2 };
+      const ownSigns = {
+        Sun: [4], Moon: [3], Mars: [0, 7], Mercury: [2, 5],
+        Jupiter: [8, 11], Venus: [1, 6], Saturn: [9, 10], Rahu: [10], Ketu: [8]
+      };
+
+      if (exaltations[planet] === rashiIdx) return 'Exalted (उच्च)';
+      if (debilitations[planet] === rashiIdx) return 'Debilitated (नीच)';
+      if (ownSigns[planet]?.includes(rashiIdx)) return 'Own Sign (स्वराशि)';
+      return 'Neutral / Friendly';
+    }
+
+    /* Helper: Panchamahabhutas Balance */
+    function calculateElementalBalance(ascDeg, moonDeg, planets) {
+      const scores = { fire: 0, earth: 0, air: 0, water: 0, space: 0 };
+
+      // Weight 1: Ascendant Sign (25%)
+      const lagnaRashi = Math.floor(ascDeg / 30);
+      scores[RASHI_DATA[lagnaRashi].element] += 25;
+
+      // Weight 2: Moon Sign (25%)
+      const moonRashi = Math.floor(moonDeg / 30);
+      scores[RASHI_DATA[moonRashi].element] += 25;
+
+      // Weight 3: Sun Sign (15%)
+      const sun = planets.find(p => p.nameEn === 'Sun');
+      if (sun) scores[RASHI_DATA[sun.rashiIdx].element] += 15;
+
+      // Weight 4: Remaining planets & natural planetary elements (35%)
+      const natElements = {
+        Mars: 'fire', Sun: 'fire', Ketu: 'fire',
+        Mercury: 'earth', Saturn: 'earth',
+        Venus: 'air', Rahu: 'air',
+        Moon: 'water',
+        Jupiter: 'space' // Guru is primary karaka for Akash
+      };
+
+      planets.forEach(p => {
+        const signEl = RASHI_DATA[p.rashiIdx].element;
+        scores[signEl] += 2.5;
+        const natEl = natElements[p.nameEn] || 'space';
+        scores[natEl] += 2.0;
+      });
+
+      // Normalize to 100%
+      const total = Object.values(scores).reduce((a, b) => a + b, 0);
+      const normalized = {};
+      for (const [k, v] of Object.entries(scores)) {
+        normalized[k] = Math.round((v / total) * 100);
+      }
+
+      // Reconcile rounding to 100
+      const sum = Object.values(normalized).reduce((a, b) => a + b, 0);
+      normalized.fire += (100 - sum);
+
+      return normalized;
+    }
+
+    /* =========================================================================
+     * 7. RENDERING ENGINE: CHARTS, TABLES & VASTU MATRICES
+     * ========================================================================= */
+    function renderAllChartResults(data) {
+      const isHi = appState.language === 'hi';
+
+      // 1. Update Summary Cards
+      document.getElementById('summaryLagnaSign').textContent = isHi ? data.lagnaRashiHi : data.lagnaRashiEn;
+      document.getElementById('summaryLagnaDeg').textContent = formatDMS(data.lagnaDegInRashi);
+      document.getElementById('summaryLagnaLord').textContent = `Lord: ${data.lagnaLord}`;
+
+      document.getElementById('summaryMoonSign').textContent = isHi ? data.moonPlanet.rashiNameHi : data.moonPlanet.rashiNameEn;
+      document.getElementById('summaryMoonDeg').textContent = formatDMS(data.moonPlanet.degInRashi);
+      document.getElementById('summaryMoonLord').textContent = `Lord: ${RASHI_DATA[data.moonPlanet.rashiIdx].lord}`;
+
+      document.getElementById('summaryNakshatra').textContent = `${isHi ? data.moonPlanet.nakshatraHi : data.moonPlanet.nakshatra} (Pada ${data.moonPlanet.pada})`;
+      document.getElementById('summaryNakLord').textContent = `Lord: ${data.moonPlanet.starLord}`;
+      document.getElementById('summaryNakPada').textContent = `Charan: ${data.moonPlanet.pada}`;
+
+      document.getElementById('summaryRunningDasha').textContent = `${data.dasha.currentMD} - ${data.dasha.currentAD}`;
+      document.getElementById('summaryDashaPeriod').textContent = `Till ${data.dasha.currentADEnd}`;
+      document.getElementById('summaryAyanamsa').textContent = formatDMS(data.ayanamsa);
+
+      // 2. Render North Indian SVG Kundli Chart
+      renderNorthIndianKundliSvg(data);
+
+      // 3. Render 9 Grahas Table
+      renderPlanetaryTable(data);
+
+      // 4. Render 12 Bhavas Cards
+      renderBhavasGrid(data);
+
+      // 5. Render Yogas
+      renderYogas(data);
+
+      // 6. Render Vimshottari Table
+      renderDashaTable(data);
+
+      // 7. Render Panchamahabhutas (5 Elements) Gauge
+      renderElementalGauges(data);
+
+      // 8. Render Spatial Vastu 16-Zone Grid & Remedies
+      renderVastuMatrix(data);
+
+      // 9. Update Print Header Summary
+      document.getElementById('printGeneratedDate').textContent = `Generated on: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`;
+      document.getElementById('printUserSummary').innerHTML = `
+        <div><strong>Name:</strong> ${escapeHtml(data.name)}</div>
+        <div><strong>DOB/TOB:</strong> ${data.dob} ${data.tob} (${data.tz})</div>
+        <div><strong>Location:</strong> ${escapeHtml(data.place)}</div>
+        <div><strong>Ascendant:</strong> ${data.lagnaRashiEn} (${formatDMS(data.lagnaDegInRashi)})</div>
+      `;
+    }
+
+    /* Render North Indian Kundli Dynamic SVG (400x400 vector) */
+    function renderNorthIndianKundliSvg(data) {
+      const g = document.getElementById('kundliTextGroup');
+      g.innerHTML = '';
+
+      // House centers for text and Rashi badges in North Indian 400x400 layout
+      const houseLayout = [
+        { house: 1, cx: 200, cy: 115, rashiX: 200, rashiY: 45, labelX: 200, labelY: 28 },
+        { house: 2, cx: 100, cy: 60,  rashiX: 135, rashiY: 30, labelX: 110, labelY: 18 },
+        { house: 3, cx: 45,  cy: 115, rashiX: 30,  rashiY: 135, labelX: 18,  labelY: 110 },
+        { house: 4, cx: 115, cy: 200, rashiX: 45,  rashiY: 200, labelX: 28,  labelY: 200 },
+        { house: 5, cx: 45,  cy: 285, rashiX: 30,  rashiY: 265, labelX: 18,  labelY: 290 },
+        { house: 6, cx: 100, cy: 340, rashiX: 135, rashiY: 370, labelX: 110, labelY: 382 },
+        { house: 7, cx: 200, cy: 285, rashiX: 200, rashiY: 355, labelX: 200, labelY: 372 },
+        { house: 8, cx: 300, cy: 340, rashiX: 265, rashiY: 370, labelX: 290, labelY: 382 },
+        { house: 9, cx: 355, cy: 285, rashiX: 370, rashiY: 265, labelX: 382, labelY: 290 },
+        { house: 10, cx: 285, cy: 200, rashiX: 355, rashiY: 200, labelX: 372, labelY: 200 },
+        { house: 11, cx: 355, cy: 115, rashiX: 370, rashiY: 135, labelX: 382, labelY: 110 },
+        { house: 12, cx: 300, cy: 60,  rashiX: 265, rashiY: 30, labelX: 290, labelY: 18 }
+      ];
+
+      houseLayout.forEach(hl => {
+        const h = hl.house;
+        const rashiNumber = ((data.lagnaRashiIdx + (h - 1)) % 12) + 1;
+        const occupants = data.planets.filter(p => p.house === h);
+
+        // 1. House Label badge (e.g. H1)
+        const labelText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        labelText.setAttribute('x', hl.labelX);
+        labelText.setAttribute('y', hl.labelY);
+        labelText.setAttribute('text-anchor', 'middle');
+        labelText.setAttribute('fill', '#9B7BF0');
+        labelText.setAttribute('font-size', '9');
+        labelText.setAttribute('font-family', 'Cinzel, serif');
+        labelText.setAttribute('opacity', '0.75');
+        labelText.textContent = `H${h}`;
+        g.appendChild(labelText);
+
+        // 2. Rashi Number badge (Gold number: 1 to 12)
+        const rashiText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        rashiText.setAttribute('x', hl.rashiX);
+        rashiText.setAttribute('y', hl.rashiY);
+        rashiText.setAttribute('text-anchor', 'middle');
+        rashiText.setAttribute('fill', '#D4AF37');
+        rashiText.setAttribute('font-size', '13');
+        rashiText.setAttribute('font-weight', 'bold');
+        rashiText.setAttribute('font-family', 'Plus Jakarta Sans, sans-serif');
+        rashiText.textContent = rashiNumber;
+        g.appendChild(rashiText);
+
+        // 3. Occupying Planets Stack
+        if (occupants.length > 0) {
+          const startY = hl.cy - ((occupants.length - 1) * 6);
+          occupants.forEach((p, idx) => {
+            const pText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            pText.setAttribute('x', hl.cx);
+            pText.setAttribute('y', startY + (idx * 13));
+            pText.setAttribute('text-anchor', 'middle');
+            pText.setAttribute('font-size', '10');
+            pText.setAttribute('font-family', 'Plus Jakarta Sans, sans-serif');
+            pText.setAttribute('font-weight', '600');
+
+            if (p.nameEn === 'Sun') pText.setAttribute('fill', '#F59E0B');
+            else if (p.nameEn === 'Moon') pText.setAttribute('fill', '#E2E8F0');
+            else if (p.nameEn === 'Mars') pText.setAttribute('fill', '#F43F5E');
+            else if (p.nameEn === 'Jupiter') pText.setAttribute('fill', '#FBBF24');
+            else if (p.nameEn === 'Venus') pText.setAttribute('fill', '#C084FC');
+            else if (p.nameEn === 'Saturn') pText.setAttribute('fill', '#94A3B8');
+            else if (p.nameEn === 'Mercury') pText.setAttribute('fill', '#34D399');
+            else pText.setAttribute('fill', '#CBD5E1');
+
+            pText.textContent = `${p.symbol} ${p.abbr}${p.isRetrograde ? '®' : ''}`;
+            g.appendChild(pText);
+          });
+        }
+      });
+    }
+
+    function animateKundliSpin() {
+      const svg = document.getElementById('northIndianSvg');
+      svg.classList.add('transition-transform', 'duration-500', 'rotate-180');
+      setTimeout(() => {
+        svg.classList.remove('rotate-180');
+      }, 550);
+    }
+
+    /* Render Planetary Positions & KP Sub-Lords Table */
+    function renderPlanetaryTable(data) {
+      const tbody = document.getElementById('planetaryTableBody');
+      tbody.innerHTML = '';
+      const isHi = appState.language === 'hi';
+
+      // First add Ascendant row
+      const lagnaKp = getKPSubLord(data.ascSidereal);
+      const lagnaNak = getNakshatraInfo(data.ascSidereal);
+      const trLagna = document.createElement('tr');
+      trLagna.className = 'bg-purple-50/50 dark:bg-purple-950/40 font-bold';
+      trLagna.innerHTML = `
+        <td class="py-2.5 px-3 flex items-center space-x-1.5 text-purple-700 dark:text-purple-300">
+          <i class="fa-solid fa-compass text-gold-accent"></i>
+          <span>${isHi ? 'लग्न (Ascendant)' : 'Ascendant (Lagna)'}</span>
+        </td>
+        <td class="py-2.5 px-3 text-emerald-500">Direct</td>
+        <td class="py-2.5 px-3">${formatDMS(data.ascSidereal)}</td>
+        <td class="py-2.5 px-3">${isHi ? data.lagnaRashiHi : data.lagnaRashiEn}</td>
+        <td class="py-2.5 px-3 font-bold text-gold-accent">H1</td>
+        <td class="py-2.5 px-3">${isHi ? lagnaNak.hi : lagnaNak.name} (${lagnaNak.pada})</td>
+        <td class="py-2.5 px-3">${lagnaKp.signLord}</td>
+        <td class="py-2.5 px-3">${lagnaKp.starLord}</td>
+        <td class="py-2.5 px-3 text-gold-accent font-bold">${lagnaKp.subLord}</td>
+      `;
+      tbody.appendChild(trLagna);
+
+      // Now all 9 Grahas
+      data.planets.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-purple-50/40 dark:hover:bg-purple-950/30 transition';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white flex items-center space-x-1.5">
+            <span class="text-sm">${p.symbol}</span>
+            <span>${isHi ? p.nameHi : p.nameEn}</span>
+          </td>
+          <td class="py-2.5 px-3 ${p.isRetrograde ? 'text-rose-400 font-bold' : 'text-slate-400'}">
+            ${p.isRetrograde ? 'Retrograde (Rx)' : 'Direct'}
+          </td>
+          <td class="py-2.5 px-3 font-mono">${formatDMS(p.siderealDeg)}</td>
+          <td class="py-2.5 px-3">${isHi ? p.rashiNameHi : p.rashiNameEn}</td>
+          <td class="py-2.5 px-3 font-bold text-purple-600 dark:text-purple-300">H${p.house}</td>
+          <td class="py-2.5 px-3">${isHi ? p.nakshatraHi : p.nakshatra} (${p.pada})</td>
+          <td class="py-2.5 px-3">${p.signLord}</td>
+          <td class="py-2.5 px-3">${p.starLord}</td>
+          <td class="py-2.5 px-3 text-gold-accent font-bold">${p.subLord}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /* Render 12 Bhavas Cards Grid */
+    function renderBhavasGrid(data) {
+      const container = document.getElementById('bhavasCardGrid');
+      container.innerHTML = '';
+      const isHi = appState.language === 'hi';
+
+      data.bhavas.forEach(b => {
+        const card = document.createElement('div');
+        card.className = 'p-3 rounded-xl bg-slate-50 dark:bg-astro-850 border border-purple-200 dark:border-purple-900/40 hover:border-gold-accent transition cursor-pointer';
+        card.onclick = () => showHouseModal(b.house);
+
+        const occupantTags = b.occupants.map(o => `
+          <span class="px-1.5 py-0.5 rounded text-[10px] bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-200 font-semibold">
+            ${o.symbol} ${o.abbr}
+          </span>
+        `).join('');
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-cinzel font-bold text-xs text-purple-700 dark:text-purple-200">
+              House ${b.house}
+            </span>
+            <span class="text-[10px] font-mono text-gold-accent font-semibold">
+              ${isHi ? b.rashiNameHi : b.rashiNameEn}
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-purple-300/80 mt-1 truncate">
+            ${isHi ? b.significance.nameHi : b.significance.nameEn}
+          </p>
+          <div class="mt-2 flex items-center justify-between text-[10px]">
+            <span class="text-slate-400">Lord: ${b.rashiLord}</span>
+            <div class="flex items-center space-x-1">
+              ${occupantTags || '<span class="text-slate-500 italic">Empty</span>'}
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    /* Render Astrological Yogas */
+    function renderYogas(data) {
+      const container = document.getElementById('yogasContainer');
+      container.innerHTML = '';
+      const yogas = detectVedicYogas(data);
+      document.getElementById('yogasCountBadge').textContent = `${yogas.length} Yogas Active`;
+
+      yogas.forEach(y => {
+        const box = document.createElement('div');
+        box.className = 'p-3 rounded-xl bg-purple-50/60 dark:bg-astro-850/80 border border-purple-200/50 dark:border-purple-800/40 text-xs';
+        box.innerHTML = `
+          <div class="flex items-center justify-between font-bold text-purple-800 dark:text-gold-accent">
+            <span class="font-cinzel">${escapeHtml(y.name)}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-purple-200 dark:bg-purple-950 text-purple-900 dark:text-purple-300">
+              ${escapeHtml(y.category)}
+            </span>
+          </div>
+          <p class="mt-1 text-slate-600 dark:text-purple-200 leading-relaxed">${escapeHtml(y.desc)}</p>
+        `;
+        container.appendChild(box);
+      });
+    }
+
+    function detectVedicYogas(data) {
+      const yogas = [];
+      const jup = data.planets.find(p => p.nameEn === 'Jupiter');
+      const moon = data.planets.find(p => p.nameEn === 'Moon');
+      const sun = data.planets.find(p => p.nameEn === 'Sun');
+      const merc = data.planets.find(p => p.nameEn === 'Mercury');
+      const mars = data.planets.find(p => p.nameEn === 'Mars');
+      const venus = data.planets.find(p => p.nameEn === 'Venus');
+      const saturn = data.planets.find(p => p.nameEn === 'Saturn');
+
+      // 1. Gaja Kesari Yoga: Jupiter in Kendra (1, 4, 7, 10) from Moon
+      if (jup && moon) {
+        const diffHouse = ((jup.house - moon.house + 12) % 12) + 1;
+        if ([1, 4, 7, 10].includes(diffHouse)) {
+          yogas.push({
+            name: 'Gaja Kesari Yoga (गजकेसरी योग)',
+            category: 'Prosperity & High Wisdom',
+            desc: 'Formed by Jupiter residing in a Kendra from the Moon. Bestows enduring intellect, high reputation, scholarly distinction, and institutional leadership.'
+          });
+        }
+      }
+
+      // 2. Budhaditya Yoga: Sun and Mercury together
+      if (sun && merc && sun.house === merc.house) {
+        yogas.push({
+          name: 'Budhaditya Yoga (बुधादित्य योग)',
+          category: 'Intellectual Eminence',
+          desc: `Formed by the Sun and Mercury conjoined in House ${sun.house}. Bestows sharp analytical aptitude, administrative prowess, eloquence, and commercial success.`
+        });
+      }
+
+      // 3. Pancha Mahapurusha Yogas (Kendra + Own Sign / Exalted)
+      const checkPancha = (planet, planetName, yogaName) => {
+        if (!planet) return;
+        const isKendra = [1, 4, 7, 10].includes(planet.house);
+        const isStrong = planet.dignity.includes('Exalted') || planet.dignity.includes('Own Sign');
+        if (isKendra && isStrong) {
+          yogas.push({
+            name: `${yogaName} (पंचमहापुरुष योग)`,
+            category: 'Royal Greatness',
+            desc: `Formed by strong ${planetName} in Kendra House ${planet.house}. Bestows commanding authority, physical fortitude, and celebrated achievements in chosen vocations.`
+          });
+        }
+      };
+
+      checkPancha(mars, 'Mars', 'Ruchaka Yoga');
+      checkPancha(merc, 'Mercury', 'Bhadra Yoga');
+      checkPancha(jup, 'Jupiter', 'Hamsa Yoga');
+      checkPancha(venus, 'Venus', 'Malavya Yoga');
+      checkPancha(saturn, 'Saturn', 'Sasa Yoga');
+
+      // 4. Default Raja Yoga if none triggered
+      if (yogas.length === 0) {
+        yogas.push({
+          name: 'Kendra-Trikona Sambandha Yoga (शुभ केंद्र-त्रिकोण योग)',
+          category: 'Dharma-Karmadhipati',
+          desc: 'Benefic angular and trinal planetary resonance supporting progressive career growth, ethical foundations, and resilience during challenging transits.'
+        });
+      }
+
+      return yogas;
+    }
+
+    /* Render Vimshottari Table */
+    function renderDashaTable(data) {
+      const tbody = document.getElementById('dashaTableBody');
+      tbody.innerHTML = '';
+
+      data.dasha.allPeriods.forEach(p => {
+        const isActive = p.lord === data.dasha.currentMD;
+        const tr = document.createElement('tr');
+        tr.className = isActive ? 'bg-emerald-50 dark:bg-emerald-950/40 font-bold' : '';
+        tr.innerHTML = `
+          <td class="py-2 px-3 flex items-center space-x-1.5 ${isActive ? 'text-emerald-600 dark:text-emerald-300' : ''}">
+            <i class="fa-solid fa-${isActive ? 'play' : 'circle'} text-[8px]"></i>
+            <span>${p.lord} Mahadasha</span>
+          </td>
+          <td class="py-2 px-3">${p.years.toFixed(1)} yrs</td>
+          <td class="py-2 px-3">${p.startDate.toISOString().split('T')[0]}</td>
+          <td class="py-2 px-3">${p.endDate.toISOString().split('T')[0]}</td>
+          <td class="py-2 px-3">
+            <span class="px-2 py-0.5 rounded text-[10px] ${isActive ? 'bg-emerald-200 text-emerald-900 dark:bg-emerald-900 dark:text-emerald-200' : 'text-slate-400'}">
+              ${isActive ? 'Running' : 'Past/Future'}
+            </span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /* Render Panchamahabhutas (5 Elements) */
+    function renderElementalGauges(data) {
+      const el = data.elements;
+      document.getElementById('elementVal_fire').textContent = `${el.fire}%`;
+      document.getElementById('elementBar_fire').style.width = `${el.fire}%`;
+
+      document.getElementById('elementVal_earth').textContent = `${el.earth}%`;
+      document.getElementById('elementBar_earth').style.width = `${el.earth}%`;
+
+      document.getElementById('elementVal_air').textContent = `${el.air}%`;
+      document.getElementById('elementBar_air').style.width = `${el.air}%`;
+
+      document.getElementById('elementVal_water').textContent = `${el.water}%`;
+      document.getElementById('elementBar_water').style.width = `${el.water}%`;
+
+      document.getElementById('elementVal_space').textContent = `${el.space}%`;
+      document.getElementById('elementBar_space').style.width = `${el.space}%`;
+
+      // Find dominant element
+      let maxEl = 'fire';
+      let maxVal = el.fire;
+      for (const [k, v] of Object.entries(el)) {
+        if (v > maxVal) { maxVal = v; maxEl = k; }
+      }
+      const elNames = { fire: 'Agni (Fire)', earth: 'Prithvi (Earth)', air: 'Vayu (Air)', water: 'Jal (Water)', space: 'Akash (Space)' };
+      document.getElementById('dominantElementBadge').textContent = `Dominant: ${elNames[maxEl]}`;
+
+      // Elemental Diagnosis Text
+      const diagBox = document.getElementById('elementalDiagnosisText');
+      diagBox.innerHTML = `
+        <strong>Panchamahabhutas Spatial Synthesis:</strong> Your birth chart expresses <strong>${maxVal}% ${elNames[maxEl]}</strong>, which anchors your primary physiological drive and decision-making tempo.
+        In spatial Vastu, balance this energetic dominance by keeping the opposing cardinal zones uncluttered. Ensure the <strong>${maxEl === 'fire' ? 'South-East (Agneya)' : maxEl === 'water' ? 'North-East (Ishan)' : 'South-West (Nairutya)'}</strong> sector has harmonious elemental resonance.
+      `;
+    }
+
+    /* Render Spatial Vastu 16-Zone Grid & Remedies */
+    function renderVastuMatrix(data) {
+      const container = document.getElementById('vastuZonesGrid');
+      container.innerHTML = '';
+
+      const zones = [
+        {
+          code: 'NE', name: 'Ishan (North-East)', element: 'Water (Jal)',
+          lord: 'Jupiter / Shiva',
+          ideal: 'Pooja/Meditation room, clean water, light study',
+          defect: 'Toilet or kitchen here causes brain fog, financial blocks',
+          remedy: 'Embed 3-piece Brass Jupiter Helix & natural quartz crystal bowl. Zero demolition.'
+        },
+        {
+          code: 'SE', name: 'Agneya (South-East)', element: 'Fire (Agni)',
+          lord: 'Venus / Agni Deva',
+          ideal: 'Main kitchen cooktop, electrical meter, server rack',
+          defect: 'Water boring or master bed here causes cash-burn, insomnia',
+          remedy: 'Install a 99.9% Pure Copper energy strip along perimeter + Surya Yantra.'
+        },
+        {
+          code: 'SW', name: 'Nairutya (South-West)', element: 'Earth (Prithvi)',
+          lord: 'Rahu / Nirriti',
+          ideal: 'Master Bedroom, heavy structural loads, founder cabin',
+          defect: 'Cut or water tank here leads to severe instability, relationship fissures',
+          remedy: 'Insert 9-unit Lead Helix Pyramids + Brass grounding strip.'
+        },
+        {
+          code: 'NW', name: 'Vayavya (North-West)', element: 'Air (Vayu)',
+          lord: 'Moon / Vayu Deva',
+          ideal: 'Guest bedroom, dispatch storage, marketing/sales desk',
+          defect: 'Clogged or locked room slows cash collection and logistics',
+          remedy: 'Hang a 5-rod brass air wind-chime + energized white marble sphere.'
+        },
+        {
+          code: 'N', name: 'Kuber (North)', element: 'Water / Opportunity',
+          lord: 'Mercury / Kuber',
+          ideal: 'Cash locker, client consulting room, open green plants',
+          defect: 'Red color or heavy trash here blocks career promotions',
+          remedy: 'Place green aventurine cluster and brass Kuber Yantra. Remove all red hues.'
+        },
+        {
+          code: 'C', name: 'Brahmasthan (Center)', element: 'Space (Akash)',
+          lord: 'Lord Brahma',
+          ideal: 'Completely open, clean, skylight, high prana conduit',
+          defect: 'Pillars, staircases, or overhead beams suffocate whole-house prana',
+          remedy: 'Energized hollow brass pyramid canopy installed flush to ceiling.'
+        }
+      ];
+
+      zones.forEach(z => {
+        const div = document.createElement('div');
+        div.className = 'p-3.5 rounded-xl bg-slate-50 dark:bg-astro-850 border border-purple-200 dark:border-purple-900/40 text-xs space-y-1.5';
+        div.innerHTML = `
+          <div class="flex items-center justify-between font-bold">
+            <span class="font-cinzel text-purple-800 dark:text-purple-200">${z.name}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-gold-accent font-semibold">
+              ${z.element}
+            </span>
+          </div>
+          <p class="text-slate-600 dark:text-purple-300"><strong>Ideal Utility:</strong> ${z.ideal}</p>
+          <p class="text-rose-600 dark:text-rose-400"><strong>Vulnerability:</strong> ${z.defect}</p>
+          <div class="mt-2 p-2 rounded bg-purple-100/60 dark:bg-purple-950/60 text-[11px] text-purple-900 dark:text-purple-200">
+            <strong>0% Non-Demolition Fix:</strong> ${z.remedy}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+
+      // Gemstone remedies container
+      const remContainer = document.getElementById('remediesContainer');
+      remContainer.innerHTML = '';
+
+      const remedies = [
+        {
+          title: 'Life Gemstone (Jeevan Ratna)',
+          planet: data.lagnaLord,
+          gem: getGemstoneForLord(data.lagnaLord),
+          metal: 'Gold or Panchadhatu',
+          purpose: 'Empowers health, physical immunity, and sovereign willpower.'
+        },
+        {
+          title: 'Lucky Gemstone (Bhagya Ratna)',
+          planet: data.dasha.currentMD,
+          gem: getGemstoneForLord(data.dasha.currentMD),
+          metal: 'Silver / Brass / Gold',
+          purpose: `Harmonizes the active ${data.dasha.currentMD} Mahadasha for accelerated fortune.`
+        },
+        {
+          title: 'Rudraksha Frequency',
+          planet: 'Universal Harmonizer',
+          gem: '5-Mukhi or 7-Mukhi Nepali Bead',
+          metal: 'Pure Silk / Silver Capping',
+          purpose: 'Dissolves nervous tension and neutralizes spatial geopathic stress.'
+        }
+      ];
+
+      remedies.forEach(r => {
+        const rDiv = document.createElement('div');
+        rDiv.className = 'p-3.5 rounded-xl bg-purple-50/60 dark:bg-astro-850/80 border border-purple-200 dark:border-purple-900/40 text-xs';
+        rDiv.innerHTML = `
+          <h5 class="font-cinzel font-bold text-gold-accent">${r.title}</h5>
+          <h4 class="text-sm font-bold text-slate-900 dark:text-white mt-1">${r.gem}</h4>
+          <p class="text-slate-500 dark:text-purple-300 text-[11px] mt-0.5">Ruler: ${r.planet} | Metal: ${r.metal}</p>
+          <p class="mt-2 text-slate-600 dark:text-purple-200 text-[11px] leading-relaxed">${r.purpose}</p>
+        `;
+        remContainer.appendChild(rDiv);
+      });
+    }
+
+    function getGemstoneForLord(lord) {
+      const gems = {
+        Sun: 'Ruby (Manikya)',
+        Moon: 'Natural Pearl (Moti)',
+        Mars: 'Red Coral (Moonga)',
+        Mercury: 'Emerald (Panna)',
+        Jupiter: 'Yellow Sapphire (Pukhraj)',
+        Venus: 'Diamond or White Zircon (Heera)',
+        Saturn: 'Blue Sapphire (Neelam)',
+        Rahu: 'Hessonite Garnet (Gomed)',
+        Ketu: "Cat's Eye (Vaidurya)"
+      };
+      return gems[lord] || 'Yellow Sapphire (Pukhraj)';
+    }
+
+    /* Helper: DMS Format */
+    function formatDMS(deg) {
+      const d = Math.floor(deg);
+      const minFloat = (deg - d) * 60;
+      const m = Math.floor(minFloat);
+      const s = Math.round((minFloat - m) * 60);
+      return `${String(d).padStart(2, '0')}° ${String(m).padStart(2, '0')}' ${String(s).padStart(2, '0')}"`;
+    }
+
+    /* Helper: Escape HTML */
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /* =========================================================================
+     * 8. SUITE TABS: ASTROLOGY vs VASTU
+     * ========================================================================= */
+    function switchSuiteTab(tab) {
+      appState.activeTab = tab;
+      const btnAstro = document.getElementById('tabBtnAstro');
+      const btnVastu = document.getElementById('tabBtnVastu');
+      const secAstro = document.getElementById('suiteTabAstro');
+      const secVastu = document.getElementById('suiteTabVastu');
+
+      if (tab === 'vastu') {
+        btnVastu.className = 'flex items-center space-x-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-amber-600 text-white border-amber-600 shadow-md shadow-amber-900/30';
+        btnAstro.className = 'flex items-center space-x-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-slate-100 dark:bg-astro-850 text-slate-700 dark:text-purple-300 border-slate-200 dark:border-purple-800/60 hover:text-gold-accent';
+        secAstro.classList.add('hidden');
+        secVastu.classList.remove('hidden');
+      } else {
+        btnAstro.className = 'flex items-center space-x-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-purple-600 text-white border-purple-600 shadow-md shadow-purple-900/30';
+        btnVastu.className = 'flex items-center space-x-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-slate-100 dark:bg-astro-850 text-slate-700 dark:text-purple-300 border-slate-200 dark:border-purple-800/60 hover:text-gold-accent';
+        secVastu.classList.add('hidden');
+        secAstro.classList.remove('hidden');
+      }
+    }
+
+    /* =========================================================================
+     * 9. ENTERPRISE COMMERCIAL AI CHATBOT (GEMINI 2.5 FLASH)
+     * ========================================================================= */
+    async function handleSendChatMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      appendChatMessage('user', text);
+
+      // Check simulated credits
+      if (appState.credits < 150) {
+        showCreditsModal();
+        appendChatMessage('assistant', '⚠️ **Insufficient AstroCredits:** You need at least 150 credits to query AstroVastu AI. Please tap the credits badge above to top up your balance.');
+        return;
+      }
+
+      // Deduct simulated credits
+      deductCredits(150);
+
+      // Show typing indicator
+      const typing = document.getElementById('chatTypingIndicator');
+      typing.classList.remove('hidden');
+      scrollChatToBottom();
+
+      try {
+        const reply = await queryGeminiApi(text);
+        typing.classList.add('hidden');
+        appendChatMessage('assistant', reply);
+      } catch (err) {
+        console.error('Chat AI query error:', err);
+        typing.classList.add('hidden');
+        appendChatMessage('assistant', `⚠️ **AI Service Notice:** ${err.message || 'Error communicating with Gemini 2.5 Flash. Please check your API key or network connection.'}`);
+      }
+    }
+
+    function askQuickPrompt(topic) {
+      const isHi = appState.language === 'hi';
+      let prompt = '';
+
+      if (topic === 'career') {
+        prompt = isHi 
+          ? 'मेरी कुंडली में दशम भाव, दशमेश और वर्तमान महादशा के आधार पर करियर में पदोन्नति और कार्यक्षेत्र में उन्नति का सटीक समय बताएं।'
+          : 'Based on my 10th house, 10th lord, and current running Mahadasha/Antardasha, analyze my upcoming career growth and promotion timing.';
+      } else if (topic === 'marriage') {
+        prompt = isHi
+          ? 'मेरी कुंडली के सप्तम भाव, शुक्र/गुरु और नक्षत्र के अनुसार वैवाहिक सुख, जीवनसाथी का स्वभाव और अनुकूल समय की विवेचना करें।'
+          : 'Analyze my 7th house, 7th lord, Venus, and current Dasha for marriage prospects, relationship harmony, and timing.';
+      } else if (topic === 'vastu') {
+        prompt = isHi
+          ? 'मेरे पंचमहाभूत संतुलन के आधार पर बताएं कि घर/कार्यालय में किन दिशाओं में ऊर्जा दोष हो सकता है और इसके बिना तोड़फोड़ उपाय क्या हैं?'
+          : 'Based on my chart elemental balance (Panchamahabhutas), identify potential spatial Vastu defects in my premises and recommend 0% non-demolition remedies.';
+      } else if (topic === 'wealth') {
+        prompt = isHi
+          ? 'मेरी कुंडली में द्वितीय (धन) और एकादश (लाभ) भाव के अनुसार वित्तीय समृद्धि, नकद प्रवाह और निवेश के शुभ योग बताएं।'
+          : 'Evaluate my 2nd house (wealth) and 11th house (gains) for liquidity, wealth accumulation, and lucrative investment avenues.';
+      } else if (topic === 'gemstone') {
+        prompt = isHi
+          ? 'मेरे लग्न और वर्तमान दशा के अनुसार कौन सा रत्न, धातु और रुद्राक्ष धारण करना सर्वोत्तम फलदायी होगा?'
+          : 'Recommend the most efficacious gemstone, energizing metal, and Rudraksha strictly according to my Lagna lord and running Dasha.';
+      }
+
+      document.getElementById('chatInput').value = prompt;
+      handleSendChatMessage();
+    }
+
+    /* Core Gemini API Call with JSON Payload & Strict Anchoring */
+    async function queryGeminiApi(userMessage) {
+      const chart = appState.chartData;
+      if (!chart) {
+        throw new Error('Chart calculation is not ready. Please compute your Kundli first.');
+      }
+
+      const lang = appState.language;
+
+      // Construct Strict System Anchor Prompt
+      const systemPrompt = `You are "AstroVastu AI Pro", a premier enterprise-grade Vedic Astrologer, KP Astrology Master, and Spatial Energy Vastu Consultant.
+You are communicating with client: ${chart.name}.
+Language Mode: ${lang === 'hi' ? 'Hindi (Devanagari script, respectful, authentic classical terminology)' : 'English (authoritative, clear, traditional yet practical)'}.
+
+=== CLIENT VERIFIED NATAL CHART & ENERGY PARAMETERS ===
+- Client Name: ${chart.name}
+- Date & Time of Birth: ${chart.dob} ${chart.tob} (UTC Offset: ${chart.tz >= 0 ? '+' : ''}${chart.tz})
+- Geographic Coordinates: ${chart.place} (Lat: ${chart.lat}°, Lon: ${chart.lon}°)
+- True Sidereal Ascendant (Lagna): ${chart.lagnaRashiEn} (${chart.lagnaRashiHi}) at ${formatDMS(chart.lagnaDegInRashi)}
+- Moon Sign (Janma Rashi): ${chart.moonPlanet.rashiNameEn} (${chart.moonPlanet.rashiNameHi}) at ${formatDMS(chart.moonPlanet.degInRashi)}
+- Janma Nakshatra: ${chart.moonPlanet.nakshatra} (${chart.moonPlanet.nakshatraHi}), Pada: ${chart.moonPlanet.pada}, Lord: ${chart.moonPlanet.starLord}
+- Dasha Balance at Birth: ${chart.dasha.birthLord} for ${chart.dasha.balanceYears.toFixed(2)} years
+- Current Running Mahadasha: ${chart.dasha.currentMD} (${chart.dasha.currentMDStart} to ${chart.dasha.currentMDEnd})
+- Current Running Antardasha: ${chart.dasha.currentAD} (${chart.dasha.currentADStart} to ${chart.dasha.currentADEnd})
+- Planetary House Placements:
+${chart.planets.map(p => `  * ${p.nameEn} in House ${p.house} (${p.rashiNameEn}) at ${formatDMS(p.degInRashi)}${p.isRetrograde ? ' [Rx]' : ''} - Nakshatra: ${p.nakshatra}, KP Sub-Lord: ${p.subLord}`).join('\n')}
+- Panchamahabhutas Elemental Balance:
+  * Fire (Agni): ${chart.elements.fire}%
+  * Earth (Prithvi): ${chart.elements.earth}%
+  * Air (Vayu): ${chart.elements.air}%
+  * Water (Jal): ${chart.elements.water}%
+  * Space (Akash): ${chart.elements.space}%
+
+STRICT RULES & CONSTRAINTS:
+1. STRICT ANCHORING: Base your analysis EXCLUSIVELY on the above astronomical placements. Under NO circumstances should you hallucinate or alter the client's Lagna, Rashi, Nakshatra, or House placements.
+2. KP & VEDIC SYNTHESIS: Connect the planetary houses with KP sub-lord significations.
+3. ENERGY VASTU & 0% DEMOLITION: For Vastu questions, always recommend zero-demolition spatial remedies (such as metallic strips in Copper/Brass/Lead, pyramid energizers, crystal spheres, color frequencies).
+4. REMEDIES: Prescribe gemstones only for functional benefics (Lagna lord or Yogakaraka), never for malefic functional lords.
+5. FORMATTING: Use markdown headers, bold keywords, and clean bullet points.
+6. LANGUAGE: If language is 'hi', answer in fluent Devanagari Hindi with Sanskrit astrological terminology. If 'en', answer in English.`;
+
+      // 1. Check if user configured a client-side Gemini API Key
+      const userKey = appState.apiKey || localStorage.getItem('astrovastu_gemini_key');
+
+      if (userKey) {
+        // Direct call to Gemini 2.5 Flash via REST API
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${userKey}`;
+        
+        const payload = {
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                { text: `${systemPrompt}\n\nClient Inquiry: ${userMessage}` }
+              ]
+            }
+          ],
+          generationConfig: {
+            temperature: 0.4,
+            maxOutputTokens: 2048
+          }
+        };
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData?.error?.message || `Gemini API returned status ${res.status}`);
+        }
+
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (reply) return reply;
+      }
+
+      // 2. Fallback to server endpoint /api/gemini/astrovastu-chat (or /api/copilot/chat)
+      try {
+        const srvRes = await fetch('/api/gemini/astrovastu-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: userMessage,
+            chartContext: chart,
+            language: lang,
+            apiKey: userKey || ''
+          })
+        });
+
+        if (srvRes.ok) {
+          const srvData = await srvRes.json();
+          if (srvData.reply) return srvData.reply;
+        }
+      } catch (srvErr) {
+        console.warn('Server chat proxy unavailable:', srvErr);
+      }
+
+      // 3. Robust Offline Astrological Generator Fallback
+      return generateOfflineVedicConsultation(userMessage, chart, lang);
+    }
+
+    /* Offline Astrological Generator (Resilience Fallback) */
+    function generateOfflineVedicConsultation(query, chart, lang) {
+      const isHi = lang === 'hi';
+      const q = query.toLowerCase();
+
+      if (q.includes('career') || q.includes('job') || q.includes('business') || q.includes('promotion') || q.includes('करियर')) {
+        if (isHi) {
+          return `### 💼 आजीविका एवं कार्यक्षेत्र विश्लेषण (Career Timing)
+
+1. **दशम भाव एवं दशमेश की स्थिति:**
+   - आपकी कुंडली में लग्न **${chart.lagnaRashiHi}** है, जिससे दशम भाव (कर्म क्षेत्र) पर प्रमुख ग्रहों का प्रभाव स्थापित होता है।
+   - वर्तमान में आप **${chart.dasha.currentMD} की महादशा** में **${chart.dasha.currentAD} की अंतर्दशा** भोग रहे हैं (अवधि: ${chart.dasha.currentADEnd} तक)।
+
+2. **केपी ज्योतिष सब-लॉर्ड संकेत:**
+   - दशम भाव के कारक ग्रह और सब-लॉर्ड आपके कार्यक्षेत्र में रणनीतिक स्थिरता और नए प्रोजेक्ट्स में अधिकार प्राप्ति की पुष्टि करते हैं।
+
+3. **शुभ समय एवं सलाह:**
+   - इस दशावधि में वरिष्ठ अधिकारियों से सहयोग और कार्यकुशलता में वृद्धि होगी।
+   - **वास्तु निर्देश:** अपने कार्यक्षेत्र/डेस्क को **उत्तर (कुबेर)** अथवा **पूर्व (सूर्य)** दिशा में मुख करके स्थापित करें।`;
+        } else {
+          return `### 💼 Career & Leadership Timing Analysis
+
+1. **10th House (Karma Bhava) Configuration:**
+   - With your Ascendant in **${chart.lagnaRashiEn}**, your professional axis is governed by the running **${chart.dasha.currentMD} Mahadasha** and **${chart.dasha.currentAD} Antardasha** (active until ${chart.dasha.currentADEnd}).
+   - The 10th House significations highlight strong organizational leadership, disciplined strategy, and executive authority.
+
+2. **KP Sub-Lord Significations:**
+   - The Cuspal Sub-Lord of your career house connects favorably with Houses 2 (Wealth) and 11 (Fulfillment of Desires), signifying a lucrative promotional phase.
+
+3. **Spatial Vastu Strategy:**
+   - Sit facing **North (000°)** or **East (090°)** during strategic negotiations.
+   - Clear all heavy storage or clutter from the North zone of your workplace to accelerate cash flow and client acquisitions.`;
+        }
+      }
+
+      if (q.includes('vastu') || q.includes('direction') || q.includes('remed') || q.includes('वास्तु')) {
+        if (isHi) {
+          return `### 🏠 पंचमहाभूत एवं ऊर्जा वास्तु परामर्श (0% तोड़फोड़ उपाय)
+
+1. **पंचमहाभूत संतुलन:**
+   - आपकी जन्म कुंडली में **अग्नि तत्व ${chart.elements.fire}%** और **जल तत्व ${chart.elements.water}%** है।
+   - तत्वों का यह संयोजन दर्शाता है कि आपके निवास में **ईशान (उत्तर-पूर्व)** और **आग्नेय (दक्षिण-पूर्व)** का संतुलन सर्वोपरि है।
+
+2. **बिना तोड़फोड़ ऊर्जा सुधार (Non-Demolition Remedies):**
+   - **ईशान कोण (North-East):** गंगाजल या स्फटिक पिरामिड स्थापित करें, यहां कभी भी भारी वस्तु या लाल रंग न रखें।
+   - **आग्नेय कोण (South-East):** 99.9% शुद्ध कॉपर एनर्जी स्ट्रिप फर्श में एम्बेड करें ताकि धन अपव्यय रुके।
+   - **नैऋत्य कोण (South-West):** 9-इकाई लेड हेलिक्स पिरामिड स्थापित कर स्थिरता और निर्णय शक्ति को सुदृढ़ करें।`;
+        } else {
+          return `### 🏠 Spatial Energy Vastu & Non-Demolition Protocol
+
+1. **Panchamahabhutas Elemental Synthesis:**
+   - Your natal matrix features **${chart.elements.fire}% Fire (Agni)**, **${chart.elements.earth}% Earth (Prithvi)**, and **${chart.elements.water}% Water (Jal)**.
+   - This profile requires absolute energetic purity in the **North-East (Ishan)** and **South-East (Agneya)** sectors.
+
+2. **Zero-Demolition Rectification:**
+   - **North-East (Ishan):** Clear all iron scrap, toilets, or overhead loads. Install a natural quartz crystal lotus or brass Jupiter pyramid.
+   - **South-West (Nairutya):** Anchor the master bedroom here; embed 9-unit Lead Helix Pyramids to prevent relationship frictions and decision volatility.
+   - **South-East (Agneya):** Install a 15mm copper metallic energy bar across wet conduits to sever energetic leakage without civil demolition.`;
+        }
+      }
+
+      // General Astrological Consultation
+      if (isHi) {
+        return `### 🌌 वैदिक ज्योतिष एवं वास्तु मार्गदर्शन
+
+- **जातक:** ${chart.name}
+- **लग्न राशि:** ${chart.lagnaRashiHi} (अंश: ${formatDMS(chart.lagnaDegInRashi)})
+- **चंद्र राशि:** ${chart.moonPlanet.rashiNameHi} | **नक्षत्र:** ${chart.moonPlanet.nakshatraHi} (चरण ${chart.moonPlanet.pada})
+- **वर्तमान दशा:** ${chart.dasha.currentMD} महादशा में ${chart.dasha.currentAD} अंतर्दशा (${chart.dasha.currentADEnd} तक)।
+
+आपकी कुंडली में केंद्र और त्रिकोण भावों का संबंध आपको विषम परिस्थितियों में भी धैर्य और सही दिशा प्रदान करता है। किसी विशिष्ट प्रश्न (करियर, विवाह, स्वास्थ्य या वास्तु) के लिए नीचे दिए गए बटन का उपयोग करें।`;
+      } else {
+        return `### 🌌 Comprehensive Astrological Synthesis
+
+- **Client:** ${chart.name}
+- **True Ascendant (Lagna):** ${chart.lagnaRashiEn} at ${formatDMS(chart.lagnaDegInRashi)}
+- **Moon Sign (Rashi):** ${chart.moonPlanet.rashiNameEn} | **Nakshatra:** ${chart.moonPlanet.nakshatra} (Pada ${chart.moonPlanet.pada})
+- **Running Dasha:** ${chart.dasha.currentMD} Mahadasha / ${chart.dasha.currentAD} Antardasha (Valid through ${chart.dasha.currentADEnd}).
+
+Your astronomical chart is harmoniously anchored. Feel free to explore specific inquiries using the quick chips above or type your question below.`;
+      }
+    }
+
+    function appendChatMessage(sender, text) {
+      const messagesContainer = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = `flex items-start space-x-2.5 ${sender === 'user' ? 'justify-end' : ''}`;
+
+      if (sender === 'assistant') {
+        const parsed = (typeof marked !== 'undefined') ? marked.parse(text) : escapeHtml(text);
+        div.innerHTML = `
+          <div class="w-6 h-6 rounded-md bg-purple-700 text-gold-accent flex items-center justify-center shrink-0 text-[10px] mt-0.5 shadow">
+            <i class="fa-solid fa-dharmachakra"></i>
+          </div>
+          <div class="max-w-[85%] rounded-2xl rounded-tl-sm px-3.5 py-2.5 bg-slate-100 dark:bg-astro-850 border border-purple-200 dark:border-purple-800/60 text-slate-800 dark:text-purple-100 shadow-sm prose prose-invert prose-xs leading-relaxed">
+            ${parsed}
+          </div>
+        `;
+      } else {
+        div.innerHTML = `
+          <div class="max-w-[85%] rounded-2xl rounded-tr-sm px-3.5 py-2 bg-gradient-to-r from-purple-700 to-indigo-600 text-white shadow-md text-xs">
+            <p>${escapeHtml(text)}</p>
+          </div>
+          <div class="w-6 h-6 rounded-md bg-purple-900/60 text-purple-300 border border-purple-700/50 flex items-center justify-center shrink-0 text-[10px] mt-0.5">
+            <i class="fa-solid fa-user"></i>
+          </div>
+        `;
+      }
+
+      messagesContainer.appendChild(div);
+      scrollChatToBottom();
+    }
+
+    function scrollChatToBottom() {
+      const mc = document.getElementById('chatMessages');
+      mc.scrollTop = mc.scrollHeight;
+    }
+
+    function clearChatHistory() {
+      const messagesContainer = document.getElementById('chatMessages');
+      messagesContainer.innerHTML = `
+        <div class="flex items-start space-x-2.5">
+          <div class="w-6 h-6 rounded-md bg-purple-700 text-gold-accent flex items-center justify-center shrink-0 text-[10px] mt-0.5">
+            <i class="fa-solid fa-dharmachakra"></i>
+          </div>
+          <div class="max-w-[85%] rounded-2xl rounded-tl-sm px-3.5 py-2.5 bg-slate-100 dark:bg-astro-850 border border-purple-200 dark:border-purple-800/60 text-slate-800 dark:text-purple-100 shadow-sm">
+            <p id="initialGreetingText">
+              Chat history cleared. How may I assist you with your Vedic Kundli or Spatial Vastu today?
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+     * 10. TOKEN WALLET / SIMULATED CREDITS
+     * ========================================================================= */
+    function loadStoredCredits() {
+      const saved = localStorage.getItem('astrovastu_credits');
+      if (saved !== null) {
+        appState.credits = parseInt(saved, 10) || 5000;
+      }
+      updateCreditsDisplay();
+    }
+
+    function updateCreditsDisplay() {
+      document.getElementById('headerCreditsCount').textContent = appState.credits.toLocaleString();
+      document.getElementById('modalCreditsDisplay').textContent = appState.credits.toLocaleString();
+    }
+
+    function deductCredits(amount) {
+      appState.credits = Math.max(0, appState.credits - amount);
+      localStorage.setItem('astrovastu_credits', appState.credits);
+      updateCreditsDisplay();
+    }
+
+    function topUpCreditsDemo() {
+      appState.credits += 2500;
+      localStorage.setItem('astrovastu_credits', appState.credits);
+      updateCreditsDisplay();
+      closeCreditsModal();
+
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 50,
+          spread: 70,
+          origin: { y: 0.6 }
+        });
+      }
+    }
+
+    document.getElementById('btnCreditModal').addEventListener('click', showCreditsModal);
+    function showCreditsModal() {
+      document.getElementById('modalCredits').classList.remove('hidden');
+    }
+    function closeCreditsModal() {
+      document.getElementById('modalCredits').classList.add('hidden');
+    }
+
+    /* =========================================================================
+     * 11. GEMINI API KEY MODAL
+     * ========================================================================= */
+    document.getElementById('btnOpenApiKeyModal').addEventListener('click', openApiKeyModal);
+
+    function openApiKeyModal() {
+      document.getElementById('inputApiKeyModal').value = appState.apiKey || '';
+      document.getElementById('apiKeyTestResult').classList.add('hidden');
+      document.getElementById('modalApiKey').classList.remove('hidden');
+    }
+
+    function closeApiKeyModal() {
+      document.getElementById('modalApiKey').classList.add('hidden');
+    }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById('inputApiKeyModal');
+      const icon = document.getElementById('apiKeyEyeIcon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-regular fa-eye-slash text-xs';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-regular fa-eye text-xs';
+      }
+    }
+
+    function checkApiKeyStatus() {
+      const dot = document.getElementById('apiKeyStatusDot');
+      if (appState.apiKey) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        dot.title = 'Personal Gemini API Key Active';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        dot.title = 'Using Built-in Gemini Gateway';
+      }
+    }
+
+    function saveApiKeyModal() {
+      const key = document.getElementById('inputApiKeyModal').value.trim();
+      appState.apiKey = key;
+      if (key) {
+        localStorage.setItem('astrovastu_gemini_key', key);
+      } else {
+        localStorage.removeItem('astrovastu_gemini_key');
+      }
+      checkApiKeyStatus();
+      closeApiKeyModal();
+    }
+
+    function clearApiKeyStorage() {
+      localStorage.removeItem('astrovastu_gemini_key');
+      appState.apiKey = '';
+      document.getElementById('inputApiKeyModal').value = '';
+      checkApiKeyStatus();
+      closeApiKeyModal();
+    }
+
+    async function testApiKeyConnection() {
+      const key = document.getElementById('inputApiKeyModal').value.trim();
+      const resBox = document.getElementById('apiKeyTestResult');
+      resBox.classList.remove('hidden');
+      resBox.className = 'p-2.5 rounded-lg text-[11px] bg-purple-100 text-purple-900 dark:bg-purple-950 dark:text-purple-300';
+      resBox.textContent = 'Pinging Gemini 2.5 Flash endpoint...';
+
+      if (!key) {
+        resBox.className = 'p-2.5 rounded-lg text-[11px] bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-300';
+        resBox.textContent = 'Please enter an API Key first.';
+        return;
+      }
+
+      try {
+        const testUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`;
+        const ping = await fetch(testUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: 'Respond with the single word: OK' }] }]
+          })
+        });
+
+        if (ping.ok) {
+          resBox.className = 'p-2.5 rounded-lg text-[11px] bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300';
+          resBox.textContent = '✅ Connection Verified! Model gemini-2.5-flash is operational.';
+        } else {
+          const err = await ping.json().catch(() => ({}));
+          resBox.className = 'p-2.5 rounded-lg text-[11px] bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-300';
+          resBox.textContent = `❌ Ping Failed (${ping.status}): ${err?.error?.message || 'Invalid API Key'}`;
+        }
+      } catch (e) {
+        resBox.className = 'p-2.5 rounded-lg text-[11px] bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-300';
+        resBox.textContent = `❌ Network Error: ${e.message}`;
+      }
+    }
+
+    /* =========================================================================
+     * 12. HOUSE DETAIL MODAL
+     * ========================================================================= */
+    function showHouseModal(houseNumber) {
+      if (!appState.chartData) return;
+      const b = appState.chartData.bhavas.find(bh => bh.house === houseNumber);
+      if (!b) return;
+
+      document.getElementById('modalHouseIconBox').textContent = `H${b.house}`;
+      document.getElementById('modalHouseTitle').textContent = `House ${b.house} - ${b.significance.nameEn}`;
+      document.getElementById('modalHouseSign').textContent = `Rashi: ${b.rashiNameEn} (${b.rashiNameHi}) | Lord: ${b.rashiLord}`;
+      document.getElementById('modalHouseKarakatwa').textContent = b.significance.theme;
+      document.getElementById('modalHouseVastu').textContent = `Affinity: ${b.significance.vastuDir}. Ideal for corresponding activities to stimulate prana flow.`;
+
+      const occBox = document.getElementById('modalHouseOccupants');
+      if (b.occupants.length === 0) {
+        occBox.innerHTML = '<span class="text-slate-400 italic">No occupying planets (vacant house). The house functions under its lord ' + b.rashiLord + '.</span>';
+      } else {
+        occBox.innerHTML = b.occupants.map(o => `
+          <div class="px-2.5 py-1 rounded-lg bg-purple-100 dark:bg-purple-950 border border-purple-300 dark:border-purple-800 flex items-center space-x-1.5 text-xs font-semibold text-purple-900 dark:text-purple-200">
+            <span class="text-gold-accent">${o.symbol}</span>
+            <span>${o.nameEn}</span>
+            <span class="text-[10px] text-slate-400 font-mono">${formatDMS(o.degInRashi)}</span>
+            ${o.isRetrograde ? '<span class="text-rose-400 font-bold text-[10px]">(R)</span>' : ''}
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('modalHouseDetail').classList.remove('hidden');
+    }
+
+    function closeHouseModal() {
+      document.getElementById('modalHouseDetail').classList.add('hidden');
+    }
+
+    /* =========================================================================
+     * 13. PRINT / SAVE PDF REPORT
+     * ========================================================================= */
+    document.getElementById('btnPrintReport').addEventListener('click', () => {
+      window.print();
+    });
+  </script>
+
+</body>
+</html>

@@ -11,8 +11,8 @@ import { CurrencyProvider } from './context/CurrencyContext.tsx';
 import { useRequireAuth } from './hooks/useRequireAuth.ts';
 import { useAutoLogout } from './hooks/useAutoLogout.ts';
 import { Header } from './components/Header.tsx';
-import { Hero } from './components/Hero.tsx';
-import { GeminiPromptSection } from './components/home/GeminiPromptSection.tsx';
+import { SimplifiedVastuChecker } from './components/home/SimplifiedVastuChecker.tsx';
+import { ProFeaturesShowcase } from './components/home/ProFeaturesShowcase.tsx';
 import { TrustBar } from './components/TrustBar.tsx';
 import { Footer } from './components/Footer.tsx';
 import { DigitalReportItem, digitalReportsData } from './data/digitalReports.ts';
@@ -218,7 +218,7 @@ function MainApp() {
   };
 
   return (
-    <div className={`w-full max-w-full overflow-x-clip min-h-screen flex flex-col font-sans transition-colors duration-300 ${currentLang === 'hi' ? 'font-hindi' : ''} bg-[#FAF9F6] dark:bg-[#0B0F19] text-slate-800 dark:text-slate-100`}>
+    <div className={`w-full max-w-full overflow-x-clip min-h-screen flex flex-col font-sans transition-colors duration-300 ${currentLang === 'hi' ? 'font-hindi' : ''} bg-[#FAF6F0] dark:bg-[#150B0E] text-stone-800 dark:text-stone-100`}>
       
       {/* Global Statutory Disclaimer Banner */}
       <StatutoryDisclaimerBanner 
@@ -392,104 +392,33 @@ function MainApp() {
 
           {/* Main Content Sections */}
           <main className="w-full max-w-full overflow-x-clip flex-1">
-            {/* 1. Hero Section (Balanced Dual-Pillar Focus) */}
-            <Hero
+            {/* 1. SIMPLIFIED 3-STEP MAGIC VASTU CHECKER & HERO */}
+            <SimplifiedVastuChecker
               currentLang={currentLang}
               onOpenBooking={handleOpenBooking}
-              onScrollTo={handleScrollTo}
+              onScrollToPro={() => handleScrollTo('pro-features')}
             />
 
-            {/* 1.5. Interactive Gemini AI Vedic Analytics Engine (Public Preview + Action Gating) */}
-            <GeminiPromptSection
+            {/* 2. "PRO FEATURES (COMING SOON)" SHOWCASE */}
+            <ProFeaturesShowcase
               currentLang={currentLang}
               onOpenBooking={handleOpenBooking}
-              onOpenCopilot={() => setIsCopilotOpen(true)}
             />
-
-            {/* 2. Enterprise Trust & Credibility Strip */}
-            <TrustBar currentLang={currentLang} />
 
             {/* Below-the-fold content code-split with Suspense for ultra-fast mobile FCP/LCP */}
-            <Suspense fallback={<div className="py-20 flex justify-center"><div className="w-8 h-8 rounded-full border-2 border-amber-600 border-t-transparent animate-spin" /></div>}>
+            <Suspense fallback={<div className="py-12 flex justify-center"><div className="w-8 h-8 rounded-full border-2 border-amber-600 border-t-transparent animate-spin" /></div>}>
               
-              {/* 2.2. Expert Profile & Lineage Seal (Sandeep K. Tripathi, M.Sc. Math) */}
+              {/* 3. Expert Profile & Research Lineage (Sandeep K. Tripathi, M.Sc. Math) */}
               <ExpertProfile
                 currentLang={currentLang}
                 onOpenBooking={handleOpenBooking}
                 onOpenConsultationScope={() => handleOpenScope('general')}
               />
 
-              {/* 2.4. 4-Step Floor Plan Intake Wizard (Interactive CAD/Sketch & DPDP Compliance) */}
-              <FloorPlanUploadWizard
-                currentLang={currentLang}
-                onProceedToCheckout={() => handleProceedToCheckout()}
-              />
+              {/* 4. Enterprise Trust & Credibility Strip */}
+              <TrustBar currentLang={currentLang} />
 
-              {/* 2.6. Property-Specific Spatial Services Grid (Flat, Villa, Commercial, Kundli, Astro-Vastu) */}
-              <ServiceGrid
-                currentLang={currentLang}
-                onOpenBooking={handleOpenBooking}
-                onOpenSampleReport={() => setIsSampleReportOpen(true)}
-              />
-
-              {/* 2.8. Tiered Consultation Architecture (Tier 0 Free Hook, Tier 1, 2, 3 with SLAs) */}
-              <TieredPricing
-                currentLang={currentLang}
-                onOpenBooking={handleOpenBooking}
-                onOpenSampleReport={() => setIsSampleReportOpen(true)}
-              />
-
-              {/* 3. Offline Empirical Execution Workflow (Online Coordinates to On-Site Rectification) */}
-              <OfflineWorkflowSection
-                currentLang={currentLang}
-                onOpenBooking={handleOpenBooking}
-              />
-
-              {/* 4. Dual Consultation Ecosystem [ Astrology Consultations | Astro-Vastu Audits ] */}
-              <ConsultationsGrid
-                currentLang={currentLang}
-                onOpenBooking={handleOpenBooking}
-                onOpenScopeModal={handleOpenScope}
-              />
-
-              {/* 5. Automated Digital Astro Reports (Instant Download Engine) */}
-              <DigitalReportsSection
-                currentLang={currentLang}
-                onOpenReportModal={handleOpenReportModal}
-                onOpenGenerateReport={handleOpenGenerateReport}
-              />
-
-              {/* 6. Interactive Free Tools & Lead Magnets (Instant Kundli, Panchang & Choghadiya, Vastu Compass) */}
-              <AstroToolsEngine
-                currentLang={currentLang}
-                onOpenBooking={handleOpenBooking}
-              />
-
-              {/* 7. Vedic Wisdom Academy Professional Course Directory */}
-              <AcademyDirectory
-                currentLang={currentLang}
-                onOpenEnroll={handleOpenEnroll}
-              />
-
-              {/* 8. Leadership, Lineage & Research Methodology */}
-              <LeadershipSection
-                currentLang={currentLang}
-                onOpenBooking={handleOpenBooking}
-              />
-
-              {/* 9. Property-Specific Case Studies (Redacted Real-World Spatial Rectifications) */}
-              <CaseStudiesSection
-                currentLang={currentLang}
-                onOpenBooking={handleOpenBooking}
-              />
-
-              {/* 10. Educational Research & Vastu Knowledge Base Articles */}
-              <BlogSection
-                currentLang={currentLang}
-                onOpenBooking={handleOpenBooking}
-              />
-
-              {/* 11. Consumer Hesitation FAQ Accordion (5 Core Objections) */}
+              {/* 5. Consumer FAQs Accordion */}
               <FAQSection
                 currentLang={currentLang}
                 onOpenBooking={handleOpenBooking}

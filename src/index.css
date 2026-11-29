@@ -11,6 +11,15 @@
     --slate-night: #0B0F19;
     --slate-surface: #111827;
     --ivory-warm: #FAF9F6;
+    --sandalwood: #FAF6F0;
+    --sandalwood-cream: #FAF6F0;
+    --sandalwood-surface: #FFFFFF;
+    --sandalwood-card: #FDFBF8;
+    --sandalwood-border: #EFE7DC;
+    --maroon: #4A0E17;
+    --maroon-dark: #350810;
+    --maroon-light: #6E1B27;
+    --maroon-accent: #872332;
   }
 
   *, *::before, *::after {
@@ -75,6 +84,39 @@
   background: linear-gradient(135deg, #ECC86A 0%, #D4AF37 40%, #B45309 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+.maroon-gradient-text {
+  background: linear-gradient(135deg, #6E1B27 0%, #4A0E17 60%, #350810 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.maroon-gradient-bg {
+  background: linear-gradient(135deg, #5E131E 0%, #4A0E17 50%, #350810 100%);
+}
+
+.maroon-button {
+  background: linear-gradient(135deg, #5A111C 0%, #4A0E17 100%);
+  color: #FAF6F0;
+  box-shadow: 0 4px 14px 0 rgba(74, 14, 23, 0.28);
+  transition: all 0.2s ease-in-out;
+}
+
+.maroon-button:hover {
+  background: linear-gradient(135deg, #6E1B27 0%, #5A111C 100%);
+  box-shadow: 0 6px 20px 0 rgba(74, 14, 23, 0.38);
+  transform: translateY(-1px);
+}
+
+.sandalwood-card {
+  background-color: #FAF6F0;
+  border: 1px solid #EAE0D2;
+}
+
+.dark .sandalwood-card {
+  background-color: #1A0E12;
+  border: 1px solid rgba(212, 175, 55, 0.18);
 }
 
 .gold-gradient-bg {

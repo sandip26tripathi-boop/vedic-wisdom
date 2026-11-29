@@ -879,6 +879,118 @@ app.post('/api/verify-payment', async (req: Request, res: Response) => {
 });
 
 // ============================================================================
+// API 7: AstroVastu AI Pro Gemini 2.5 Flash Chat Endpoint (/api/gemini/astrovastu-chat)
+// ============================================================================
+app.post('/api/gemini/astrovastu-chat', async (req: Request, res: Response) => {
+  try {
+    const { message, chartContext, language = 'en', apiKey } = req.body || {};
+    const effectiveKey = (typeof apiKey === 'string' && apiKey.trim()) ? apiKey.trim() : (process.env.GEMINI_API_KEY || '');
+
+    if (!message || typeof message !== 'string') {
+      return res.status(400).json({ error: 'Message content is required.' });
+    }
+
+    const langName = language === 'hi' ? 'Hindi (Devanagari, respectful, classical Sanskrit-rooted terminology)' : 'English';
+
+    const systemPrompt = `You are "AstroVastu AI Pro", an elite enterprise-grade Vedic Astrologer, KP Astrology Master, and Spatial Energy Vastu Consultant.
+You are communicating with client: ${chartContext?.name || 'Seeker'}.
+Language Mode: ${langName}.
+
+=== CLIENT VERIFIED NATAL CHART & ENERGY PARAMETERS ===
+- Client Name: ${chartContext?.name || 'N/A'}
+- Date & Time of Birth: ${chartContext?.dob || 'N/A'} ${chartContext?.tob || 'N/A'} (UTC Offset: ${chartContext?.tz || '+05:30'})
+- Geographic Coordinates: ${chartContext?.place || 'N/A'} (Lat: ${chartContext?.lat || 0}°, Lon: ${chartContext?.lon || 0}°)
+- True Sidereal Ascendant (Lagna): ${chartContext?.lagnaRashiEn || 'N/A'} (${chartContext?.lagnaRashiHi || ''}) at ${chartContext?.lagnaDegInRashi?.toFixed?.(2) || chartContext?.lagnaDegInRashi || '0'}°
+- Moon Sign (Janma Rashi): ${chartContext?.moonPlanet?.rashiNameEn || chartContext?.moonRashi || 'N/A'} at ${chartContext?.moonPlanet?.degInRashi?.toFixed?.(2) || '0'}°
+- Janma Nakshatra: ${chartContext?.moonPlanet?.nakshatra || chartContext?.nakshatra || 'N/A'} (Pada: ${chartContext?.moonPlanet?.pada || 1}, Lord: ${chartContext?.moonPlanet?.starLord || 'N/A'})
+- Dasha Balance at Birth: ${chartContext?.dasha?.birthLord || 'N/A'} for ${chartContext?.dasha?.balanceYears?.toFixed?.(2) || '0'} yrs
+- Current Running Mahadasha: ${chartContext?.dasha?.currentMD || 'N/A'} (${chartContext?.dasha?.currentMDStart || ''} to ${chartContext?.dasha?.currentMDEnd || ''})
+- Current Running Antardasha: ${chartContext?.dasha?.currentAD || 'N/A'} (${chartContext?.dasha?.currentADStart || ''} to ${chartContext?.dasha?.currentADEnd || ''})
+- Planetary House Placements:
+${(chartContext?.planets || []).map((p: any) => `  * ${p.nameEn} in House ${p.house} (${p.rashiNameEn}) at ${p.degInRashi?.toFixed?.(2)}°${p.isRetrograde ? ' [Rx]' : ''} - Nak: ${p.nakshatra}, KP Sub-Lord: ${p.subLord || 'N/A'}`).join('\n')}
+- Panchamahabhutas Elemental Balance:
+  * Fire (Agni): ${chartContext?.elements?.fire || 20}%
+  * Earth (Prithvi): ${chartContext?.elements?.earth || 20}%
+  * Air (Vayu): ${chartContext?.elements?.air || 20}%
+  * Water (Jal): ${chartContext?.elements?.water || 20}%
+  * Space (Akash): ${chartContext?.elements?.space || 20}%
+
+STRICT CONSTRAINTS & BEHAVIOR:
+1. STRICT ANCHORING: Base all astrological and Vastu analysis EXCLUSIVELY on the verified coordinates above. Do NOT invent or alter the client's Lagna, Rashi, Nakshatra, or House placements.
+2. KP & VEDIC SYNTHESIS: Connect the planetary houses with KP sub-lord significations.
+3. ENERGY VASTU & 0% DEMOLITION: For Vastu questions, always recommend zero-demolition spatial remedies (such as metallic strips in Copper/Brass/Lead, pyramid energizers, crystal spheres, color frequencies).
+4. REMEDIES: Prescribe gemstones only for functional benefics (Lagna lord or Yogakaraka), never for malefic functional lords.
+5. FORMATTING: Use markdown headers, bold keywords, and clean bullet points.
+6. LANGUAGE: If language is 'hi', answer in fluent Devanagari Hindi with Sanskrit astrological terminology. If 'en', answer in English.`;
+
+    let reply = '';
+
+    if (effectiveKey) {
+      try {
+        const clientAi = new GoogleGenAI({
+          apiKey: effectiveKey,
+          httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
+        });
+        const response = await clientAi.models.generateContent({
+          model: 'gemini-2.5-flash',
+          contents: `${systemPrompt}\n\nClient Inquiry: ${message}`
+        });
+        reply = response.text || '';
+      } catch (err: any) {
+        console.warn('Gemini 2.5 Flash SDK call error in astrovastu-chat, attempting direct REST fetch:', err.message);
+        try {
+          const restUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${effectiveKey}`;
+          const restRes = await fetch(restUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `${systemPrompt}\n\nClient Inquiry: ${message}` }] }],
+              generationConfig: { temperature: 0.4, maxOutputTokens: 2048 }
+            })
+          });
+          if (restRes.ok) {
+            const restData = await restRes.json();
+            reply = restData?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          }
+        } catch (restErr: any) {
+          console.warn('Direct REST fetch also failed:', restErr.message);
+        }
+      }
+    }
+
+    if (!reply) {
+      const isHi = language === 'hi';
+      const q = message.toLowerCase();
+      if (q.includes('career') || q.includes('job') || q.includes('business') || q.includes('करियर')) {
+        reply = isHi
+          ? `### 💼 आजीविका एवं कार्यक्षेत्र विश्लेषण (Career Timing)\n\n1. **दशम भाव एवं दशमेश की स्थिति:**\n   - आपकी कुंडली में लग्न **${chartContext?.lagnaRashiHi || 'तुला'}** है।\n   - वर्तमान में आप **${chartContext?.dasha?.currentMD || 'बुध'} की महादशा** में **${chartContext?.dasha?.currentAD || 'मंगल'} की अंतर्दशा** भोग रहे हैं (${chartContext?.dasha?.currentADEnd || '2027'} तक)।\n2. **केपी ज्योतिष सब-लॉर्ड संकेत:**\n   - दशम भाव के कारक ग्रह और सब-लॉर्ड कार्यक्षेत्र में रणनीतिक स्थिरता और नए प्रोजेक्ट्स में अधिकार प्राप्ति की पुष्टि करते हैं।\n3. **शुभ समय एवं सलाह:**\n   - कार्यक्षेत्र में वरिष्ठ अधिकारियों से सहयोग प्राप्त होगा। कार्यक्षेत्र/डेस्क को **उत्तर (कुबेर)** अथवा **पूर्व (सूर्य)** दिशा में स्थापित करें।`
+          : `### 💼 Career & Leadership Timing Analysis\n\n1. **10th House (Karma Bhava) Configuration:**\n   - With your Ascendant in **${chartContext?.lagnaRashiEn || 'Libra'}**, your professional axis is governed by the running **${chartContext?.dasha?.currentMD || 'Mercury'} Mahadasha** and **${chartContext?.dasha?.currentAD || 'Mars'} Antardasha** (active until ${chartContext?.dasha?.currentADEnd || '2027'}).\n   - The 10th House significations highlight strong organizational leadership and disciplined strategy.\n2. **KP Sub-Lord Significations:**\n   - The Cuspal Sub-Lord of your career house connects favorably with Houses 2 (Wealth) and 11 (Fulfillment of Desires).\n3. **Spatial Vastu Strategy:**\n   - Sit facing **North (000°)** or **East (090°)** during strategic negotiations.\n   - Clear all heavy storage from the North zone of your workplace to accelerate cash flow.`;
+      } else {
+        reply = isHi
+          ? `### 🌌 वैदिक ज्योतिष एवं वास्तु मार्गदर्शन\n\n- **जातक:** ${chartContext?.name || 'Seeker'}\n- **लग्न राशि:** ${chartContext?.lagnaRashiHi || 'लग्न'}\n- **वर्तमान दशा:** ${chartContext?.dasha?.currentMD || 'दशा'} महादशा में ${chartContext?.dasha?.currentAD || 'अंतर्दशा'} अंतर्दशा।\n\nआपकी जन्म कुंडली के अनुसार केंद्र और त्रिकोण भावों का संबंध आपको विषम परिस्थितियों में भी धैर्य और सही दिशा प्रदान करता है। किसी विशिष्ट प्रश्न (करियर, विवाह, स्वास्थ्य या वास्तु) के लिए पूछें।`
+          : `### 🌌 Comprehensive Astrological Synthesis\n\n- **Client:** ${chartContext?.name || 'Seeker'}\n- **True Ascendant (Lagna):** ${chartContext?.lagnaRashiEn || 'Ascendant'}\n- **Running Dasha:** ${chartContext?.dasha?.currentMD || 'Active'} Mahadasha / ${chartContext?.dasha?.currentAD || 'Sub'} Antardasha (Valid through ${chartContext?.dasha?.currentADEnd || 'Current Cycle'}).\n\nYour astronomical chart is harmoniously anchored. Feel free to ask specific questions on career timing, marriage compatibility, or spatial Vastu non-demolition remedies.`;
+      }
+    }
+
+    return res.json({ reply, tokensUsed: 150, model: 'gemini-2.5-flash' });
+  } catch (error: any) {
+    console.error('Error in AstroVastu Chat API:', error);
+    return res.status(500).json({ error: error.message || 'Error processing astrological consultation' });
+  }
+});
+
+// Standalone AstroVastu AI Pro Direct Route
+app.get('/astrovastu', (_req: Request, res: Response) => {
+  res.sendFile(path.join(__dirname, 'public', 'astrovastu.html'));
+});
+app.get('/astrovastu.html', (_req: Request, res: Response) => {
+  res.sendFile(path.join(__dirname, 'public', 'astrovastu.html'));
+});
+app.get('/astrovastu-pro', (_req: Request, res: Response) => {
+  res.sendFile(path.join(__dirname, 'public', 'astrovastu.html'));
+});
+
+// ============================================================================
 // Mount Vite middlewares in development or serve static assets in production
 // ============================================================================
 async function startServer() {
@@ -904,8 +1016,20 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`Vedic Wisdom full-stack server running on http://0.0.0.0:${PORT}`);
+  });
+
+  server.on('error', (err: any) => {
+    if (err.code === 'EADDRINUSE') {
+      const nextPort = Number(PORT) + 1;
+      console.warn(`Port ${PORT} is in use, falling back to port ${nextPort}...`);
+      app.listen(nextPort, () => {
+        console.log(`Vedic Wisdom full-stack server running on http://0.0.0.0:${nextPort}`);
+      });
+    } else {
+      console.error('Server error:', err);
+    }
   });
 }
 

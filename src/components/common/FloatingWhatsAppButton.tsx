@@ -15,9 +15,9 @@ export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({
   const [showTooltip, setShowTooltip] = useState(false);
 
   const preFilledMsg = encodeURIComponent(
-    "Namaste Sandeep ji, I would like to inquire about a Property-Specific Vastu / Astrology consultation for my [Flat/House/Office]."
+    "Namaste Sandeep ji, I would like to inquire about a Home Vastu / Astro-Vastu consultation."
   );
-  const waUrl = `https://wa.me/919009448601?text=${preFilledMsg}`;
+  const waUrl = `https://wa.me/919039757766?text=${preFilledMsg}`;
 
   return (
     <aside 

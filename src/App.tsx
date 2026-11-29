@@ -12,8 +12,6 @@ import { useRequireAuth } from './hooks/useRequireAuth.ts';
 import { useAutoLogout } from './hooks/useAutoLogout.ts';
 import { Header } from './components/Header.tsx';
 import { SimplifiedVastuChecker } from './components/home/SimplifiedVastuChecker.tsx';
-import { ProFeaturesShowcase } from './components/home/ProFeaturesShowcase.tsx';
-import { TrustBar } from './components/TrustBar.tsx';
 import { Footer } from './components/Footer.tsx';
 import { DigitalReportItem, digitalReportsData } from './data/digitalReports.ts';
 import { Sparkles, ArrowLeft, ShieldCheck, AlertTriangle, X } from 'lucide-react';
@@ -392,41 +390,14 @@ function MainApp() {
 
           {/* Main Content Sections */}
           <main className="w-full max-w-full overflow-x-clip flex-1">
-            {/* 1. SIMPLIFIED 3-STEP MAGIC VASTU CHECKER & HERO */}
+            {/* SIMPLIFIED 3-STEP MAGIC VASTU CHECKER */}
             <SimplifiedVastuChecker
               currentLang={currentLang}
               onOpenBooking={handleOpenBooking}
-              onScrollToPro={() => handleScrollTo('pro-features')}
             />
-
-            {/* 2. "PRO FEATURES (COMING SOON)" SHOWCASE */}
-            <ProFeaturesShowcase
-              currentLang={currentLang}
-              onOpenBooking={handleOpenBooking}
-            />
-
-            {/* Below-the-fold content code-split with Suspense for ultra-fast mobile FCP/LCP */}
-            <Suspense fallback={<div className="py-12 flex justify-center"><div className="w-8 h-8 rounded-full border-2 border-amber-600 border-t-transparent animate-spin" /></div>}>
-              
-              {/* 3. Expert Profile & Research Lineage (Sandeep K. Tripathi, M.Sc. Math) */}
-              <ExpertProfile
-                currentLang={currentLang}
-                onOpenBooking={handleOpenBooking}
-                onOpenConsultationScope={() => handleOpenScope('general')}
-              />
-
-              {/* 4. Enterprise Trust & Credibility Strip */}
-              <TrustBar currentLang={currentLang} />
-
-              {/* 5. Consumer FAQs Accordion */}
-              <FAQSection
-                currentLang={currentLang}
-                onOpenBooking={handleOpenBooking}
-              />
-            </Suspense>
           </main>
 
-          {/* 4-Column Luxury Footer */}
+          {/* Minimalist Footer */}
           <Footer
             currentLang={currentLang}
             onLanguageChange={setCurrentLang}

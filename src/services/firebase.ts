@@ -7,6 +7,15 @@ import {
   onAuthStateChanged,
   User as FirebaseUser
 } from "firebase/auth";
+import { 
+  getFirestore, 
+  collection, 
+  addDoc, 
+  getDocs, 
+  query, 
+  orderBy, 
+  serverTimestamp 
+} from "firebase/firestore";
 import { getAnalytics, isSupported } from "firebase/analytics";
 
 // Official Vedic Wisdom Firebase configuration provided by client
@@ -25,6 +34,9 @@ export const firebaseApp = getApps().length > 0 ? getApp() : initializeApp(fireb
 
 // Initialize Firebase Authentication
 export const auth = getAuth(firebaseApp);
+
+// Initialize Firestore
+export const db = getFirestore(firebaseApp);
 
 // Configure Google Auth Provider with prompt: 'select_account'
 export const googleProvider = new GoogleAuthProvider();
@@ -74,6 +86,50 @@ export async function logoutFromFirebase(): Promise<void> {
  */
 export function onFirebaseAuthStateChanged(callback: (user: FirebaseUser | null) => void) {
   return onAuthStateChanged(auth, callback);
+}
+
+/**
+ * Save user generated Vastu Report to Firestore
+ */
+export async function saveVastuReportToFirestore(uid: string, reportData: any): Promise<string> {
+  try {
+    const userReportsRef = collection(db, 'users', uid, 'reports');
+    const docRef = await addDoc(userReportsRef, {
+      ...reportData,
+      createdAt: serverTimestamp(),
+      savedAtClient: new Date().toISOString()
+    });
+    return docRef.id;
+  } catch (err) {
+    console.warn('Firestore report save error, persisting to local storage:', err);
+    // Fallback to localStorage
+    const localKey = `vw_saved_reports_${uid}`;
+    const existing = JSON.parse(localStorage.getItem(localKey) || '[]');
+    const newRecord = { ...reportData, id: 'local_' + Date.now(), savedAtClient: new Date().toISOString() };
+    existing.unshift(newRecord);
+    localStorage.setItem(localKey, JSON.stringify(existing));
+    return newRecord.id;
+  }
+}
+
+/**
+ * Retrieve user's saved Vastu Reports from Firestore (with localStorage fallback)
+ */
+export async function getUserSavedReports(uid: string): Promise<any[]> {
+  try {
+    const userReportsRef = collection(db, 'users', uid, 'reports');
+    const q = query(userReportsRef, orderBy('createdAt', 'desc'));
+    const snapshot = await getDocs(q);
+    const reports: any[] = [];
+    snapshot.forEach(doc => {
+      reports.push({ id: doc.id, ...doc.data() });
+    });
+    if (reports.length > 0) return reports;
+  } catch (err) {
+    console.warn('Firestore fetch error, reading local fallback:', err);
+  }
+  const localKey = `vw_saved_reports_${uid}`;
+  return JSON.parse(localStorage.getItem(localKey) || '[]');
 }
 
 export type { FirebaseUser };

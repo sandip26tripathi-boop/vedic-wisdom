@@ -5,15 +5,12 @@ import {
   MapPin, 
   Phone, 
   Mail, 
-  Clock, 
   Sun, 
   Moon, 
   ShieldCheck, 
   ArrowUp, 
   Lock, 
   Compass, 
-  BookOpen, 
-  FileText,
   CheckCircle2
 } from 'lucide-react';
 import type { LegalDocType } from './legal/LegalModal.tsx';
@@ -25,8 +22,8 @@ interface FooterProps {
   onLanguageChange: (lang: Language) => void;
   currentTheme: Theme;
   onThemeToggle: () => void;
-  onOpenBooking: (serviceType?: string) => void;
-  onScrollTo: (elementId: string) => void;
+  onOpenBooking?: (serviceType?: string) => void;
+  onScrollTo?: (elementId: string) => void;
   onOpenLegalDoc?: (doc: LegalDocType) => void;
   onOpenCompassModal?: () => void;
 }
@@ -36,10 +33,7 @@ export const Footer: React.FC<FooterProps> = ({
   onLanguageChange,
   currentTheme,
   onThemeToggle,
-  onOpenBooking,
-  onScrollTo,
   onOpenLegalDoc,
-  onOpenCompassModal
 }) => {
   const isHi = currentLang === 'hi';
   const [internalLegalDoc, setInternalLegalDoc] = useState<LegalDocType | null>(null);
@@ -57,22 +51,22 @@ export const Footer: React.FC<FooterProps> = ({
   };
 
   const statutoryDisclaimerText = isHi
-    ? "अस्वीकरण: वास्तु शास्त्र प्राचीन भारतीय प्रेक्षणात्मक स्थापत्य एवं दिशा-विज्ञान पर आधारित एक पारंपरिक ज्ञान प्रणाली है और यह वैज्ञानिक रूप से सिद्ध नहीं है। यह केवल व्यक्तिगत, दिशात्मक और गृह-सज्जा योजना हेतु पारंपरिक मार्गदर्शक पद्धति है। यह किसी भी प्रकार से प्रमाणित सिविल इंजीनियरिंग, आर्किटेक्चरल, चिकित्सा अथवा कानूनी सलाह का विकल्प नहीं है। प्रत्येक व्यक्ति का अनुभव व दृष्टिकोण भिन्न हो सकता है।"
+    ? "अस्वीकरण: वास्तु शास्त्र प्राचीन भारतीय प्रेक्षणात्मक स्थापत्य एवं दिशा-विज्ञान पर आधारित एक पारंपरिक ज्ञान प्रणाली है और यह वैज्ञानिक रूप से सिद्ध नहीं है। यह केवल व्यक्तिगत, दिशात्मक और गृह-सज्जा योजना हेतु पारंपरिक मार्गदर्शक पद्धति है। यह किसी भी प्रकार से प्रमाणित सिविल इंजीनियरिंग, आर्किटेक्चरल, चिकित्सा अथवा कानूनी सलाह का विकल्प नहीं है।"
     : "Disclaimer: Vastu Shastra is a traditional knowledge system and cultural advisory practice rooted in ancient Indian spatial geometry; it is not scientifically proven or a substitute for licensed architectural, structural engineering, medical, or legal advice. Consultations and spatial reports are intended solely for personal, directional, and traditional planning purposes.";
 
   return (
     <footer 
       id="contact" 
       aria-label="Site Footer and Legal Disclaimers"
-      className="bg-[#0B0F19] text-slate-300 border-t border-amber-500/25 pt-16 pb-12 transition-colors relative"
+      className="bg-[#0D0B0A] text-stone-300 border-t border-amber-500/20 pt-16 pb-12 transition-colors relative"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
         
-        {/* 4-Column Structured Architecture Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-12 border-b border-slate-800">
+        {/* Main 3-Column Structured Architecture Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-12 border-b border-stone-800">
           
-          {/* Column 1: Brand Anchor & Rational Philosophy (Col span 4) */}
-          <div className="lg:col-span-4 space-y-4">
+          {/* Column 1: Brand & Bio of Sandeep K. Tripathi (Col span 5) */}
+          <div className="lg:col-span-5 space-y-4">
             <div className="flex items-center space-x-3">
               <div className="p-1 rounded-xl bg-amber-500/20 border border-amber-500/40">
                 <SriYantraMotif className="w-8 h-8" />
@@ -84,175 +78,74 @@ export const Footer: React.FC<FooterProps> = ({
 
             <p className="text-xs text-amber-200/90 font-medium">
               {isHi
-                ? "संपत्ति-विशिष्ट वास्तु एवं शास्त्रीय वैदिक परामर्श (व्यावहारिक, तार्किक एवं गैर-तोड़फोड़)"
-                : "Property-Specific Spatial Vastu & Classical Vedic Advisory (Practical, Logical & Non-Structural)"}
+                ? "१०+ वर्षों का शोध व अनुभव — १००% गैर-तोड़फोड़ एवं तार्किक वास्तु समाधान"
+                : "10+ Years of Research & Experience — 100% Non-Demolition & Logical Vastu Solutions"}
             </p>
 
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-stone-400 leading-relaxed">
               {isHi
-                ? "हम किसी भी प्रकार के अंधविश्वास, भयभीत करने वाले दावों अथवा दीवारों को तोड़ने के सख्त खिलाफ हैं। हमारा दृष्टिकोण गणितीय केपी ज्योतिष और 16-दिशाओं के तत्वीय संतुलन पर आधारित है।"
-                : "Founded on empirical research, non-demolition metallic energy strip boundary alignment, and classical KP cuspal interlinks. Zero fear-mongering and zero structural demolition."}
+                ? "संदीप के. त्रिपाठी (Astro-Vastu Researcher & Business Consultant) द्वारा विकसित। आवासीय व व्यावसायिक संपत्तियों के लिए बिना किसी दीवार या निर्माण को तोड़े, रंगों, धातुओं व दिशा संतुलन द्वारा शांति व समृद्धि लाने की प्रामाणिक पद्धति।"
+                : "Developed by Sandeep K. Tripathi — Astro-Vastu Researcher & Business Consultant. Providing authentic, non-invasive spatial alignment, element balancing, and practical zero-demolition guidance for residential and commercial spaces globally."}
             </p>
 
-            <div className="pt-2 text-xs text-slate-400 space-y-2">
-              <div className="flex items-center space-x-2 text-slate-300">
-                <MapPin className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                <span>Central Advisory Desk: Bhopal, MP, India</span>
+            <div className="pt-2 flex items-center space-x-2 text-xs text-emerald-400">
+              <ShieldCheck className="w-4 h-4 shrink-0" />
+              <span>{isHi ? "शून्य तोड़फोड़ गारंटी (Zero Demolition Guarantee)" : "100% Zero-Demolition Spatial Remedies"}</span>
+            </div>
+          </div>
+
+          {/* Column 2: Contact Us Block (Col span 4) */}
+          <div className="lg:col-span-4 space-y-3">
+            <h3 className="font-serif text-xs font-bold text-white tracking-wider uppercase border-b border-stone-800 pb-2">
+              {isHi ? "संपर्क केंद्र" : "Contact & Advisory Desk"}
+            </h3>
+            
+            <div className="space-y-3 text-xs text-stone-400">
+              <div className="flex items-start space-x-2.5 text-stone-300">
+                <MapPin className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                <span>
+                  121, Maple Heights, Hoshangabad Road, Bhopal, Madhya Pradesh, India
+                </span>
               </div>
-              <div className="flex items-center space-x-2 text-slate-300">
-                <Phone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <a href="https://wa.me/919039757766" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-300 font-medium">
-                  Mobile / WhatsApp: +91 9039757766
+
+              <div className="flex items-center space-x-2.5 text-stone-300">
+                <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
+                <a 
+                  href="https://wa.me/919039757766" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="hover:text-emerald-300 font-semibold transition-colors"
+                >
+                  WhatsApp / Call: +91 9039757766
                 </a>
               </div>
-              <div className="flex items-center space-x-2 text-slate-300">
-                <Mail className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
-                <a href="mailto:ask.sandeepktripathi@gmail.com" className="hover:text-amber-300 font-medium">
-                  Email: ask.sandeepktripathi@gmail.com
+
+              <div className="flex items-center space-x-2.5 text-stone-300">
+                <Mail className="w-4 h-4 text-[#D4AF37] shrink-0" />
+                <a 
+                  href="mailto:ask.sandeepktripathi@gmail.com" 
+                  className="hover:text-amber-300 font-medium transition-colors"
+                >
+                  ask.sandeepktripathi@gmail.com
                 </a>
               </div>
             </div>
           </div>
 
-          {/* Column 2: Property-Specific Services (Col span 3) */}
+          {/* Column 3: Legal & Compliance (Col span 3) */}
           <div className="lg:col-span-3 space-y-3">
-            <h3 className="font-serif text-xs font-bold text-white tracking-wider uppercase border-b border-slate-800 pb-2">
-              {isHi ? "वास्तु व ज्योतिष सेवाएं" : "Property Services"}
+            <h3 className="font-serif text-xs font-bold text-white tracking-wider uppercase border-b border-stone-800 pb-2">
+              {isHi ? "कानूनी एवं नीतियां" : "Legal & Compliance"}
             </h3>
-            <ul className="space-y-2 text-xs">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenBooking('flat-vastu')}
-                  className="hover:text-amber-400 transition-colors text-left cursor-pointer"
-                >
-                  {isHi ? "🏢 फ्लैट एवं अपार्टमेंट वास्तु" : "🏢 Flat & Apartment Vastu"}
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenBooking('villa-vastu')}
-                  className="hover:text-amber-400 transition-colors text-left cursor-pointer"
-                >
-                  {isHi ? "🏡 स्वतंत्र मकान एवं कोठी वास्तु" : "🏡 House & Villa Vastu"}
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenBooking('office-vastu')}
-                  className="hover:text-amber-400 transition-colors text-left cursor-pointer"
-                >
-                  {isHi ? "💼 व्यापारिक एवं कार्यालय वास्तु" : "💼 Commercial & Office Vastu"}
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenBooking('classical-kundli')}
-                  className="hover:text-amber-400 transition-colors text-left cursor-pointer"
-                >
-                  {isHi ? "📜 शास्त्रीय जन्मकुंडली विश्लेषण" : "📜 Classical Kundli Advisory"}
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenBooking('integrated-astro-vastu')}
-                  className="hover:text-amber-400 transition-colors text-left cursor-pointer"
-                >
-                  {isHi ? "✨ एकीकृत एस्ट्रो-वास्तु समीक्षा" : "✨ Integrated Astro-Vastu Review"}
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onScrollTo('pricing')}
-                  className="hover:text-amber-400 transition-colors text-left text-amber-400 font-semibold cursor-pointer"
-                >
-                  {isHi ? "★ 4-टियर शुल्क व SLA तालिका" : "★ 4-Tier Pricing & SLAs"}
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 3: Knowledge, Tools & Blog (Col span 2) */}
-          <div className="lg:col-span-2 space-y-3">
-            <h3 className="font-serif text-xs font-bold text-white tracking-wider uppercase border-b border-slate-800 pb-2">
-              {isHi ? "ज्ञान भंडार व टूल्स" : "Knowledge & Tools"}
-            </h3>
-            <ul className="space-y-2 text-xs">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onScrollTo('blog')}
-                  className="hover:text-amber-400 transition-colors text-left cursor-pointer"
-                >
-                  {isHi ? "📖 16-ज़ोन का वास्तु विज्ञान" : "📖 16 Vastu Zones Guide"}
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onScrollTo('blog')}
-                  className="hover:text-amber-400 transition-colors text-left cursor-pointer"
-                >
-                  {isHi ? "🚪 फ्लैट मुख्य द्वार समाधान" : "🚪 Flat Entrance Solutions"}
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onScrollTo('pricing')}
-                  className="hover:text-amber-400 transition-colors text-left cursor-pointer text-emerald-400"
-                >
-                  {isHi ? "⚡ त्वरित वास्तु चेकलिस्ट (Free)" : "⚡ Quick Vastu Checklist (Free)"}
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={onOpenCompassModal ? onOpenCompassModal : () => onScrollTo('floor-plan-intake')}
-                  className="hover:text-amber-400 transition-colors text-left cursor-pointer"
-                >
-                  {isHi ? "🧭 स्मार्टफोन कंपास गाइड" : "🧭 Compass Reading Guide"}
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onScrollTo('case-studies')}
-                  className="hover:text-amber-400 transition-colors text-left cursor-pointer"
-                >
-                  {isHi ? "📊 वास्तविक केस स्टडीज" : "📊 Anonymized Case Studies"}
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onScrollTo('faq')}
-                  className="hover:text-amber-400 transition-colors text-left cursor-pointer"
-                >
-                  {isHi ? "❓ अक्सर पूछे जाने वाले प्रश्न" : "❓ Consumer FAQs"}
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 4: Legal & Compliance Suite (Col span 3) */}
-          <div className="lg:col-span-3 space-y-3">
-            <h3 className="font-serif text-xs font-bold text-white tracking-wider uppercase border-b border-slate-800 pb-2">
-              {isHi ? "वैधानिक एवं नीतियां" : "Legal & Compliance"}
-            </h3>
+            
             <ul className="space-y-2 text-xs">
               <li>
                 <button
                   type="button"
                   onClick={() => handleLegalClick('disclaimer')}
-                  className="hover:text-amber-400 transition-colors text-left cursor-pointer text-amber-300 font-semibold"
+                  className="hover:text-amber-400 transition-colors text-left cursor-pointer text-amber-300 font-medium"
                 >
-                  ⚖️ {isHi ? "सांविधिक कानूनी अस्वीकरण" : "Statutory Legal Disclaimer"}
+                  ⚖️ {isHi ? "कानूनी अस्वीकरण" : "Statutory Disclaimer"}
                 </button>
               </li>
               <li>
@@ -261,7 +154,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => handleLegalClick('privacy')}
                   className="hover:text-amber-400 transition-colors text-left cursor-pointer"
                 >
-                  🔒 {isHi ? "गोपनीयता नीति (DPDP Act)" : "Privacy Policy (DPDP & GDPR)"}
+                  🔒 {isHi ? "गोपनीयता नीति (DPDP/GDPR)" : "Privacy Policy (DPDP & GDPR)"}
                 </button>
               </li>
               <li>
@@ -270,81 +163,58 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => handleLegalClick('terms')}
                   className="hover:text-amber-400 transition-colors text-left cursor-pointer"
                 >
-                  📄 {isHi ? "सेवा की शर्तें (Terms of Service)" : "Terms of Advisory Service"}
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => handleLegalClick('refund')}
-                  className="hover:text-amber-400 transition-colors text-left cursor-pointer"
-                >
-                  🔄 {isHi ? "रिशेड्यूलिंग एवं रिफंड नीति" : "Rescheduling & Refund Policy"}
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => handleLegalClick('contact')}
-                  className="hover:text-amber-400 transition-colors text-left cursor-pointer"
-                >
-                  📞 {isHi ? "शिकायत निवारण अधिकारी" : "Grievance Redressal Officer"}
+                  📄 {isHi ? "सेवा की शर्तें (Terms of Service)" : "Terms of Service"}
                 </button>
               </li>
             </ul>
 
             {/* Language & Theme Controls */}
             <div className="pt-3 flex items-center space-x-2">
-              <div className="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+              <div className="flex items-center bg-stone-900 rounded-lg p-0.5 border border-stone-800">
                 <button
+                  type="button"
                   onClick={() => onLanguageChange('en')}
                   className={`px-2 py-1 text-[11px] font-semibold rounded cursor-pointer ${
-                    currentLang === 'en' ? 'bg-amber-600 text-white font-bold' : 'text-slate-300 hover:text-white'
+                    currentLang === 'en' ? 'bg-[#4A0E17] text-white font-bold' : 'text-stone-400 hover:text-white'
                   }`}
                 >
                   EN
                 </button>
                 <button
+                  type="button"
                   onClick={() => onLanguageChange('hi')}
                   className={`px-2 py-1 text-[11px] font-semibold rounded cursor-pointer ${
-                    currentLang === 'hi' ? 'bg-amber-600 text-white font-bold' : 'text-slate-300 hover:text-white'
+                    currentLang === 'hi' ? 'bg-[#4A0E17] text-white font-bold' : 'text-stone-400 hover:text-white'
                   }`}
                 >
                   हिन्दी
                 </button>
               </div>
 
-              {/* Day / Night Mode Segment in Footer */}
-              <div className="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+              <div className="flex items-center bg-stone-900 rounded-lg p-0.5 border border-stone-800">
                 <button
                   type="button"
-                  onClick={() => { if (currentTheme !== 'light') onThemeToggle(); }}
-                  className={`px-2 py-1 text-[11px] font-bold rounded flex items-center space-x-1 cursor-pointer transition-all ${
-                    currentTheme === 'light' ? 'bg-amber-500 text-slate-950 font-black' : 'text-slate-300 hover:text-white'
-                  }`}
-                  title="Day Mode (Light)"
-                  aria-label="Switch to Day Mode"
+                  onClick={onThemeToggle}
+                  className="px-2 py-1 text-[11px] font-bold rounded flex items-center space-x-1 cursor-pointer text-stone-300 hover:text-white"
                 >
-                  <Sun className="w-3 h-3 text-amber-950 dark:text-amber-400" />
-                  <span>{isHi ? 'दिन' : 'Day'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { if (currentTheme !== 'dark') onThemeToggle(); }}
-                  className={`px-2 py-1 text-[11px] font-bold rounded flex items-center space-x-1 cursor-pointer transition-all ${
-                    currentTheme === 'dark' ? 'bg-slate-950 text-amber-300 font-black border border-amber-500/40' : 'text-slate-300 hover:text-white'
-                  }`}
-                  title="Night Mode (Dark)"
-                  aria-label="Switch to Night Mode"
-                >
-                  <Moon className="w-3 h-3 text-amber-400" />
-                  <span>{isHi ? 'रात' : 'Night'}</span>
+                  {currentTheme === 'dark' ? (
+                    <>
+                      <Sun className="w-3 h-3 text-amber-400" />
+                      <span>{isHi ? 'दिन' : 'Day'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Moon className="w-3 h-3 text-amber-400" />
+                      <span>{isHi ? 'रात' : 'Night'}</span>
+                    </>
+                  )}
                 </button>
               </div>
 
               <button
+                type="button"
                 onClick={scrollToTop}
-                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors ml-auto cursor-pointer"
+                className="p-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-300 border border-stone-800 transition-colors ml-auto cursor-pointer"
                 title="Back to Top"
                 aria-label="Scroll back to top of page"
               >
@@ -356,44 +226,40 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
 
         {/* TRUST BADGES STRIP */}
-        <div className="py-6 border-b border-slate-800/80 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs font-semibold text-slate-400">
+        <div className="py-6 border-b border-stone-800/80 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs font-semibold text-stone-400">
           <div className="flex items-center space-x-2 text-emerald-400">
             <Lock className="w-3.5 h-3.5 shrink-0" />
-            <span>{isHi ? "गोपनीय ग्राहक डेटा (DPDP अनुपालन)" : "Confidential Client Data"}</span>
+            <span>{isHi ? "गोपनीय डेटा (DPDP अनुपालन)" : "Confidential Client Data"}</span>
           </div>
           <div className="flex items-center space-x-2 text-amber-400">
             <Compass className="w-3.5 h-3.5 shrink-0" />
-            <span>{isHi ? "गैर-तोड़फोड़ स्थान संतुलन" : "Non-Demolition Spatial Vastu"}</span>
+            <span>{isHi ? "गैर-तोड़फोड़ स्थान संतुलन" : "Zero-Demolition Spatial Vastu"}</span>
           </div>
-          <div className="flex items-center space-x-2 text-cyan-400">
-            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-            <span>{isHi ? "सत्यापित शास्त्रीय गणनाएं" : "Verified Classical Calculations"}</span>
-          </div>
-          <div className="flex items-center space-x-2 text-slate-300">
+          <div className="flex items-center space-x-2 text-stone-300">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-            <span>{isHi ? "एन्क्रिप्टेड सुरक्षित लेनदेन" : "Encrypted Transactions"}</span>
+            <span>{isHi ? "१००% सुरक्षित व विश्वसनीय" : "100% Safe & Logical"}</span>
           </div>
         </div>
 
-        {/* MANDATORY STATUTORY DISCLAIMER BOX (ACROSS ENTIRE BOTTOM) */}
-        <div className="my-8 p-4 sm:p-5 rounded-2xl bg-amber-950/20 border border-amber-500/30 text-slate-300 text-xs leading-relaxed space-y-1.5">
+        {/* MANDATORY STATUTORY DISCLAIMER BOX */}
+        <div className="my-8 p-4 sm:p-5 rounded-2xl bg-amber-950/20 border border-amber-500/30 text-stone-300 text-xs leading-relaxed space-y-1.5">
           <div className="flex items-center space-x-2 text-amber-400 font-bold text-xs tracking-wide uppercase">
             <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
             <span>
               {isHi ? "सांविधिक कानूनी अस्वीकरण (Statutory Notice)" : "Statutory Legal Disclaimer & Advisory Notice"}
             </span>
           </div>
-          <p className="text-slate-400 text-xs leading-relaxed font-normal">
+          <p className="text-stone-400 text-xs leading-relaxed font-normal">
             {statutoryDisclaimerText}
           </p>
         </div>
 
         {/* DYNAMIC COPYRIGHT & ATTRIBUTION */}
-        <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-3">
+        <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-stone-500 gap-3">
           <div>
             © 2026 <span className="text-amber-200 font-semibold">Vedic Wisdom – AI Vastu Pro</span>. {isHi ? "सर्वाधिकार सुरक्षित।" : "All rights reserved."}
           </div>
-          <div className="text-[11px] text-amber-300/90 font-medium">
+          <div className="text-[11px] text-amber-300/90 font-medium text-center sm:text-right">
             Developed by Sandeep K. Tripathi — Astro-Vastu Researcher & Business Consultant
           </div>
         </div>

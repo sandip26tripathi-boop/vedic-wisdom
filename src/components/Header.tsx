@@ -73,32 +73,6 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-50 w-full backdrop-blur-xl bg-[#FAF6F0]/95 dark:bg-[#121110]/95 border-b border-[#EAE0D2] dark:border-[#2A2421] shadow-xs transition-colors duration-300">
-      {/* Top Advisory Hotline & Trust Strip */}
-      <div className="w-full bg-gradient-to-r from-[#4A0E17] via-[#5A111C] to-[#360910] text-[#FAF6F0] text-xs py-1.5 px-3 sm:px-6 border-b border-[#D4AF37]/30">
-        <div className="max-w-7xl mx-auto flex items-center justify-between text-[11px] sm:text-xs">
-          <div className="flex items-center space-x-2 truncate">
-            <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-            <span className="font-medium text-amber-100 truncate">
-              {isHi 
-                ? '१००% वैज्ञानिक एवं व्यावहारिक बिना तोड़फोड़ वास्तु जांच — केवल २ मिनट में'
-                : '100% Practical & Zero-Demolition Vastu Checker — In Just 2 Minutes'}
-            </span>
-          </div>
-
-          <div className="hidden sm:flex items-center space-x-4 shrink-0 text-amber-200">
-            <a 
-              href="https://wa.me/919039757766" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="hover:text-white transition-colors flex items-center space-x-1 font-mono text-[11px]"
-            >
-              <span>WhatsApp:</span>
-              <strong className="underline text-[#F3E5AB]">+91 9039757766</strong>
-            </a>
-          </div>
-        </div>
-      </div>
-
       {/* Main Clean Navigation Bar */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20">

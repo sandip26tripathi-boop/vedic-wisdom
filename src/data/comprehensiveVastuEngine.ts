@@ -1,62 +1,14 @@
-export type VastuPropertyMode = 'home' | 'office';
+import {
+  VastuPropertyMode,
+  PanchtatvaElement,
+  PROPERTY_CATEGORIES,
+  SPECIALIZED_ITEMS
+} from './vastuCatalog12';
 
-export type TagItemId =
-  // --- SECTION A: HOME VASTU ZONES (33 Items) ---
-  | 'home_brahmasthan'
-  | 'entrance'
-  | 'ac'
-  | 'bar'
-  | 'bedroom'
-  | 'underground_tank'
-  | 'basement'
-  | 'balcony'
-  | 'computer'
-  | 'dustbin'
-  | 'dining'
-  | 'drawing_room'
-  | 'electric_meter'
-  | 'guest_room'
-  | 'garage'
-  | 'garden'
-  | 'heater'
-  | 'inverter'
-  | 'kitchen'
-  | 'safe'
-  | 'mirror'
-  | 'medicine_box'
-  | 'pets'
-  | 'servant_room'
-  | 'stairs'
-  | 'store_room'
-  | 'study_table'
-  | 'pooja'
-  | 'television'
-  | 'toilet'
-  | 'wall_watch'
-  | 'overhead_tank'
-  | 'washing_machine'
-  // --- SECTION B: OFFICE VASTU ZONES (19 Items) ---
-  | 'office_accounts'
-  | 'office_basement'
-  | 'office_computer'
-  | 'office_ceo'
-  | 'office_dustbin'
-  | 'office_water'
-  | 'office_entrance'
-  | 'office_marketing'
-  | 'office_reception'
-  | 'office_inverter'
-  | 'office_ac'
-  | 'office_meter'
-  | 'office_watch'
-  | 'office_stairs'
-  | 'office_purchase'
-  | 'office_rnd'
-  | 'office_waiting'
-  | 'office_washroom'
-  | 'office_weight';
+export type { VastuPropertyMode, PanchtatvaElement };
+export { PROPERTY_CATEGORIES };
 
-export type PanchtatvaElement = 'Water' | 'Air' | 'Fire' | 'Earth' | 'Space';
+export type TagItemId = string;
 
 export interface TagItemMeta {
   id: TagItemId;
@@ -1484,7 +1436,14 @@ export const ALL_TAG_ITEMS: TagItemMeta[] = [
     idealTipsHi: ['मशीन का प्लेटफॉर्म समतल और साफ रखें।'],
     remedyBaseEn: ['Place a Brass or Yellow tape border under the weighing platform if in NE/North.', 'Shift heavy scale toward West or South-West dispatch bay.'],
     remedyBaseHi: ['ईशान/उत्तर में होने पर मशीन के नीचे पीली या पीतल की टेप लगाएं।', 'संभव हो तो पश्चिम या नैऋत्य दिशा में शिफ्ट करें।']
-  }
+  },
+  ...SPECIALIZED_ITEMS.map((item) => ({
+    ...item,
+    subtitleEn: item.auspiciousNoteEn,
+    subtitleHi: item.auspiciousNoteHi,
+    recommendedDirectionEn: item.idealZones.join(', '),
+    recommendedDirectionHi: item.idealZones.join(', ')
+  }))
 ];
 
 export interface EvaluatedItem {
@@ -1525,7 +1484,7 @@ export function evaluateTagItem(id: TagItemId, degrees: number): EvaluatedItem {
   let remediesHi: string[] = [];
 
   // Special handling for 32-Pada Entrances
-  if (id === 'entrance' || id === 'office_entrance') {
+  if ((meta as any).isEntrance || id === 'entrance' || id === 'office_entrance') {
     padaInfo = get32EntrancePada(degrees);
     status = padaInfo.status;
     score = status === 'balanced' ? 10 : status === 'needs_attention' ? 7 : 4;
@@ -1605,6 +1564,15 @@ export function evaluateTagItem(id: TagItemId, degrees: number): EvaluatedItem {
   };
 }
 
+export interface ExpertAdviceSummary {
+  wellBalancedEn: string[];
+  wellBalancedHi: string[];
+  treatmentNeededEn: string[];
+  treatmentNeededHi: string[];
+  materialsChecklistEn: string[];
+  materialsChecklistHi: string[];
+}
+
 export interface ComprehensiveReportResult {
   reportId: string;
   mode: VastuPropertyMode;
@@ -1616,8 +1584,72 @@ export interface ComprehensiveReportResult {
   balancedItems: EvaluatedItem[];
   attentionItems: EvaluatedItem[];
   defectItems: EvaluatedItem[];
+  expertAdvice: ExpertAdviceSummary;
   totalTagged: number;
   evaluatedAt: string;
+}
+
+function buildExpertAdvice(
+  balancedItems: EvaluatedItem[],
+  attentionItems: EvaluatedItem[],
+  defectItems: EvaluatedItem[]
+): ExpertAdviceSummary {
+  const wellBalancedEn = balancedItems.map(
+    (item) => `${item.nameEn} in ${item.directionNameEn} (${item.directionCode}) — Harmonious, no changes needed.`
+  );
+  const wellBalancedHi = balancedItems.map(
+    (item) => `${item.nameHi} — ${item.directionNameHi} (${item.directionCode}) में पूर्णतः संतुलित व शुभ है।`
+  );
+
+  const prioritizedIssues = [...defectItems, ...attentionItems];
+  const treatmentNeededEn = prioritizedIssues.map(
+    (item) =>
+      `${item.status === 'defect' ? '[Priority Treatment]' : '[Minor Balancing]'} ${item.nameEn} in ${item.directionNameEn} (${item.directionCode}) — ${item.panchtatvaConflictEn}`
+  );
+  const treatmentNeededHi = prioritizedIssues.map(
+    (item) =>
+      `${item.status === 'defect' ? '[मुख्य उपचार आवश्यक]' : '[हल्का संतुलन]'} ${item.nameHi} (${item.directionNameHi} • ${item.directionCode}) — ${item.panchtatvaConflictHi}`
+  );
+
+  const materialsSetEn = new Set<string>();
+  const materialsSetHi = new Set<string>();
+
+  for (const item of prioritizedIssues) {
+    if (item.metalStripEn && !item.metalStripEn.startsWith('Not required')) {
+      materialsSetEn.add(`${item.metalStripEn} (for ${item.nameEn} in ${item.directionCode})`);
+      materialsSetHi.add(`${item.metalStripHi} (${item.nameHi} - ${item.directionCode} हेतु)`);
+    }
+    if (item.colorBalancingEn) {
+      materialsSetEn.add(`Color Balancing Mat / Tape / Paint: ${item.colorBalancingEn}`);
+      materialsSetHi.add(`रंग संतुलन (मैट/टेप/पेंट): ${item.colorBalancingHi}`);
+    }
+    if (item.id.includes('toilet') || item.id.includes('washroom') || item.id.includes('dustbin') || item.id.includes('basement')) {
+      materialsSetEn.add('Unrefined Sea Salt + Glass Bowl (to absorb stagnant energy)');
+      materialsSetHi.add('समुद्री नमक व कांच का कटोरा (नकारात्मक ऊर्जा सोखने हेतु)');
+    }
+    if (item.id.includes('safe') || item.id.includes('cash') || item.id.includes('ceo') || item.id.includes('owner') || item.id.includes('accounts')) {
+      materialsSetEn.add('Brass Pyramid / Kuber Yantra (for financial & decision stability)');
+      materialsSetHi.add('पीतल का पिरामिड / कुबेर यंत्र (आर्थिक व निर्णय स्थिरता हेतु)');
+    }
+    if (item.id.includes('kitchen') || item.id.includes('canteen')) {
+      materialsSetEn.add('Green Baroda Marble / Granite Slab (to place under gas burners)');
+      materialsSetHi.add('हरा बड़ौदा मार्बल पत्थर (गैस चूल्हे के नीचे रखने हेतु)');
+    }
+  }
+
+  if (prioritizedIssues.length > 0) {
+    materialsSetEn.add('Pure Camphor (Kapoor) Diffuser for daily space purification');
+    materialsSetHi.add('शुद्ध कपूर (दैनिक ऊर्जा शुद्धिकरण हेतु)');
+  }
+
+  return {
+    wellBalancedEn,
+    wellBalancedHi,
+    treatmentNeededEn,
+    treatmentNeededHi,
+    materialsChecklistEn: Array.from(materialsSetEn),
+    materialsChecklistHi: Array.from(materialsSetHi)
+  };
 }
 
 export function generateComprehensiveVastuReport(
@@ -1637,7 +1669,7 @@ export function generateComprehensiveVastuReport(
     }
   }
 
-  const reportId = (mode === 'office' ? 'VWO-' : 'VWH-') + Math.floor(100000 + Math.random() * 900000);
+  const reportId = `VW-${mode.slice(0, 3).toUpperCase()}-${Math.floor(100000 + Math.random() * 900000)}`;
   const evaluatedAt = new Date().toISOString();
 
   if (evaluated.length === 0) {
@@ -1652,6 +1684,14 @@ export function generateComprehensiveVastuReport(
       balancedItems: [],
       attentionItems: [],
       defectItems: [],
+      expertAdvice: {
+        wellBalancedEn: [],
+        wellBalancedHi: [],
+        treatmentNeededEn: [],
+        treatmentNeededHi: [],
+        materialsChecklistEn: [],
+        materialsChecklistHi: []
+      },
       totalTagged: 0,
       evaluatedAt
     };
@@ -1665,9 +1705,11 @@ export function generateComprehensiveVastuReport(
   const balancedItems = evaluated.filter((e) => e.status === 'balanced');
   const attentionItems = evaluated.filter((e) => e.status === 'needs_attention');
   const defectItems = evaluated.filter((e) => e.status === 'defect');
+  const expertAdvice = buildExpertAdvice(balancedItems, attentionItems, defectItems);
 
-  const spaceLabelEn = mode === 'office' ? 'office / workplace' : 'home';
-  const spaceLabelHi = mode === 'office' ? 'ऑफिस / कार्यस्थल' : 'घर';
+  const catMeta = PROPERTY_CATEGORIES.find((c) => c.id === mode);
+  const spaceLabelEn = catMeta ? catMeta.nameEn : 'property';
+  const spaceLabelHi = catMeta ? catMeta.nameHi : 'प्रॉपर्टी';
 
   let gradeEn = 'Harmonious Balance';
   let gradeHi = 'शुभ एवं संतुलित वास्तु';
@@ -1702,6 +1744,7 @@ export function generateComprehensiveVastuReport(
     balancedItems,
     attentionItems,
     defectItems,
+    expertAdvice,
     totalTagged: evaluated.length,
     evaluatedAt
   };

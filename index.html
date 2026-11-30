@@ -3,13 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-    <title>Vedic Wisdom – AI Vastu Pro | Check Home Vastu in 2 Minutes</title>
-    <meta name="description" content="Check your home's Vastu in 2 minutes. Walk & tap room selector, instant Vastu score, and practical zero-demolition remedies by Sandeep K. Tripathi." />
-    <meta property="og:title" content="Vedic Wisdom – AI Vastu Pro | Check Home Vastu in 2 Minutes" />
-    <meta property="og:description" content="Check your home's Vastu in 2 minutes. Walk & tap room selector, instant Vastu score, and practical zero-demolition remedies by Sandeep K. Tripathi." />
+    <title>Vedic Wisdom – AI Vastu Pro | Check Home, Office & Plot Vastu in 2 Minutes</title>
+    <meta name="description" content="Check Home, Office, Shop, Factory & Plot Vastu in 2 minutes. 3-mode zero-deflection direction lock, 32-Pada detection, Panchtatva balancing & zero-demolition remedies by Sandeep K. Tripathi." />
+    <meta name="theme-color" content="#4A0E17" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="canonical" href="https://www.vedicwisdom.world/" />
+    <link rel="alternate" hreflang="en" href="https://www.vedicwisdom.world/" />
+    <link rel="alternate" hreflang="hi" href="https://www.vedicwisdom.world/?lang=hi" />
+    <link rel="alternate" hreflang="x-default" href="https://www.vedicwisdom.world/" />
+    <meta property="og:title" content="Vedic Wisdom – AI Vastu Pro | Check Home, Office & Plot Vastu in 2 Minutes" />
+    <meta property="og:description" content="3-mode zero-deflection Vastu compass, 12 property types, Panchtatva element balancing, and downloadable branded PDF reports." />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.vedicwisdom.world/" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%230B0F19' stroke='%23D4AF37' stroke-width='3'/%3E%3Cpolygon points='50,14 84,76 16,76' fill='none' stroke='%23D4AF37' stroke-width='2.5'/%3E%3Cpolygon points='50,86 84,24 16,24' fill='none' stroke='%23B45309' stroke-width='2'/%3E%3Ccircle cx='50' cy='50' r='8' fill='%23D4AF37'/%3E%3C/svg%3E" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%234A0E17' stroke='%23D4AF37' stroke-width='3'/%3E%3Cpolygon points='50,14 84,76 16,76' fill='none' stroke='%23D4AF37' stroke-width='2.5'/%3E%3Cpolygon points='50,86 84,24 16,24' fill='none' stroke='%23F3E5AB' stroke-width='2'/%3E%3Ccircle cx='50' cy='50' r='8' fill='%23D4AF37'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" href="https://fonts.gstatic.com/s/cinzel/v26/8vIJ7ww63mVu7gt79mT7PkRXMw.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,7 +28,45 @@
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap">
     </noscript>
     <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLMs.txt" />
-    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Vedic Wisdom – AI Vastu Pro",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "Web, Android, iOS",
+            "url": "https://www.vedicwisdom.world/",
+            "description": "Mobile-first PWA Vastu diagnostic engine for Home, Office, Shop, Plot, Hospital, Factory, and 12 property categories with 3-mode zero-deflection direction lock and zero-demolition remedies.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "INR"
+            },
+            "author": {
+              "@type": "Person",
+              "name": "Sandeep K. Tripathi",
+              "jobTitle": "Astro-Vastu Researcher & Business Consultant"
+            }
+          },
+          {
+            "@type": "ProfessionalService",
+            "name": "Vedic Wisdom – Astro-Vastu Advisory",
+            "url": "https://www.vedicwisdom.world/",
+            "telephone": "+91-9039757766",
+            "email": "ask.sandeepktripathi@gmail.com",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "121, Maple Heights, Hoshangabad Road",
+              "addressLocality": "Bhopal",
+              "addressRegion": "MP",
+              "addressCountry": "IN"
+            }
+          }
+        ]
+      }
+    </script>
     <script>
       (function() {
         try {
@@ -31,13 +78,17 @@
             document.documentElement.classList.remove('dark');
             document.documentElement.classList.add('light');
           }
+          if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+              navigator.serviceWorker.register('/sw.js').catch(function() {});
+            });
+          }
         } catch (e) {}
       })();
     </script>
   </head>
-  <body class="bg-[#FAF6F0] dark:bg-[#150B0E] text-stone-800 dark:text-stone-100 antialiased selection:bg-[#4A0E17]/20 selection:text-[#4A0E17]">
+  <body class="bg-[#FAF6F0] dark:bg-[#121110] text-[#1E1B18] dark:text-[#F5F3EF] antialiased selection:bg-[#4A0E17]/20 selection:text-[#4A0E17]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import {
   Compass,
   CheckCircle2,
@@ -27,7 +27,6 @@ import {
   Sliders,
   Check,
   X,
-  Smartphone,
   BookmarkCheck,
   ShieldCheck,
   Layers,
@@ -56,11 +55,33 @@ import {
   Scale,
   Home,
   Building2,
-  FileBarChart2
+  FileBarChart2,
+  Store,
+  MapPin,
+  Stethoscope,
+  Factory,
+  Hotel,
+  GraduationCap,
+  Warehouse,
+  Dumbbell,
+  Tractor,
+  Maximize2,
+  TrendingUp,
+  Activity,
+  HeartPulse,
+  Cog,
+  Truck,
+  ChevronDown,
+  ChevronUp,
+  Satellite,
+  Navigation,
+  MessageCircle,
+  ClipboardCheck
 } from 'lucide-react';
 import { Language } from '../../types';
 import {
   ALL_TAG_ITEMS,
+  PROPERTY_CATEGORIES,
   TagItemId,
   VastuPropertyMode,
   get16Direction,
@@ -72,6 +93,10 @@ import {
 import { downloadComprehensiveVastuPdf } from '../../utils/generateComprehensivePdf';
 import { useAuth } from '../../context/AuthContext';
 import { saveVastuReportToFirestore } from '../../services/firebase';
+
+const SatelliteCompassOverlay = lazy(() =>
+  import('./SatelliteCompassOverlay').then((m) => ({ default: m.SatelliteCompassOverlay }))
+);
 
 interface SimplifiedVastuCheckerProps {
   currentLang: Language;
@@ -119,68 +144,93 @@ const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
   ShoppingCart,
   FlaskConical,
   Armchair,
-  Scale
+  Scale,
+  Home,
+  Building2,
+  Store,
+  MapPin,
+  Stethoscope,
+  Factory,
+  Hotel,
+  GraduationCap,
+  Warehouse,
+  Dumbbell,
+  Tractor,
+  Maximize2,
+  TrendingUp,
+  Activity,
+  HeartPulse,
+  Cog,
+  Truck
 };
 
-export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
-  currentLang
-}) => {
+const QUICK_FACING_OPTIONS = [
+  { labelEn: 'North', labelHi: 'उत्तर (N)', deg: 0 },
+  { labelEn: 'North-East', labelHi: 'ईशान (NE)', deg: 45 },
+  { labelEn: 'East', labelHi: 'पूर्व (E)', deg: 90 },
+  { labelEn: 'South-East', labelHi: 'आग्नेय (SE)', deg: 135 },
+  { labelEn: 'South', labelHi: 'दक्षिण (S)', deg: 180 },
+  { labelEn: 'South-West', labelHi: 'नैऋत्य (SW)', deg: 225 },
+  { labelEn: 'West', labelHi: 'पश्चिम (W)', deg: 270 },
+  { labelEn: 'North-West', labelHi: 'वायव्य (NW)', deg: 315 }
+];
+
+export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ currentLang }) => {
   const isHi = currentLang === 'hi';
   const { user } = useAuth();
 
-  // Property Mode: 'home' | 'office'
+  // Property Mode across 12 Categories
   const [propertyMode, setPropertyMode] = useState<VastuPropertyMode>('home');
+  const [showMoreCategories, setShowMoreCategories] = useState<boolean>(false);
 
   // Wizard Step: 'hero' | 'step1-lock' | 'step2-walk' | 'step3-report'
   const [currentStep, setCurrentStep] = useState<'hero' | 'step1-lock' | 'step2-walk' | 'step3-report'>('hero');
 
+  // 3 Reliable Direction Lock Modes: 'quick' | 'compass' | 'satellite'
+  const [lockMode, setLockMode] = useState<'quick' | 'compass' | 'satellite'>('quick');
+
   // Smoothed & Throttled Sensor Readings (500ms interval + 3° dead-band + circular sin/cos alpha=0.05)
-  const [liveHeading, setLiveHeading] = useState<number>(45);
+  const [liveHeading, setLiveHeading] = useState<number>(0);
   const [isSensorActive, setIsSensorActive] = useState<boolean>(false);
   const [sensorPermissionError, setSensorPermissionError] = useState<string | null>(null);
 
   // 2-Second Averager Lock State
   const [isFrozen, setIsFrozen] = useState<boolean>(false);
-  const [frozenHeading, setFrozenHeading] = useState<number>(45);
+  const [frozenHeading, setFrozenHeading] = useState<number>(0);
   const [isCapturingLock, setIsCapturingLock] = useState<boolean>(false);
   const [captureProgress, setCaptureProgress] = useState<number>(0);
 
-  // Manual Dial Fallback for Desktops
+  // Manual Dial / Quick Facing Degree
   const [useManualCompass, setUseManualCompass] = useState<boolean>(false);
-  const [manualHeading, setManualHeading] = useState<number>(45);
-
-  // Locked Center Orientation
-  const [lockedCenterHeading, setLockedCenterHeading] = useState<number | null>(null);
+  const [manualHeading, setManualHeading] = useState<number>(0);
 
   // Recorded Tagged Items: itemId -> degrees
   const [taggedRecords, setTaggedRecords] = useState<Partial<Record<TagItemId, number>>>({});
 
-  // Generated Report Result
+  // Generated Report Result & QR
   const [reportResult, setReportResult] = useState<ComprehensiveReportResult | null>(null);
+  const [reportQrUrl, setReportQrUrl] = useState<string | null>(null);
   const [isPdfGenerating, setIsPdfGenerating] = useState<boolean>(false);
   const [isSavedToCloud, setIsSavedToCloud] = useState<boolean>(false);
 
   // Circular Vector Filter Refs (heavy damping alpha = 0.05)
-  const sinSmoothRef = useRef<number>(Math.sin((45 * Math.PI) / 180));
-  const cosSmoothRef = useRef<number>(Math.cos((45 * Math.PI) / 180));
-  const displayedHeadingRef = useRef<number>(45);
-
-  // 2-Second Averager Samples
+  const sinSmoothRef = useRef<number>(0);
+  const cosSmoothRef = useRef<number>(1);
+  const displayedHeadingRef = useRef<number>(0);
   const captureSamplesRef = useRef<{ sin: number; cos: number }[]>([]);
   const checkerRef = useRef<HTMLDivElement>(null);
 
   // Start Live Motion / Compass Sensor
   const initCompassSensor = async () => {
     setSensorPermissionError(null);
-
     if (typeof (DeviceOrientationEvent as any)?.requestPermission === 'function') {
       try {
         const response = await (DeviceOrientationEvent as any).requestPermission();
         if (response !== 'granted') {
           setSensorPermissionError(
             isHi
-              ? 'सेंसर अनुमति अस्वीकृत हुई। आप नीचे दिए गए मैन्युअल डायल का उपयोग कर सकते हैं।'
-              : 'Motion sensor access denied. Use the manual compass dial below.'
+              ? 'सेंसर अनुमति अस्वीकृत हुई। आप क्विक फेसिंग या मैन्युअल डायल का उपयोग कर सकते हैं।'
+              : 'Motion sensor access denied. Use Quick-Select Facing or Manual Dial.'
           );
           setUseManualCompass(true);
           return;
@@ -188,24 +238,22 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
       } catch {
         setSensorPermissionError(
           isHi
-            ? 'डिवाइस सेंसर समर्थित नहीं है। मैन्युअल डायल का उपयोग करें।'
-            : 'Motion sensors not supported on this browser. Use manual dial.'
+            ? 'डिवाइस सेंसर समर्थित नहीं है। क्विक फेसिंग या मैन्युअल डायल का उपयोग करें।'
+            : 'Motion sensors not supported on this browser. Use Quick-Select or Manual Dial.'
         );
         setUseManualCompass(true);
         return;
       }
     }
-
     setIsSensorActive(true);
   };
 
-  // 1. Circular Vector Low-Pass Filter (alpha = 0.05) + 500ms Throttled UI + 3° Dead-Band
+  // Circular Vector Low-Pass Filter (alpha = 0.05) + 500ms Throttled UI + 3° Dead-Band
   useEffect(() => {
     if (!isSensorActive || isFrozen) return;
 
     const handleOrientation = (e: DeviceOrientationEvent) => {
       let rawHeading: number | null = null;
-
       if ((e as any).webkitCompassHeading !== undefined && (e as any).webkitCompassHeading !== null) {
         rawHeading = (e as any).webkitCompassHeading;
       } else if ((e as any).absolute && e.alpha !== null) {
@@ -219,7 +267,6 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
         const rawSin = Math.sin(normRad);
         const rawCos = Math.cos(normRad);
 
-        // Heavy damping alpha = 0.05
         const alpha = 0.05;
         sinSmoothRef.current = sinSmoothRef.current * (1 - alpha) + rawSin * alpha;
         cosSmoothRef.current = cosSmoothRef.current * (1 - alpha) + rawCos * alpha;
@@ -233,13 +280,11 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
     window.addEventListener('deviceorientation', handleOrientation, true);
     window.addEventListener('deviceorientationabsolute' as any, handleOrientation, true);
 
-    // 500ms Throttled UI Update + 3° Dead-Band Threshold
     const uiInterval = window.setInterval(() => {
       const angleRad = Math.atan2(sinSmoothRef.current, cosSmoothRef.current);
       const nextDeg = ((Math.round((angleRad * 180) / Math.PI) % 360) + 360) % 360;
-
-      // Circular delta check against currently displayed heading
       const diff = ((nextDeg - displayedHeadingRef.current + 540) % 360) - 180;
+
       if (Math.abs(diff) >= 3) {
         displayedHeadingRef.current = nextDeg;
         setLiveHeading(nextDeg);
@@ -253,26 +298,21 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
     };
   }, [isSensorActive, isFrozen, isCapturingLock]);
 
-  // Current Active Heading
   const activeHeading = isFrozen
     ? frozenHeading
-    : useManualCompass
+    : lockMode === 'quick' || useManualCompass
     ? manualHeading
     : liveHeading;
 
   const currentDir = get16Direction(activeHeading);
 
-  // Scroll helper
   const scrollToChecker = () => {
-    if (checkerRef.current) {
-      checkerRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    checkerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleStartVastuCheck = (mode?: VastuPropertyMode) => {
     if (mode) setPropertyMode(mode);
     setCurrentStep('step1-lock');
-    initCompassSensor();
     setTimeout(scrollToChecker, 60);
   };
 
@@ -280,18 +320,18 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
     setPropertyMode(mode);
     if (currentStep === 'hero' || currentStep === 'step3-report') {
       setCurrentStep('step2-walk');
-      if (!isSensorActive) initCompassSensor();
     }
     setTimeout(scrollToChecker, 60);
   };
 
-  const handleLockCenter = () => {
-    setLockedCenterHeading(activeHeading);
+  const handleLockCenterAndProceed = (deg?: number) => {
+    const finalDeg = deg !== undefined ? deg : activeHeading;
+    setManualHeading(finalDeg);
+    setFrozenHeading(finalDeg);
     setCurrentStep('step2-walk');
     setTimeout(scrollToChecker, 60);
   };
 
-  // 2-Second Averager Lock / Unlock Handler
   const handleToggleLockDirection = () => {
     if (isFrozen) {
       setIsFrozen(false);
@@ -300,14 +340,12 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
       return;
     }
 
-    // If using manual dial or no live sensor, freeze immediately
-    if (useManualCompass || !isSensorActive) {
+    if (lockMode !== 'compass' || useManualCompass || !isSensorActive) {
       setFrozenHeading(activeHeading);
       setIsFrozen(true);
       return;
     }
 
-    // Start 2-second circular averaging capture
     captureSamplesRef.current = [
       {
         sin: Math.sin((activeHeading * Math.PI) / 180),
@@ -319,7 +357,6 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
 
     const startTime = Date.now();
     const duration = 2000;
-
     const progressTimer = window.setInterval(() => {
       const elapsed = Date.now() - startTime;
       const pct = Math.min(100, Math.round((elapsed / duration) * 100));
@@ -358,12 +395,23 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
     });
   };
 
-  const handleGenerateReport = () => {
+  const handleGenerateReport = async () => {
     const report = generateComprehensiveVastuReport(taggedRecords, propertyMode);
     setReportResult(report);
     setCurrentStep('step3-report');
     setIsSavedToCloud(false);
     setTimeout(scrollToChecker, 60);
+
+    try {
+      const QRCode = await import('qrcode');
+      const qr = await QRCode.toDataURL(
+        `https://www.vedicwisdom.world/?report=${report.reportId}&score=${report.overallScore}&mode=${report.mode}`,
+        { width: 140, margin: 1, color: { dark: '#4A0E17', light: '#FFFFFF' } }
+      );
+      setReportQrUrl(qr);
+    } catch {
+      setReportQrUrl(null);
+    }
 
     if (user?.id) {
       saveVastuReportToFirestore(user.id, report)
@@ -399,14 +447,17 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
 
   const handleShareWhatsApp = () => {
     if (!reportResult) return;
-    const modeLabel = reportResult.mode === 'office' ? 'Office Vastu' : 'Home Vastu';
+    const cat = PROPERTY_CATEGORIES.find((c) => c.id === reportResult.mode);
+    const label = cat ? (isHi ? cat.nameHi : cat.nameEn) : reportResult.mode;
     const text = isHi
-      ? `मैंने Vedic Wisdom – AI Vastu Pro पर अपना ${modeLabel} स्कोर (${reportResult.overallScore}/100) जांचा! बिना तोड़फोड़ उपाय देखें: https://vedicwisdom.world`
-      : `I checked my ${modeLabel} Score (${reportResult.overallScore}/100) on Vedic Wisdom – AI Vastu Pro! Check yours in 2 minutes: https://vedicwisdom.world`;
+      ? `मैंने Vedic Wisdom – AI Vastu Pro पर अपना ${label} स्कोर (${reportResult.overallScore}/100) जांचा! बिना तोड़फोड़ उपाय देखें: https://www.vedicwisdom.world`
+      : `I checked my ${label} Score (${reportResult.overallScore}/100) on Vedic Wisdom – AI Vastu Pro! Check yours in 2 minutes: https://www.vedicwisdom.world`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
-  // Filtered Items for current mode (Home: 33, Office: 19)
+  const primaryCategories = PROPERTY_CATEGORIES.filter((c) => c.isPrimary);
+  const secondaryCategories = PROPERTY_CATEGORIES.filter((c) => !c.isPrimary);
+  const currentCatMeta = PROPERTY_CATEGORIES.find((c) => c.id === propertyMode) || PROPERTY_CATEGORIES[0];
   const modeItems = ALL_TAG_ITEMS.filter((item) => item.mode === propertyMode);
   const taggedCountForMode = modeItems.filter((item) => taggedRecords[item.id] !== undefined).length;
 
@@ -433,21 +484,20 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
 
     const statusLabel = isBalanced
       ? isHi
-        ? 'शुभ (Auspicious)'
-        : 'Auspicious'
+        ? 'शुभ / अनुकूल (Auspicious)'
+        : 'AUSPICIOUS'
       : isNeutral
       ? isHi
         ? 'सामान्य (Neutral)'
-        : 'Neutral'
+        : 'NEUTRAL / AVERAGE'
       : isHi
-      ? 'अशुभ (Inauspicious)'
-      : 'Inauspicious';
+      ? 'अशुभ / दोषपूर्ण (Inauspicious)'
+      : 'INAUSPICIOUS';
 
     const remedies = isHi ? item.remediesHi : item.remediesEn;
 
     return (
       <div key={item.id} className={`p-4 sm:p-5 rounded-2xl border ${borderClass} space-y-3`}>
-        {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h4 className="font-bold text-sm sm:text-base text-[#1E1B18] dark:text-[#F5F3EF]">
@@ -458,21 +508,17 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
               {item.padaInfo && ` • Pada ${item.padaInfo.code} (${item.padaInfo.devtaName})`}
             </p>
           </div>
-          <span className={`px-3 py-1 rounded-full text-xs font-extrabold ${badgeClass}`}>
-            {statusLabel}
-          </span>
+          <span className={`px-3 py-1 rounded-full text-xs font-extrabold ${badgeClass}`}>{statusLabel}</span>
         </div>
 
-        {/* Diagnostic */}
         <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
           {isHi ? item.diagnosticHi : item.diagnosticEn}
         </p>
 
-        {/* Panchtatva Element Conflict, Color Balancing & Metal Strip Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
           <div className="p-2.5 rounded-xl bg-white/80 dark:bg-black/25 border border-stone-200 dark:border-stone-800">
             <div className="text-[10px] uppercase tracking-wider font-bold text-stone-500">
-              {isHi ? 'पंचतत्व स्थिति' : 'Panchtatva Element'}
+              {isHi ? 'पंचतत्व स्थिति' : 'Element Conflict'}
             </div>
             <div className="font-semibold text-[#1E1B18] dark:text-stone-200 mt-0.5">
               {isHi ? item.panchtatvaConflictHi : item.panchtatvaConflictEn}
@@ -488,7 +534,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
           </div>
           <div className="p-2.5 rounded-xl bg-white/80 dark:bg-black/25 border border-stone-200 dark:border-stone-800">
             <div className="text-[10px] uppercase tracking-wider font-bold text-stone-500">
-              {isHi ? 'धातु पट्टी उपाय' : 'Metal Strip Remedy'}
+              {isHi ? 'धातु पट्टी उपाय' : 'Metal Strip Balancing'}
             </div>
             <div className="font-semibold text-[#4A0E17] dark:text-amber-300 mt-0.5">
               {isHi ? item.metalStripHi : item.metalStripEn}
@@ -496,7 +542,6 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
           </div>
         </div>
 
-        {/* Zero-Demolition Steps */}
         <div className="pt-1">
           <div className="text-xs font-bold text-[#4A0E17] dark:text-amber-200 mb-1.5">
             {isBalanced
@@ -525,223 +570,368 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
       ref={checkerRef}
       className="w-full py-6 sm:py-10 px-3 sm:px-6 lg:px-8 pb-24 sm:pb-16 bg-[#FAF6F0] dark:bg-[#121110] text-[#1E1B18] dark:text-[#F5F3EF] transition-colors"
     >
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="max-w-5xl mx-auto space-y-6">
         {/* =================================================================
-            HERO SECTION
+            HERO & 12-CATEGORY REQUIREMENT SELECTOR
         ================================================================== */}
         {currentStep === 'hero' && (
-          <div className="text-center space-y-6 py-4 sm:py-8">
+          <div className="text-center space-y-6 py-4 sm:py-6">
             <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#4A0E17]/10 dark:bg-amber-500/15 border border-[#4A0E17]/20 dark:border-amber-500/30 text-xs font-bold text-[#4A0E17] dark:text-amber-300">
               <Compass className="w-4 h-4" />
               <span>
                 {isHi
-                  ? 'ऑयल-डैम्प्ड अल्ट्रा-स्टेबल कंपास • शून्य तोड़फोड़'
-                  : 'Oil-Damped Ultra-Stable Compass • Zero Demolition'}
+                  ? '3-मोड ज़ीरो-डिफ्लेक्शन लॉक • 12 प्रॉपर्टी श्रेणियां • 0% तोड़फोड़'
+                  : '3-Mode Zero-Deflection Lock • 12 Property Types • 0% Demolition'}
               </span>
             </div>
 
             <h1 className="font-serif text-3xl sm:text-5xl font-black tracking-tight text-[#1E1B18] dark:text-white leading-tight">
               {isHi
-                ? 'अपने घर व ऑफिस का वास्तु जांचें केवल 2 मिनट में'
-                : 'Check Your Home & Office Vastu in 2 Minutes'}
+                ? 'किसी भी प्रॉपर्टी का वास्तु जांचें — केवल 2 मिनट में'
+                : 'Check Vastu for Any Property in 2 Minutes'}
             </h1>
 
-            <p className="text-sm sm:text-lg text-stone-600 dark:text-stone-300 max-w-2xl mx-auto">
+            <p className="text-sm sm:text-base text-stone-600 dark:text-stone-300 max-w-2xl mx-auto">
               {isHi
-                ? 'बस केंद्र में खड़े हों, दिशा लॉक करें, और चलते हुए कमरे व उपकरण टैप करें। तुरंत पंचतत्व और धातु-पट्टी उपाय रिपोर्ट प्राप्त करें।'
-                : 'Stand at the center, lock your direction with our ultra-steady compass, and tap each zone as you walk. Get instant Panchtatva & metal-strip remedies.'}
+                ? 'अपनी आवश्यकता चुनें, 3 आसान तरीकों (क्विक फेसिंग, ऑयल-डैम्प्ड कंपास या फ्री सैटेलाइट मैप) से दिशा लॉक करें, और तुरंत तत्व-संतुलन व विशेषज्ञ उपचार रिपोर्ट पाएं।'
+                : 'Select your property type, lock True North using 3 free zero-deflection modes (Quick Facing, 500ms Oil-Damped Compass, or Free Satellite Rooftop), and get an instant Panchtatva & Expert Advice PDF.'}
             </p>
 
-            {/* Two Prominent Top Mode Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto pt-2">
+            {/* 4 Primary Property Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-2 text-left">
+              {primaryCategories.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => handleStartVastuCheck(cat.id)}
+                  className="group p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#1A1816] border-2 border-[#4A0E17]/15 hover:border-[#4A0E17] dark:border-amber-500/20 dark:hover:border-amber-400 shadow-md hover:shadow-xl transition-all cursor-pointer active:scale-[0.98] flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="p-2.5 rounded-2xl bg-[#4A0E17] text-amber-300">
+                        {renderIcon(cat.icon, 'w-5 h-5')}
+                      </div>
+                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-[#4A0E17] dark:bg-amber-900/40 dark:text-amber-200">
+                        {isHi ? cat.itemCountLabelHi : cat.itemCountLabelEn}
+                      </span>
+                    </div>
+                    <h2 className="font-serif text-lg font-bold text-[#1E1B18] dark:text-white">
+                      {isHi ? cat.nameHi : cat.nameEn}
+                    </h2>
+                    <p className="text-xs text-stone-600 dark:text-stone-400 mt-1 line-clamp-2">
+                      {isHi ? cat.descHi : cat.descEn}
+                    </p>
+                  </div>
+                  <div className="mt-4 inline-flex items-center text-xs font-extrabold text-[#4A0E17] dark:text-amber-400 group-hover:translate-x-1 transition-transform">
+                    <span>{isHi ? 'जांच शुरू करें' : 'Start Check'}</span>
+                    <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {/* Expandable "More Property Types" (8 Specialized Categories) */}
+            <div className="pt-2">
               <button
                 type="button"
-                onClick={() => handleStartVastuCheck('home')}
-                className="group text-left p-5 rounded-3xl bg-white dark:bg-[#1A1816] border-2 border-[#4A0E17]/20 hover:border-[#4A0E17] dark:border-amber-500/20 dark:hover:border-amber-400 shadow-lg hover:shadow-xl transition-all cursor-pointer active:scale-[0.98]"
+                onClick={() => setShowMoreCategories(!showMoreCategories)}
+                className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full bg-white dark:bg-[#1A1816] border border-[#4A0E17]/30 dark:border-amber-500/40 text-xs sm:text-sm font-bold text-[#4A0E17] dark:text-amber-300 shadow-sm hover:shadow-md transition-all cursor-pointer"
               >
-                <div className="flex items-center justify-between mb-3">
-                  <div className="p-3 rounded-2xl bg-[#4A0E17] text-amber-300">
-                    <Home className="w-6 h-6" />
-                  </div>
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-[#4A0E17] dark:bg-amber-900/40 dark:text-amber-200">
-                    {isHi ? '33 आवासीय ज़ोन' : '33 Home Zones'}
-                  </span>
-                </div>
-                <h2 className="font-serif text-xl font-bold text-[#1E1B18] dark:text-white">
-                  {isHi ? 'होम वास्तु ज़ोन (Home Vastu)' : 'Home Vastu Zones'}
-                </h2>
-                <p className="text-xs text-stone-600 dark:text-stone-400 mt-1">
+                <span>
                   {isHi
-                    ? 'मुख्य द्वार (32-पद), रसोई, बेडरूम, मंदिर, टॉयलेट, सीढ़ी, इन्वर्टर व बोरवेल जांचें।'
-                    : 'Check Entrance (32-Pada), Kitchen, Bedroom, Temple, Toilet, Stairs, Inverter & Borewell.'}
-                </p>
-                <div className="mt-4 inline-flex items-center text-xs font-extrabold text-[#4A0E17] dark:text-amber-400 group-hover:translate-x-1 transition-transform">
-                  <span>{isHi ? 'होम वास्तु जांच शुरू करें' : 'Start Home Vastu Check'}</span>
-                  <ArrowRight className="w-4 h-4 ml-1" />
-                </div>
+                    ? 'अन्य 8 विशेष प्रॉपर्टी श्रेणियां (अस्पताल, फैक्ट्री, होटल, स्कूल...)'
+                    : 'More Property Types (Hospital, Factory, Hotel, School, Restaurant...)'}
+                </span>
+                {showMoreCategories ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
               </button>
 
-              <button
-                type="button"
-                onClick={() => handleStartVastuCheck('office')}
-                className="group text-left p-5 rounded-3xl bg-white dark:bg-[#1A1816] border-2 border-[#4A0E17]/20 hover:border-[#4A0E17] dark:border-amber-500/20 dark:hover:border-amber-400 shadow-lg hover:shadow-xl transition-all cursor-pointer active:scale-[0.98]"
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <div className="p-3 rounded-2xl bg-gradient-to-br from-[#4A0E17] to-[#781827] text-amber-300">
-                    <Building2 className="w-6 h-6" />
-                  </div>
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-[#4A0E17] dark:bg-amber-900/40 dark:text-amber-200">
-                    {isHi ? '19 ऑफिस ज़ोन' : '19 Office Zones'}
-                  </span>
+              {showMoreCategories && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 text-left animate-in fade-in duration-200">
+                  {secondaryCategories.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => handleStartVastuCheck(cat.id)}
+                      className="p-3.5 rounded-2xl bg-white dark:bg-[#1A1816] border border-[#EAE0D2] dark:border-stone-800 hover:border-[#4A0E17] dark:hover:border-amber-400 shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="p-2 rounded-xl bg-[#FAF6F0] dark:bg-stone-800 text-[#4A0E17] dark:text-amber-300">
+                          {renderIcon(cat.icon, 'w-4 h-4')}
+                        </div>
+                        <span className="text-[10px] font-bold text-stone-500">
+                          {isHi ? cat.itemCountLabelHi : cat.itemCountLabelEn}
+                        </span>
+                      </div>
+                      <div className="font-serif text-sm font-bold text-[#1E1B18] dark:text-white">
+                        {isHi ? cat.nameHi : cat.nameEn}
+                      </div>
+                      <div className="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5 line-clamp-2">
+                        {isHi ? cat.descHi : cat.descEn}
+                      </div>
+                    </button>
+                  ))}
                 </div>
-                <h2 className="font-serif text-xl font-bold text-[#1E1B18] dark:text-white">
-                  {isHi ? 'ऑफिस वास्तु ज़ोन (Office Vastu)' : 'Office Vastu Zones'}
-                </h2>
-                <p className="text-xs text-stone-600 dark:text-stone-400 mt-1">
-                  {isHi
-                    ? 'CEO कक्ष, अकाउंट्स, रिसेप्शन, मार्केटिंग, R&D, परचेज, कंप्यूटर व वॉशरूम जांचें।'
-                    : 'Check CEO Room, Accounts, Reception, Marketing, R&D, Purchase, Weight Machine & Washroom.'}
-                </p>
-                <div className="mt-4 inline-flex items-center text-xs font-extrabold text-[#4A0E17] dark:text-amber-400 group-hover:translate-x-1 transition-transform">
-                  <span>{isHi ? 'ऑफिस वास्तु जांच शुरू करें' : 'Start Office Vastu Check'}</span>
-                  <ArrowRight className="w-4 h-4 ml-1" />
-                </div>
-              </button>
+              )}
             </div>
           </div>
         )}
 
         {/* =================================================================
-            TOP MODE SWITCHER BAR (Visible in Step 1, 2, 3)
+            ACTIVE PROPERTY CATEGORY SWITCHER BAR (Steps 1, 2, 3)
         ================================================================== */}
         {currentStep !== 'hero' && (
-          <div className="grid grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-stone-200/80 dark:bg-stone-900 border border-stone-300 dark:border-stone-800">
-            <button
-              type="button"
-              onClick={() => handleSwitchMode('home')}
-              className={`flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                propertyMode === 'home'
-                  ? 'bg-[#4A0E17] text-white shadow-md'
-                  : 'text-stone-700 dark:text-stone-300 hover:bg-white/60 dark:hover:bg-stone-800'
-              }`}
-            >
-              <Home className="w-4 h-4" />
-              <span>{isHi ? 'होम वास्तु (33)' : 'Home Vastu Zones'}</span>
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-white dark:bg-[#1A1816] border border-[#EAE0D2] dark:border-stone-800 shadow-xs">
+            <div className="flex items-center space-x-2.5">
+              <div className="p-2 rounded-xl bg-[#4A0E17] text-amber-300">
+                {renderIcon(currentCatMeta.icon, 'w-4 h-4')}
+              </div>
+              <div>
+                <div className="text-xs font-bold text-[#1E1B18] dark:text-white">
+                  {isHi ? currentCatMeta.nameHi : currentCatMeta.nameEn}
+                </div>
+                <div className="text-[10px] text-stone-500">
+                  {isHi ? currentCatMeta.itemCountLabelHi : currentCatMeta.itemCountLabelEn}
+                </div>
+              </div>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => handleSwitchMode('office')}
-              className={`flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                propertyMode === 'office'
-                  ? 'bg-[#4A0E17] text-white shadow-md'
-                  : 'text-stone-700 dark:text-stone-300 hover:bg-white/60 dark:hover:bg-stone-800'
-              }`}
-            >
-              <Building2 className="w-4 h-4" />
-              <span>{isHi ? 'ऑफिस वास्तु (19)' : 'Office Vastu Zones'}</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <select
+                value={propertyMode}
+                onChange={(e) => handleSwitchMode(e.target.value as VastuPropertyMode)}
+                aria-label="Select Property Category"
+                className="px-3 py-1.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-[#FAF6F0] dark:bg-stone-900 text-xs font-bold text-[#1E1B18] dark:text-white cursor-pointer"
+              >
+                {PROPERTY_CATEGORIES.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {isHi ? c.nameHi : c.nameEn}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                onClick={() => setCurrentStep('hero')}
+                className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+              >
+                {isHi ? 'सभी श्रेणियां' : 'All 12'}
+              </button>
+            </div>
           </div>
         )}
 
         {/* =================================================================
-            STEP 1: CENTER LOCK (BRAHMASTHAN ANCHOR)
+            STEP 1: 3-MODE ZERO-DEFLECTION DIRECTION LOCK
         ================================================================== */}
         {currentStep === 'step1-lock' && (
-          <div className="p-5 sm:p-8 rounded-3xl bg-white dark:bg-[#1A1816] border border-[#EAE0D2] dark:border-stone-800 shadow-xl space-y-6 text-center">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-xs font-bold text-[#4A0E17] dark:text-amber-300">
-              <span>{isHi ? 'चरण 1: केंद्र (ब्रह्मस्थान) लॉक करें' : 'Step 1: Lock Center (Brahmasthan)'}</span>
+          <div className="p-5 sm:p-8 rounded-3xl bg-white dark:bg-[#1A1816] border border-[#EAE0D2] dark:border-stone-800 shadow-xl space-y-6">
+            <div className="text-center space-y-2">
+              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-xs font-bold text-[#4A0E17] dark:text-amber-300">
+                <span>{isHi ? 'चरण 1: सटीक दिशा लॉक करें (3 विश्वसनीय मोड)' : 'Step 1: Lock True North (3 Reliable Modes)'}</span>
+              </div>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#1E1B18] dark:text-white">
+                {isHi ? 'अपनी दिशा तय करने का तरीका चुनें' : 'Choose Your Zero-Deflection Direction Mode'}
+              </h2>
             </div>
 
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#1E1B18] dark:text-white">
-              {propertyMode === 'office'
-                ? isHi
-                  ? 'ऑफिस के ठीक बीच में खड़े हों'
-                  : 'Stand at the Center of Your Office'
-                : isHi
-                ? 'घर के ठीक बीच (ब्रह्मस्थान) में खड़े हों'
-                : 'Stand at the Center of Your Home'}
-            </h2>
+            {/* 3 Mode Tabs */}
+            <div className="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
+              <button
+                type="button"
+                onClick={() => setLockMode('quick')}
+                className={`py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                  lockMode === 'quick'
+                    ? 'bg-[#4A0E17] text-white shadow-md'
+                    : 'text-stone-700 dark:text-stone-300'
+                }`}
+              >
+                <Navigation className="w-4 h-4" />
+                <span>{isHi ? 'क्विक फेसिंग' : 'Quick Facing'}</span>
+              </button>
 
-            <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 max-w-md mx-auto">
-              {isHi
-                ? 'किसी भी दीवार की ओर मुख करके फोन को सीधा पकड़ें। हमारा स्थिर कंपास धीरे-धीरे सटीक डिग्री दिखाएगा।'
-                : 'Hold your phone flat facing any wall. Our oil-damped circular compass stabilizes smoothly without jitter.'}
-            </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setLockMode('compass');
+                  initCompassSensor();
+                }}
+                className={`py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                  lockMode === 'compass'
+                    ? 'bg-[#4A0E17] text-white shadow-md'
+                    : 'text-stone-700 dark:text-stone-300'
+                }`}
+              >
+                <Compass className="w-4 h-4" />
+                <span>{isHi ? 'लाइव कंपास' : 'Slow Compass'}</span>
+              </button>
 
-            {/* Live Smoothed Compass Dial */}
-            <div className="flex flex-col items-center space-y-4 py-2">
-              <div className="relative w-44 h-44 rounded-full border-4 border-[#4A0E17] dark:border-amber-500/60 bg-[#FAF6F0] dark:bg-[#121110] flex items-center justify-center shadow-inner">
-                {/* Rotating Needle */}
-                <div
-                  className="absolute inset-2 transition-transform duration-500 ease-out flex items-start justify-center"
-                  style={{ transform: `rotate(${activeHeading}deg)` }}
-                >
-                  <div className="w-1.5 h-16 bg-gradient-to-t from-transparent to-rose-600 rounded-full" />
+              <button
+                type="button"
+                onClick={() => setLockMode('satellite')}
+                className={`py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                  lockMode === 'satellite'
+                    ? 'bg-[#4A0E17] text-white shadow-md'
+                    : 'text-stone-700 dark:text-stone-300'
+                }`}
+              >
+                <Satellite className="w-4 h-4" />
+                <span>{isHi ? 'सैटेलाइट मैप' : 'Satellite Roof'}</span>
+              </button>
+            </div>
+
+            {/* MODE 1: QUICK-SELECT FACING */}
+            {lockMode === 'quick' && (
+              <div className="space-y-5 text-center">
+                <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+                  {isHi
+                    ? 'क्या आप अपनी प्रॉपर्टी की मुख्य दिशा (Facing) जानते हैं? नीचे 1-टैप में चुनें — कोई सेंसर त्रुटि नहीं!'
+                    : "Do you know your property's main facing? Tap below for instant, zero-deflection setup:"}
+                </p>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl mx-auto">
+                  {QUICK_FACING_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.deg}
+                      type="button"
+                      onClick={() => setManualHeading(opt.deg)}
+                      className={`p-3 rounded-2xl border-2 text-xs font-bold transition-all cursor-pointer ${
+                        Math.abs(manualHeading - opt.deg) <= 10
+                          ? 'bg-[#4A0E17] text-amber-300 border-[#4A0E17] shadow-md'
+                          : 'bg-[#FAF6F0] dark:bg-stone-900 border-stone-200 dark:border-stone-800 hover:border-[#4A0E17]/50'
+                      }`}
+                    >
+                      <div>{isHi ? opt.labelHi : opt.labelEn}</div>
+                      <div className="text-[10px] opacity-75 font-mono mt-0.5">{opt.deg}°</div>
+                    </button>
+                  ))}
                 </div>
 
-                <div className="z-10 text-center">
-                  <div className="text-3xl font-black text-[#4A0E17] dark:text-amber-300 tabular-nums">
-                    {Math.round(activeHeading)}°
-                  </div>
-                  <div className="text-xs font-bold text-stone-700 dark:text-stone-300">
-                    {currentDir.code} • {isHi ? currentDir.nameHi : currentDir.nameEn}
-                  </div>
-                </div>
-              </div>
-
-              {sensorPermissionError && (
-                <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">{sensorPermissionError}</p>
-              )}
-
-              {/* Manual Dial Slider Fallback */}
-              <div className="w-full max-w-xs space-y-2 pt-2">
-                <div className="flex items-center justify-between text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setUseManualCompass(!useManualCompass)}
-                    className="flex items-center space-x-1 text-[#4A0E17] dark:text-amber-400 font-bold underline cursor-pointer"
-                  >
-                    <Sliders className="w-3.5 h-3.5" />
-                    <span>
-                      {useManualCompass
-                        ? isHi
-                          ? 'ऑटो सेंसर चालू करें'
-                          : 'Use Auto Sensor'
-                        : isHi
-                        ? 'डेस्कटॉप / मैन्युअल डायल चुनें'
-                        : 'Manual Dial (Desktop)'}
+                <div className="max-w-md mx-auto space-y-2 pt-2">
+                  <div className="flex justify-between text-xs font-bold">
+                    <span>{isHi ? 'सटीक डिग्री समायोजन:' : 'Fine-Tune Degree:'}</span>
+                    <span className="font-mono text-[#4A0E17] dark:text-amber-300">
+                      {manualHeading}° ({currentDir.code})
                     </span>
-                  </button>
-                  <span className="text-stone-500 font-mono">{Math.round(activeHeading)}°</span>
-                </div>
-
-                {useManualCompass && (
+                  </div>
                   <input
                     type="range"
                     min="0"
                     max="359"
                     value={manualHeading}
                     onChange={(e) => setManualHeading(Number(e.target.value))}
-                    className="w-full accent-[#4A0E17] dark:accent-amber-500 cursor-pointer"
+                    className="w-full accent-[#4A0E17] dark:accent-amber-400 cursor-pointer"
                   />
-                )}
-              </div>
-            </div>
+                </div>
 
-            <button
-              type="button"
-              onClick={handleLockCenter}
-              className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-[#4A0E17] to-[#781827] text-white font-bold text-base shadow-lg hover:shadow-xl transition-all cursor-pointer active:scale-95 inline-flex items-center justify-center space-x-2"
-            >
-              <Lock className="w-5 h-5 text-amber-300" />
-              <span>{isHi ? 'केंद्र लॉक करें और आगे बढ़ें' : 'Lock Center & Start Walk'}</span>
-            </button>
+                <button
+                  type="button"
+                  onClick={() => handleLockCenterAndProceed(manualHeading)}
+                  className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-[#4A0E17] to-[#781827] text-white font-bold text-base shadow-lg cursor-pointer inline-flex items-center justify-center gap-2"
+                >
+                  <Lock className="w-5 h-5 text-amber-300" />
+                  <span>{isHi ? `दिशा लॉक करें (${manualHeading}°) और आगे बढ़ें` : `Lock Facing (${manualHeading}°) & Continue`}</span>
+                </button>
+              </div>
+            )}
+
+            {/* MODE 2: ULTRA-STABLE SLOW COMPASS */}
+            {lockMode === 'compass' && (
+              <div className="space-y-5 text-center">
+                <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 max-w-md mx-auto">
+                  {isHi
+                    ? 'प्रॉपर्टी के बीच में खड़े हों और फोन को सीधा पकड़ें। 500ms ऑयल-डैम्प्ड फिल्टर बिना झटके के सटीक डिग्री दिखाएगा।'
+                    : 'Hold your phone flat at the center. Our 500ms circular-vector oil-damped compass stabilizes smoothly.'}
+                </p>
+
+                <div className="flex flex-col items-center space-y-4">
+                  <div className="relative w-44 h-44 rounded-full border-4 border-[#4A0E17] dark:border-amber-500/60 bg-[#FAF6F0] dark:bg-[#121110] flex items-center justify-center shadow-inner">
+                    <div
+                      className="absolute inset-2 transition-transform duration-500 ease-out flex items-start justify-center"
+                      style={{ transform: `rotate(${activeHeading}deg)` }}
+                    >
+                      <div className="w-1.5 h-16 bg-gradient-to-t from-transparent to-rose-600 rounded-full" />
+                    </div>
+                    <div className="z-10 text-center">
+                      <div className="text-3xl font-black text-[#4A0E17] dark:text-amber-300 tabular-nums">
+                        {Math.round(activeHeading)}°
+                      </div>
+                      <div className="text-xs font-bold text-stone-700 dark:text-stone-300">
+                        {currentDir.code} • {isHi ? currentDir.nameHi : currentDir.nameEn}
+                      </div>
+                    </div>
+                  </div>
+
+                  {sensorPermissionError && (
+                    <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">{sensorPermissionError}</p>
+                  )}
+
+                  <div className="w-full max-w-xs space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <button
+                        type="button"
+                        onClick={() => setUseManualCompass(!useManualCompass)}
+                        className="flex items-center space-x-1 text-[#4A0E17] dark:text-amber-400 font-bold underline cursor-pointer"
+                      >
+                        <Sliders className="w-3.5 h-3.5" />
+                        <span>
+                          {useManualCompass
+                            ? isHi
+                              ? 'ऑटो सेंसर चालू करें'
+                              : 'Use Auto Sensor'
+                            : isHi
+                            ? 'मैन्युअल डायल चुनें'
+                            : 'Manual Touch Dial'}
+                        </span>
+                      </button>
+                      <span className="font-mono text-stone-500">{Math.round(activeHeading)}°</span>
+                    </div>
+
+                    {useManualCompass && (
+                      <input
+                        type="range"
+                        min="0"
+                        max="359"
+                        value={manualHeading}
+                        onChange={(e) => setManualHeading(Number(e.target.value))}
+                        className="w-full accent-[#4A0E17] dark:accent-amber-500 cursor-pointer"
+                      />
+                    )}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleLockCenterAndProceed(activeHeading)}
+                  className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-[#4A0E17] to-[#781827] text-white font-bold text-base shadow-lg cursor-pointer inline-flex items-center justify-center gap-2"
+                >
+                  <Lock className="w-5 h-5 text-amber-300" />
+                  <span>{isHi ? 'केंद्र लॉक करें और ज़ोन चुनें' : 'Lock Center & Start Walk'}</span>
+                </button>
+              </div>
+            )}
+
+            {/* MODE 3: FREE SATELLITE ROOFTOP ALIGNMENT */}
+            {lockMode === 'satellite' && (
+              <Suspense
+                fallback={
+                  <div className="py-16 flex flex-col items-center justify-center space-y-2">
+                    <div className="w-8 h-8 rounded-full border-2 border-[#4A0E17] border-t-transparent animate-spin" />
+                    <span className="text-xs text-stone-500">{isHi ? 'सैटेलाइट मैप लोड हो रहा है...' : 'Loading Free Satellite Map...'}</span>
+                  </div>
+                }
+              >
+                <SatelliteCompassOverlay
+                  currentLang={currentLang}
+                  initialAngle={manualHeading}
+                  onLockTrueNorth={(deg) => handleLockCenterAndProceed(deg)}
+                />
+              </Suspense>
+            )}
           </div>
         )}
 
         {/* =================================================================
-            STEP 2: WALK & TAP 3-COLUMN GRID (HOME OR OFFICE)
+            STEP 2: WALK & TAP 3-COLUMN ICON GRID
         ================================================================== */}
         {currentStep === 'step2-walk' && (
           <div className="space-y-5">
@@ -757,12 +947,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                   </div>
                   <div>
                     <div className="flex items-center space-x-2">
-                      <span className="text-2xl font-black text-amber-300 tabular-nums">
-                        {Math.round(activeHeading)}°
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-white/15 text-xs font-bold">
-                        {currentDir.code}
-                      </span>
+                      <span className="text-2xl font-black text-amber-300 tabular-nums">{Math.round(activeHeading)}°</span>
+                      <span className="px-2 py-0.5 rounded-full bg-white/15 text-xs font-bold">{currentDir.code}</span>
                       {isFrozen && (
                         <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black uppercase">
                           {isHi ? 'लॉक्ड' : 'LOCKED'}
@@ -775,72 +961,77 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                   </div>
                 </div>
 
-                {/* 2-Second Averager Lock / Unlock Button */}
-                <button
-                  type="button"
-                  onClick={handleToggleLockDirection}
-                  disabled={isCapturingLock}
-                  className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center space-x-1.5 transition-all cursor-pointer shadow-md ${
-                    isFrozen
-                      ? 'bg-emerald-400 text-slate-950 hover:bg-emerald-300'
-                      : 'bg-amber-400 text-slate-950 hover:bg-amber-300'
-                  }`}
-                >
-                  {isFrozen ? (
-                    <>
-                      <Unlock className="w-4 h-4" />
-                      <span>{isHi ? 'अनलॉक / अगला कमरा' : 'Unlock / Next Room'}</span>
-                    </>
-                  ) : isCapturingLock ? (
-                    <>
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                      <span>
-                        {isHi ? `स्थिर हो रहा है (${captureProgress}%)` : `Averaging (${captureProgress}%)`}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <Lock className="w-4 h-4" />
-                      <span>{isHi ? 'दिशा लॉक करें (2s)' : 'Lock Direction'}</span>
-                    </>
-                  )}
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentStep('step1-lock')}
+                    className="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer"
+                  >
+                    {isHi ? 'मोड बदलें' : 'Change Mode'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleToggleLockDirection}
+                    disabled={isCapturingLock}
+                    className={`px-4 py-2 rounded-xl font-bold text-xs flex items-center space-x-1.5 transition-all cursor-pointer shadow-md ${
+                      isFrozen ? 'bg-emerald-400 text-slate-950' : 'bg-amber-400 text-slate-950'
+                    }`}
+                  >
+                    {isFrozen ? (
+                      <>
+                        <Unlock className="w-4 h-4" />
+                        <span>{isHi ? 'अनलॉक / अगला' : 'Unlock / Next'}</span>
+                      </>
+                    ) : isCapturingLock ? (
+                      <>
+                        <RefreshCw className="w-4 h-4 animate-spin" />
+                        <span>{captureProgress}%</span>
+                      </>
+                    ) : (
+                      <>
+                        <Lock className="w-4 h-4" />
+                        <span>{isHi ? 'दिशा लॉक करें' : 'Lock Direction'}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
 
-              {/* Manual Touch-Rotate Dial Slider inside sticky bar when enabled or on desktop */}
-              <div className="flex items-center gap-3 pt-1 border-t border-white/15 text-xs">
+              {/* Quick Direction Dial inside sticky bar */}
+              <div className="flex items-center gap-3 pt-1.5 border-t border-white/15 text-xs">
                 <button
                   type="button"
-                  onClick={() => setUseManualCompass(!useManualCompass)}
+                  onClick={() => {
+                    if (lockMode !== 'compass') {
+                      setLockMode('compass');
+                      initCompassSensor();
+                    } else {
+                      setUseManualCompass(!useManualCompass);
+                    }
+                  }}
                   className="text-amber-200 hover:text-white underline font-semibold shrink-0 cursor-pointer"
                 >
-                  {useManualCompass
+                  {lockMode === 'compass' && !useManualCompass
                     ? isHi
-                      ? 'ऑटो सेंसर'
-                      : 'Auto Sensor'
+                      ? 'मैन्युअल डायल'
+                      : 'Manual Dial'
                     : isHi
-                    ? 'मैन्युअल डायल'
-                    : 'Manual Dial'}
+                    ? 'लाइव सेंसर'
+                    : 'Auto Sensor'}
                 </button>
-                {useManualCompass ? (
-                  <input
-                    type="range"
-                    min="0"
-                    max="359"
-                    value={manualHeading}
-                    onChange={(e) => {
-                      setManualHeading(Number(e.target.value));
-                      if (isFrozen) setIsFrozen(false);
-                    }}
-                    className="w-full accent-amber-400 cursor-pointer"
-                  />
-                ) : (
-                  <span className="text-[11px] text-amber-100/80 truncate">
-                    {isHi
-                      ? '500ms स्टेबल फिल्टर सक्रिय • स्थान पर जाकर नीचे कार्ड टैप करें'
-                      : '500ms oil-damped compass active • Walk to zone & tap card below'}
-                  </span>
-                )}
+                <input
+                  type="range"
+                  min="0"
+                  max="359"
+                  value={Math.round(activeHeading)}
+                  onChange={(e) => {
+                    setUseManualCompass(true);
+                    setManualHeading(Number(e.target.value));
+                    if (isFrozen) setIsFrozen(false);
+                  }}
+                  className="w-full accent-amber-400 cursor-pointer"
+                />
               </div>
             </div>
 
@@ -848,18 +1039,12 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
             <div className="flex items-center justify-between px-1">
               <div>
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-[#1E1B18] dark:text-white">
-                  {propertyMode === 'office'
-                    ? isHi
-                      ? 'ऑफिस वास्तु ज़ोन (19 स्थान)'
-                      : 'Office Vastu Zones (19 Items)'
-                    : isHi
-                    ? 'होम वास्तु ज़ोन (33 स्थान)'
-                    : 'Home Vastu Zones (33 Items)'}
+                  {isHi ? currentCatMeta.nameHi : currentCatMeta.nameEn}
                 </h2>
                 <p className="text-xs text-stone-500 dark:text-stone-400">
                   {isHi
-                    ? 'किसी भी आइकन पर टैप करके उसकी वर्तमान दिशा दर्ज करें।'
-                    : 'Tap any icon card to save its current compass direction.'}
+                    ? 'कंपास या स्लाइडर से दिशा चुनें और नीचे आइकन कार्ड पर टैप करें।'
+                    : 'Set direction above and tap any icon card below to record it.'}
                 </p>
               </div>
               <div className="text-xs font-bold px-3 py-1 rounded-full bg-[#4A0E17]/10 dark:bg-amber-500/20 text-[#4A0E17] dark:text-amber-300">
@@ -873,7 +1058,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                 const savedDeg = taggedRecords[item.id];
                 const isTagged = savedDeg !== undefined;
                 const savedDir = isTagged ? get16Direction(savedDeg) : null;
-                const isEntrance = item.id === 'entrance' || item.id === 'office_entrance';
+                const isEntrance = Boolean((item as any).isEntrance || item.id === 'entrance' || item.id === 'office_entrance');
                 const pada = isTagged && isEntrance ? get32EntrancePada(savedDeg) : null;
 
                 return (
@@ -918,8 +1103,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
 
                     {isTagged && savedDir ? (
                       <div className="mt-1.5 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">
-                        ✓ {savedDir.code} • {Math.round(savedDeg)}°
-                        {pada ? ` (${pada.code})` : ''}
+                        ✓ {savedDir.code} • {Math.round(savedDeg)}°{pada ? ` (${pada.code})` : ''}
                       </div>
                     ) : (
                       <div className="mt-1.5 text-[10px] text-stone-400 font-medium">
@@ -942,8 +1126,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                 <FileBarChart2 className="w-5 h-5 text-amber-300" />
                 <span>
                   {isHi
-                    ? `मेरी ${propertyMode === 'office' ? 'ऑफिस' : 'होम'} वास्तु रिपोर्ट बनाएं (${taggedCountForMode})`
-                    : `Generate ${propertyMode === 'office' ? 'Office' : 'Home'} Vastu Report (${taggedCountForMode})`}
+                    ? `मेरी वास्तु रिपोर्ट बनाएं (${taggedCountForMode})`
+                    : `Generate My Vastu Report (${taggedCountForMode})`}
                 </span>
               </button>
 
@@ -960,25 +1144,18 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
         )}
 
         {/* =================================================================
-            STEP 3: COMPREHENSIVE ELEMENT BALANCING REPORT
+            STEP 3: REPORT + MANDATORY EXPERT ADVICE & TREATMENT SUMMARY
         ================================================================== */}
         {currentStep === 'step3-report' && reportResult && (
           <div className="space-y-6">
-            {/* Score Card */}
+            {/* Score Banner + QR Code */}
             <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#4A0E17] via-[#5C121D] to-[#2B070C] text-white shadow-2xl border border-[#D4AF37]/40">
               <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
                 <div className="text-center sm:text-left space-y-2">
                   <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 text-amber-300 text-xs font-bold">
                     <ShieldCheck className="w-4 h-4" />
                     <span>
-                      {reportResult.mode === 'office'
-                        ? isHi
-                          ? 'ऑफिस वास्तु रिपोर्ट'
-                          : 'Office Vastu Report'
-                        : isHi
-                        ? 'होम वास्तु रिपोर्ट'
-                        : 'Home Vastu Report'}{' '}
-                      • {reportResult.reportId}
+                      {isHi ? currentCatMeta.nameHi : currentCatMeta.nameEn} • {reportResult.reportId}
                     </span>
                   </div>
                   <h2 className="font-serif text-2xl sm:text-3xl font-bold">
@@ -989,13 +1166,21 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                   </p>
                 </div>
 
-                <div className="w-32 h-32 rounded-full border-4 border-[#D4AF37] bg-black/30 flex flex-col items-center justify-center shrink-0 shadow-inner">
-                  <span className="text-3xl font-black text-amber-300">{reportResult.overallScore}</span>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-100">/ 100</span>
+                <div className="flex items-center gap-4 shrink-0">
+                  <div className="w-28 h-28 rounded-full border-4 border-[#D4AF37] bg-black/30 flex flex-col items-center justify-center shadow-inner">
+                    <span className="text-3xl font-black text-amber-300">{reportResult.overallScore}</span>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-amber-100">/ 100</span>
+                  </div>
+
+                  {reportQrUrl && (
+                    <div className="hidden sm:flex flex-col items-center bg-white p-1.5 rounded-xl">
+                      <img src={reportQrUrl} alt="Report QR" className="w-20 h-20" />
+                      <span className="text-[8px] font-bold text-[#4A0E17] mt-0.5">SCAN TO VERIFY</span>
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* Action Buttons */}
               <div className="mt-6 pt-5 border-t border-white/15 flex flex-wrap gap-3">
                 <button
                   type="button"
@@ -1041,7 +1226,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
               )}
             </div>
 
-            {/* Inauspicious (Red) & Neutral (Amber) Section */}
+            {/* Inauspicious & Neutral Section */}
             {(reportResult.defectItems.length > 0 || reportResult.attentionItems.length > 0) && (
               <div className="space-y-3">
                 <h3 className="font-serif text-lg font-bold text-rose-800 dark:text-rose-300 flex items-center space-x-2">
@@ -1059,7 +1244,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
               </div>
             )}
 
-            {/* Auspicious (Green) Section */}
+            {/* Auspicious Section */}
             {reportResult.balancedItems.length > 0 && (
               <div className="space-y-3">
                 <h3 className="font-serif text-lg font-bold text-emerald-800 dark:text-emerald-300 flex items-center space-x-2">
@@ -1073,15 +1258,115 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                 <div className="space-y-3">{reportResult.balancedItems.map(renderEvaluatedCard)}</div>
               </div>
             )}
+
+            {/* ===============================================================
+                FINAL MANDATORY SECTION: EXPERT ADVICE & TREATMENT SUMMARY
+            ================================================================ */}
+            <div className="p-5 sm:p-7 rounded-3xl bg-white dark:bg-[#1A1816] border-2 border-[#4A0E17] dark:border-amber-500/60 shadow-xl space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-stone-200 dark:border-stone-800">
+                <div className="flex items-center gap-2.5">
+                  <div className="p-2.5 rounded-xl bg-[#4A0E17] text-amber-300">
+                    <ClipboardCheck className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-serif text-lg sm:text-xl font-bold text-[#4A0E17] dark:text-amber-300">
+                      {isHi ? 'विशेषज्ञ सलाह एवं उपचार सारांश (Expert Advice)' : 'Expert Advice & Treatment Summary'}
+                    </h3>
+                    <p className="text-xs text-stone-500">
+                      Signed by Sandeep K. Tripathi — Astro-Vastu Researcher & Business Consultant
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* 1. What is Already Well-Balanced */}
+              <div className="p-4 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/50 space-y-2">
+                <h4 className="text-sm font-bold text-emerald-800 dark:text-emerald-300">
+                  1. {isHi ? 'आपके घर/प्रॉपर्टी में क्या-क्या संतुलित है:' : 'What is Already Well-Balanced (No Changes Needed):'}
+                </h4>
+                {(isHi ? reportResult.expertAdvice.wellBalancedHi : reportResult.expertAdvice.wellBalancedEn).length > 0 ? (
+                  <ul className="space-y-1.5 text-xs text-stone-700 dark:text-stone-300">
+                    {(isHi ? reportResult.expertAdvice.wellBalancedHi : reportResult.expertAdvice.wellBalancedEn).map((line, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-xs text-stone-500">
+                    {isHi ? 'अधिक शुभ स्थान देखने के लिए अन्य कमरे भी टैप करें।' : 'Tag additional positive zones to see balanced highlights.'}
+                  </p>
+                )}
+              </div>
+
+              {/* 2. Exact Zones & Items Requiring Treatment */}
+              <div className="p-4 rounded-2xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800/50 space-y-2">
+                <h4 className="text-sm font-bold text-rose-800 dark:text-rose-300">
+                  2. {isHi ? 'कहाँ-कहाँ पर ट्रीटमेंट की ज़रूरत है:' : 'Exact Zones & Items Requiring Treatment:'}
+                </h4>
+                {(isHi ? reportResult.expertAdvice.treatmentNeededHi : reportResult.expertAdvice.treatmentNeededEn).length > 0 ? (
+                  <ul className="space-y-1.5 text-xs text-stone-700 dark:text-stone-300">
+                    {(isHi ? reportResult.expertAdvice.treatmentNeededHi : reportResult.expertAdvice.treatmentNeededEn).map((line, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5" />
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
+                    {isHi ? 'बधाई! किसी बड़े उपचार की आवश्यकता नहीं है।' : 'Excellent! Zero priority defects detected in tagged zones.'}
+                  </p>
+                )}
+              </div>
+
+              {/* 3. Required Materials & Action Checklist */}
+              <div className="p-4 rounded-2xl bg-[#FAF6F0] dark:bg-stone-900 border border-[#D4AF37]/40 space-y-2">
+                <h4 className="text-sm font-bold text-[#4A0E17] dark:text-amber-300">
+                  3. {isHi ? 'ट्रीटमेंट के लिए किन-किन चीज़ों की ज़रूरत है (Checklist):' : 'Required Materials & Action Checklist (Zero-Demolition Kit):'}
+                </h4>
+                {(isHi ? reportResult.expertAdvice.materialsChecklistHi : reportResult.expertAdvice.materialsChecklistEn).length > 0 ? (
+                  <ul className="space-y-1.5 text-xs text-stone-700 dark:text-stone-300">
+                    {(isHi ? reportResult.expertAdvice.materialsChecklistHi : reportResult.expertAdvice.materialsChecklistEn).map((mat, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <Check className="w-3.5 h-3.5 text-[#4A0E17] dark:text-amber-400 shrink-0 mt-0.5" />
+                        <span>{mat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-xs text-stone-500">
+                    {isHi ? 'कोई अतिरिक्त सामग्री आवश्यक नहीं है।' : 'No special remedial materials required.'}
+                  </p>
+                )}
+
+                <div className="pt-3">
+                  <a
+                    href={`https://wa.me/919039757766?text=${encodeURIComponent(
+                      `Namaste Sandeep Sir, I generated Report ${reportResult.reportId} (Score: ${reportResult.overallScore}/100) on Vedic Wisdom AI Vastu Pro and would like your personal Astro-Vastu guidance.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>
+                      {isHi
+                        ? 'संदीप के. त्रिपाठी से WhatsApp पर परामर्श लें'
+                        : 'Consult Sandeep K. Tripathi on WhatsApp'}
+                    </span>
+                  </a>
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </div>
 
-      {/* =================================================================
-          DEDICATED BOTTOM NAVIGATION BAR (HOME VASTU | OFFICE VASTU | REPORT)
-      ================================================================== */}
+      {/* Bottom Mobile Quick Navigation */}
       <nav
-        aria-label="Vastu Mode Navigation"
+        aria-label="Vastu Quick Navigation"
         className="fixed bottom-0 left-0 right-0 z-40 bg-[#FAF6F0]/95 dark:bg-[#121110]/95 backdrop-blur-xl border-t border-[#EAE0D2] dark:border-stone-800 px-3 py-2 shadow-2xl sm:hidden"
       >
         <div className="max-w-md mx-auto grid grid-cols-3 gap-2">
@@ -1095,7 +1380,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
             }`}
           >
             <Home className="w-4 h-4 mb-0.5" />
-            <span>{isHi ? 'होम वास्तु' : 'Home Vastu'}</span>
+            <span>{isHi ? 'होम वास्तु' : 'Home'}</span>
           </button>
 
           <button
@@ -1108,7 +1393,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
             }`}
           >
             <Building2 className="w-4 h-4 mb-0.5" />
-            <span>{isHi ? 'ऑफिस वास्तु' : 'Office Vastu'}</span>
+            <span>{isHi ? 'ऑफिस वास्तु' : 'Office'}</span>
           </button>
 
           <button
@@ -1116,9 +1401,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
             onClick={handleGenerateReport}
             disabled={taggedCountForMode === 0}
             className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-colors disabled:opacity-40 ${
-              currentStep === 'step3-report'
-                ? 'bg-emerald-700 text-white'
-                : 'text-stone-600 dark:text-stone-400'
+              currentStep === 'step3-report' ? 'bg-emerald-700 text-white' : 'text-stone-600 dark:text-stone-400'
             }`}
           >
             <FileBarChart2 className="w-4 h-4 mb-0.5" />

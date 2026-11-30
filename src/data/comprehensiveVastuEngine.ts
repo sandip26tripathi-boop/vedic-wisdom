@@ -1535,7 +1535,76 @@ export interface EvaluatedItem {
   diagnosticHi: string;
   remediesEn: string[];
   remediesHi: string[];
+  curatedArticleNameEn?: string;
+  curatedArticleNameHi?: string;
+  curatedArticleTipEn?: string;
+  curatedArticleTipHi?: string;
   energyReading?: ZoneEnergyReading;
+}
+
+function getCuratedVastuArticle(
+  code: string,
+  isEntrance: boolean,
+  status: 'balanced' | 'needs_attention' | 'defect'
+): {
+  nameEn?: string;
+  nameHi?: string;
+  tipEn?: string;
+  tipHi?: string;
+} {
+  if (status === 'balanced') return {};
+
+  if (isEntrance && status === 'defect') {
+    return {
+      nameEn: 'Shri Kamakhya Tri-Shakti Vastu Kavach (Brass/Copper Framed Yantra)',
+      nameHi: 'श्री कामाख्या त्रि-शक्ति वास्तु कवच (पीतल/तांबा फ्रेम यंत्र)',
+      tipEn: 'Install Shri Kamakhya Tri-Shakti Vastu Kavach near the main entrance along with the threshold metal strip to neutralize Pada & planetary defects.',
+      tipHi: 'मुख्य द्वार के पास श्री कामाख्या त्रि-शक्ति वास्तु कवच और दहलीज पर धातु पट्टी लगाएं।'
+    };
+  }
+
+  if (['SW', 'SSW', 'WSW'].includes(code)) {
+    return {
+      nameEn: 'Brass Nandi Bull + Mountain Painting (without water) / Love Birds Pair',
+      nameHi: 'पीतल का नंदी बैल + बिना पानी वाला ऊँचे पहाड़ का चित्र / लव बर्ड्स',
+      tipEn: 'Place an energized Brass Nandi Bull for stability & trust, or hang a Mountain Painting (no water) / Love Birds Pair in South-West.',
+      tipHi: 'स्थिरता व विश्वास हेतु नैऋत्य (SW) में पीतल का नंदी बैल या बिना पानी वाला ऊँचे पहाड़ का चित्र लगाएं।'
+    };
+  }
+
+  if (['NW', 'WNW', 'NNW'].includes(code)) {
+    return {
+      nameEn: '7 Running White Horses Painting / Brass Pair of Horses',
+      nameHi: '7 दौड़ते सफेद घोड़ों की पेंटिंग / पीतल के घोड़ों का जोड़ा',
+      tipEn: 'Hang a 7 Running White Horses Painting or place a Brass Pair of Horses / Camel in North-West to activate support & momentum.',
+      tipHi: 'सहायता व गतिशीलता हेतु वायव्य (NW) में 7 दौड़ते सफेद घोड़ों की पेंटिंग या पीतल के घोड़े रखें।'
+    };
+  }
+
+  if (['N', 'NNE', 'NE'].includes(code)) {
+    return {
+      nameEn: 'Brass Tortoise in Water Bowl / Kamdhenu Cow with Calf / Waterfall Painting',
+      nameHi: 'पीतल का कछुआ (जल पात्र) / कामधेनु गाय / बहते झरने की पेंटिंग',
+      tipEn: 'Place a Brass Tortoise in a water bowl, Kamdhenu Cow with Calf, Clear Quartz Crystal, or Flowing Waterfall & Greenery Painting in North/NE.',
+      tipHi: 'धन व स्पष्टता हेतु उत्तर/ईशान में पीतल का कछुआ, कामधेनु गाय, क्रिस्टल या बहते झरने व हरियाली की पेंटिंग लगाएं।'
+    };
+  }
+
+  if (['E', 'ENE', 'ESE'].includes(code)) {
+    return {
+      nameEn: 'Copper Sun Symbol (Surya Dev) / 7-Horse Sunrise Painting',
+      nameHi: 'तांबे के सूर्य देव / उगते सूर्य व 7 घोड़ों की पेंटिंग',
+      tipEn: 'Mount an energized Copper Sun Symbol or 7-Horse Sunrise Painting on the East wall to boost social connections & growth.',
+      tipHi: 'सामाजिक संपर्क व उन्नति हेतु पूर्व दीवार पर तांबे के सूर्य देव या 7 घोड़ों वाली सूर्योदय पेंटिंग लगाएं।'
+    };
+  }
+
+  return {
+    nameEn: 'Copper Swastik & Pyramid / Red-Orange Sunrise Art / Red Jasper',
+    nameHi: 'तांबे का स्वस्तिक व पिरामिड / लाल-नारंगी सूर्योदय पेंटिंग / रेड जैस्पर',
+    tipEn: 'Place an energized Copper Swastik / Pyramid, Red-Orange Sunrise Artwork, or Red Jasper / Citrine in South-East / South to stabilize cash flow.',
+    tipHi: 'कैश-फ्लो संतुलन हेतु आग्नेय/दक्षिण में तांबे का स्वस्तिक/पिरामिड या सूर्योदय की पेंटिंग लगाएं।'
+  };
 }
 
 export function evaluateTagItem(id: TagItemId, degrees: number): EvaluatedItem {
@@ -1606,6 +1675,8 @@ export function evaluateTagItem(id: TagItemId, degrees: number): EvaluatedItem {
   const colorBalancingHi = dir.colorHi;
   const metalStripEn = status === 'balanced' ? 'Not required (Already Balanced)' : dir.metalEn;
   const metalStripHi = status === 'balanced' ? 'आवश्यक नहीं (पहले से शुभ)' : dir.metalHi;
+  const isEntrance = Boolean((meta as any).isEntrance || id === 'entrance' || id === 'office_entrance');
+  const article = getCuratedVastuArticle(code, isEntrance, status);
 
   return {
     id,
@@ -1628,7 +1699,11 @@ export function evaluateTagItem(id: TagItemId, degrees: number): EvaluatedItem {
     diagnosticEn,
     diagnosticHi,
     remediesEn,
-    remediesHi
+    remediesHi,
+    curatedArticleNameEn: article.nameEn,
+    curatedArticleNameHi: article.nameHi,
+    curatedArticleTipEn: article.tipEn,
+    curatedArticleTipHi: article.tipHi
   };
 }
 
@@ -1711,10 +1786,19 @@ function buildExpertAdvice(
       materialsSetEn.add(`Warm Full-Spectrum LED Lighting (to uplift low ${item.energyReading.luminancePercent}% light in ${item.nameEn})`);
       materialsSetHi.add(`वार्म-व्हाइट LED लाइटिंग (${item.nameHi} में कम रोशनी ${item.energyReading.luminancePercent}% को बढ़ाने हेतु)`);
     }
+    if (item.curatedArticleNameEn && item.curatedArticleNameHi) {
+      materialsSetEn.add(`Energized Vastu Article: ${item.curatedArticleNameEn} (for ${item.nameEn} in ${item.directionCode})`);
+      materialsSetHi.add(`सिद्ध वास्तु सामग्री: ${item.curatedArticleNameHi} (${item.nameHi} - ${item.directionCode} हेतु)`);
+    }
     if (item.energyReading?.stressLevel === 'high' || item.energyReading?.energyState === 'over_active') {
       materialsSetEn.add(`Grounded Salt/Copper Absorber & Declutter Electronics (${item.nameEn} high EMF/over-active stress)`);
       materialsSetHi.add(`समुद्री नमक / तांबा ऊर्जा अवशोषक (${item.nameHi} में उच्च तनाव/EMF कम करने हेतु)`);
     }
+  }
+
+  if (defectItems.length >= 2) {
+    materialsSetEn.add('Shri Kamakhya Tri-Shakti Vastu Kavach (for multi-zone & planetary spatial balancing)');
+    materialsSetHi.add('श्री कामाख्या त्रि-शक्ति वास्तु कवच (बहु-दिशा एवं ग्रह-वास्तु दोष निवारण हेतु)');
   }
 
   if (prioritizedIssues.length > 0) {

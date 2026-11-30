@@ -304,17 +304,17 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
     window.addEventListener('deviceorientationabsolute' as any, handleAbsoluteOrientation, true);
     window.addEventListener('deviceorientation', handleOrientation, true);
 
-    // 900ms (0.9s) slow display throttle + 3° dead-band threshold
+    // 1100ms (1.1s) slow display throttle + 4° dead-band threshold (zero wobble)
     const uiInterval = window.setInterval(() => {
       const angleRad = Math.atan2(sinSmoothRef.current, cosSmoothRef.current);
       const nextDeg = ((Math.round((angleRad * 180) / Math.PI) % 360) + 360) % 360;
       const diff = ((nextDeg - displayedHeadingRef.current + 540) % 360) - 180;
 
-      if (Math.abs(diff) >= 3) {
+      if (Math.abs(diff) >= 4) {
         displayedHeadingRef.current = nextDeg;
         setLiveHeading(nextDeg);
       }
-    }, 900);
+    }, 1100);
 
     return () => {
       window.removeEventListener('deviceorientationabsolute' as any, handleAbsoluteOrientation, true);
@@ -612,6 +612,33 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 {isHi ? item.energyReading.auraRemedyHi : item.energyReading.auraRemedyEn}
               </span>
             </p>
+          </div>
+        )}
+
+        {item.curatedArticleNameEn && (
+          <div className="p-3.5 rounded-xl bg-[#FAF6F0] dark:bg-stone-900 border border-[#D4AF37]/50 space-y-2">
+            <div className="text-xs font-extrabold text-[#4A0E17] dark:text-amber-300">
+              {isHi ? 'अनुशंसित वास्तु सामग्री / मूर्ति / पेंटिंग:' : 'Recommended Vastu Article / Sculpture / Art:'}{' '}
+              <span className="text-[#1E1B18] dark:text-white">
+                {isHi ? item.curatedArticleNameHi : item.curatedArticleNameEn}
+              </span>
+            </div>
+            <p className="text-xs text-stone-700 dark:text-stone-300">
+              {isHi ? item.curatedArticleTipHi : item.curatedArticleTipEn}
+            </p>
+            <a
+              href={`https://wa.me/919039757766?text=${encodeURIComponent(
+                `Namaste Sandeep Sir, for Report ${reportResult?.reportId || ''}, I want to order: ${item.curatedArticleNameEn} (for ${item.nameEn} in ${item.directionCode}).`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#4A0E17] hover:bg-[#5f131f] text-amber-200 text-[11px] font-bold shadow-xs transition-colors"
+            >
+              <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
+              <span>
+                {isHi ? 'विशेषज्ञ से मँगवाएं (Order Energized Item)' : 'Order Authentic Energized Item'}
+              </span>
+            </a>
           </div>
         )}
 
@@ -952,18 +979,37 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 </p>
 
                 <div className="flex flex-col items-center space-y-4">
-                  <div className="relative w-44 h-44 rounded-full border-4 border-[#4A0E17] dark:border-amber-500/60 bg-[#FAF6F0] dark:bg-[#121110] flex items-center justify-center shadow-inner">
-                    <div
-                      className="absolute inset-2 transition-transform duration-700 ease-out flex items-start justify-center"
-                      style={{ transform: `rotate(${activeHeading}deg)` }}
-                    >
-                      <div className="w-1.5 h-16 bg-gradient-to-t from-transparent to-rose-600 rounded-full" />
+                  {/* Fixed 12-o'clock Top Lubber-Line Needle + Smoothly Rotating 1.2s Dial */}
+                  <div className="relative w-48 h-48 rounded-full border-4 border-[#4A0E17] dark:border-amber-500/70 bg-[#FAF6F0] dark:bg-[#121110] flex items-center justify-center shadow-inner overflow-hidden">
+                    {/* Fixed Top 12-o'clock Golden Pointer */}
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none">
+                      <div className="w-0 h-0 border-l-[7px] border-r-[7px] border-t-[14px] border-l-transparent border-r-transparent border-t-[#D4AF37] drop-shadow" />
+                      <div className="w-0.5 h-4 bg-rose-600 rounded-full" />
                     </div>
-                    <div className="z-10 text-center">
+
+                    {/* Smoothly Rotating 360° Background Compass Dial */}
+                    <div
+                      className="absolute inset-2 rounded-full border border-dashed border-[#4A0E17]/30 dark:border-amber-400/30 pointer-events-none"
+                      style={{
+                        transform: `rotate(-${activeHeading}deg)`,
+                        transition: 'transform 1.2s cubic-bezier(0.22, 1, 0.36, 1)'
+                      }}
+                    >
+                      <span className="absolute top-1 left-1/2 -translate-x-1/2 text-[10px] font-black text-rose-600 dark:text-amber-300">N</span>
+                      <span className="absolute top-4 right-5 text-[8px] font-bold text-stone-500">NE</span>
+                      <span className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#4A0E17] dark:text-stone-300">E</span>
+                      <span className="absolute bottom-4 right-5 text-[8px] font-bold text-stone-500">SE</span>
+                      <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[10px] font-bold text-[#4A0E17] dark:text-stone-300">S</span>
+                      <span className="absolute bottom-4 left-5 text-[8px] font-bold text-stone-500">SW</span>
+                      <span className="absolute left-1.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#4A0E17] dark:text-stone-300">W</span>
+                      <span className="absolute top-4 left-5 text-[8px] font-bold text-stone-500">NW</span>
+                    </div>
+
+                    <div className="z-10 text-center bg-[#FAF6F0]/85 dark:bg-[#121110]/85 px-3 py-1.5 rounded-2xl">
                       <div className="text-3xl font-black text-[#4A0E17] dark:text-amber-300 tabular-nums">
                         {Math.round(activeHeading)}°
                       </div>
-                      <div className="text-xs font-bold text-stone-700 dark:text-stone-300">
+                      <div className="text-[11px] font-bold text-stone-700 dark:text-stone-300">
                         {currentDir.code} • {isHi ? currentDir.nameHi : currentDir.nameEn}
                       </div>
                     </div>
@@ -1078,11 +1124,18 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             <div className="sticky top-20 z-30 p-4 rounded-2xl bg-gradient-to-r from-[#4A0E17] via-[#5A111C] to-[#3A0A11] text-white shadow-xl border border-[#D4AF37]/40 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center space-x-3">
-                  <div className="relative w-12 h-12 rounded-full border-2 border-[#D4AF37] bg-black/30 flex items-center justify-center shrink-0">
+                  {/* Fixed Top Pointer + Slow Rotating Mini Dial */}
+                  <div className="relative w-12 h-12 rounded-full border-2 border-[#D4AF37] bg-black/40 flex items-center justify-center shrink-0 overflow-hidden">
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 z-10 w-0 h-0 border-l-[4px] border-r-[4px] border-t-[7px] border-l-transparent border-r-transparent border-t-amber-300" />
                     <div
-                      className="w-1 h-5 bg-amber-300 rounded-full origin-bottom transition-transform duration-500 ease-out"
-                      style={{ transform: `translateY(-25%) rotate(${activeHeading}deg)` }}
-                    />
+                      className="absolute inset-1 rounded-full border border-dashed border-white/30 flex items-start justify-center"
+                      style={{
+                        transform: `rotate(-${activeHeading}deg)`,
+                        transition: 'transform 1.2s cubic-bezier(0.22, 1, 0.36, 1)'
+                      }}
+                    >
+                      <span className="text-[8px] font-black text-rose-400 leading-none">N</span>
+                    </div>
                   </div>
                   <div>
                     <div className="flex items-center space-x-2">
@@ -1602,7 +1655,23 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   </p>
                 )}
 
-                <div className="pt-3">
+                <div className="pt-3 flex flex-wrap gap-2.5">
+                  <a
+                    href={`https://wa.me/919039757766?text=${encodeURIComponent(
+                      `Namaste Sandeep Sir, for Report ${reportResult.reportId} (Score: ${reportResult.overallScore}/100), I want to order these Authentic Energized Vastu Items:\n- ${reportResult.expertAdvice.materialsChecklistEn.join('\n- ')}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A0E17] hover:bg-[#5e121e] text-amber-200 text-xs font-bold shadow-md transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4 text-emerald-400" />
+                    <span>
+                      {isHi
+                        ? 'सभी सिद्ध सामग्री विशेषज्ञ से मँगवाएं (Order Now)'
+                        : 'Order Authentic Energized Items'}
+                    </span>
+                  </a>
+
                   <a
                     href={`https://wa.me/919039757766?text=${encodeURIComponent(
                       `Namaste Sandeep Sir, I generated Report ${reportResult.reportId} (Score: ${reportResult.overallScore}/100) on Vedic Wisdom AI Vastu Pro and would like your personal Astro-Vastu guidance.`

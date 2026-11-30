@@ -75,6 +75,14 @@ async function generateHindiPdfWithDevanagari(
           </div>`
         : '';
 
+      const articleHtml = item.curatedArticleNameHi
+        ? `<div style="margin-top:6px;padding:6px 8px;background:#FAF6F0;border:1px solid #D4AF37;border-radius:6px;font-size:10.5px;color:#4A0E17;">
+            <strong>अनुशंसित सिद्ध वास्तु सामग्री / मूर्ति / पेंटिंग:</strong> ${escapeHtml(item.curatedArticleNameHi)}
+            <div style="margin-top:2px;color:#374151;">${escapeHtml(item.curatedArticleTipHi || '')}</div>
+            <div style="margin-top:2px;font-weight:700;color:#065F46;">विशेषज्ञ से मँगवाएं (WhatsApp): +91 9039757766</div>
+          </div>`
+        : '';
+
       const remediesHtml = item.remediesHi
         .map((r) => `<li style="margin-bottom:2px;">✓ ${escapeHtml(sanitizeReportText(r))}</li>`)
         .join('');
@@ -94,6 +102,7 @@ async function generateHindiPdfWithDevanagari(
             <div style="margin-top:2px;">धातु पट्टी उपाय: ${escapeHtml(item.metalStripHi)}</div>
           </div>
           ${energyHtml}
+          ${articleHtml}
           <div style="font-size:10.5px;font-weight:700;color:#4A0E17;margin-top:6px;margin-bottom:3px;">${isBalanced ? 'शुभता बनाए रखने के सुझाव:' : 'सरल बिना-तोड़फोड़ उपाय:'}</div>
           <ul style="margin:0;padding-left:12px;list-style:none;font-size:10.5px;color:#374151;">${remediesHtml}</ul>
         </div>
@@ -365,7 +374,8 @@ export async function downloadComprehensiveVastuPdf(
     const remedies = item.remediesEn.map(sanitizeReportText);
     const diagLines = doc.splitTextToSize(item.diagnosticEn, contentWidth - 10);
     const energyExtraHeight = item.energyReading ? 10 : 0;
-    const cardHeight = 25 + energyExtraHeight + diagLines.length * 3.8 + remedies.length * 4.2;
+    const articleExtraHeight = item.curatedArticleNameEn ? 9 : 0;
+    const cardHeight = 25 + energyExtraHeight + articleExtraHeight + diagLines.length * 3.8 + remedies.length * 4.2;
 
     if (y + cardHeight > 270) {
       startNewPage();
@@ -402,6 +412,13 @@ export async function downloadComprehensiveVastuPdf(
     doc.text(`Panchtatva: ${item.panchtatvaConflictEn}  |  Color: ${item.colorBalancingEn}`, margin + 4, curY);
     curY += 4.2;
     doc.text(`Metal Strip Remedy: ${item.metalStripEn}`, margin + 4, curY);
+
+    if (item.curatedArticleNameEn) {
+      curY += 4.4;
+      doc.setTextColor(6, 95, 70);
+      doc.text(`Recommended Vastu Article: ${item.curatedArticleNameEn} (Order WhatsApp: +91 9039757766)`, margin + 4, curY);
+      curY += 3.8;
+    }
 
     if (item.energyReading) {
       const er = item.energyReading;

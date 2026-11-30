@@ -1498,6 +1498,21 @@ export const ALL_TAG_ITEMS: TagItemMeta[] = [
   }))
 ];
 
+export interface ZoneEnergyReading {
+  degrees: number;
+  energyPercent: number;
+  energyState: 'low' | 'balanced' | 'over_active';
+  stressLevel: 'low' | 'moderate' | 'high';
+  luminancePercent: number;
+  dominantColorEn: string;
+  dominantColorHi: string;
+  detectedElement: PanchtatvaElement;
+  auraConflictEn?: string;
+  auraConflictHi?: string;
+  auraRemedyEn?: string;
+  auraRemedyHi?: string;
+}
+
 export interface EvaluatedItem {
   id: TagItemId;
   mode: VastuPropertyMode;
@@ -1520,6 +1535,7 @@ export interface EvaluatedItem {
   diagnosticHi: string;
   remediesEn: string[];
   remediesHi: string[];
+  energyReading?: ZoneEnergyReading;
 }
 
 export function evaluateTagItem(id: TagItemId, degrees: number): EvaluatedItem {
@@ -1687,6 +1703,14 @@ function buildExpertAdvice(
       materialsSetEn.add('Green Baroda Marble / Granite Slab (to place under gas burners)');
       materialsSetHi.add('हरा बड़ौदा मार्बल पत्थर (गैस चूल्हे के नीचे रखने हेतु)');
     }
+    if (item.energyReading?.energyState === 'low') {
+      materialsSetEn.add(`Warm Full-Spectrum LED Lighting (to uplift low ${item.energyReading.luminancePercent}% light in ${item.nameEn})`);
+      materialsSetHi.add(`वार्म-व्हाइट LED लाइटिंग (${item.nameHi} में कम रोशनी ${item.energyReading.luminancePercent}% को बढ़ाने हेतु)`);
+    }
+    if (item.energyReading?.stressLevel === 'high' || item.energyReading?.energyState === 'over_active') {
+      materialsSetEn.add(`Grounded Salt/Copper Absorber & Declutter Electronics (${item.nameEn} high EMF/over-active stress)`);
+      materialsSetHi.add(`समुद्री नमक / तांबा ऊर्जा अवशोषक (${item.nameHi} में उच्च तनाव/EMF कम करने हेतु)`);
+    }
   }
 
   if (prioritizedIssues.length > 0) {
@@ -1706,18 +1730,28 @@ function buildExpertAdvice(
 
 export function generateComprehensiveVastuReport(
   taggedRecord: Partial<Record<TagItemId, number>>,
-  mode: VastuPropertyMode = 'home'
+  mode: VastuPropertyMode = 'home',
+  energyReadings: Partial<Record<TagItemId, ZoneEnergyReading>> = {}
 ): ComprehensiveReportResult {
-  const itemIds = (Object.keys(taggedRecord) as TagItemId[]).filter((id) => {
+  const combinedKeys = Array.from(
+    new Set([...Object.keys(taggedRecord), ...Object.keys(energyReadings)])
+  ) as TagItemId[];
+
+  const itemIds = combinedKeys.filter((id) => {
     const meta = ALL_TAG_ITEMS.find((m) => m.id === id);
     return meta?.mode === mode;
   });
 
   const evaluated: EvaluatedItem[] = [];
   for (const id of itemIds) {
-    const deg = taggedRecord[id];
+    const energy = energyReadings[id];
+    const deg = taggedRecord[id] ?? energy?.degrees;
     if (deg !== undefined && deg !== null) {
-      evaluated.push(evaluateTagItem(id, deg));
+      const itemEval = evaluateTagItem(id, deg);
+      if (energy) {
+        itemEval.energyReading = energy;
+      }
+      evaluated.push(itemEval);
     }
   }
 

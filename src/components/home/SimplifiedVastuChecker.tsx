@@ -86,6 +86,7 @@ import {
   OFFICE_PART2_IDS,
   TagItemId,
   VastuPropertyMode,
+  ZoneEnergyReading,
   get16Direction,
   get32EntrancePada,
   generateComprehensiveVastuReport,
@@ -98,6 +99,10 @@ import { saveVastuReportToFirestore } from '../../services/firebase';
 
 const SatelliteCompassOverlay = lazy(() =>
   import('./SatelliteCompassOverlay').then((m) => ({ default: m.SatelliteCompassOverlay }))
+);
+
+const VastuEnergyAuraScanner = lazy(() =>
+  import('./VastuEnergyAuraScanner').then((m) => ({ default: m.VastuEnergyAuraScanner }))
 );
 
 interface SimplifiedVastuCheckerProps {
@@ -183,7 +188,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
 
   // Property Mode across 12 Categories
   const [propertyMode, setPropertyMode] = useState<VastuPropertyMode>('home');
-  const [subSectionTab, setSubSectionTab] = useState<'part1' | 'part2'>('part1');
+  const [subSectionTab, setSubSectionTab] = useState<'part1' | 'part2' | 'scanner'>('part1');
 
   // Wizard Step: 'hero' | 'more-sections' | 'step1-lock' | 'step2-walk' | 'step3-report'
   const [currentStep, setCurrentStep] = useState<'hero' | 'more-sections' | 'step1-lock' | 'step2-walk' | 'step3-report'>('hero');
@@ -207,8 +212,9 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
   const [useManualCompass, setUseManualCompass] = useState<boolean>(false);
   const [manualHeading, setManualHeading] = useState<number>(0);
 
-  // Recorded Tagged Items: itemId -> degrees
+  // Recorded Tagged Items: itemId -> degrees & Energy Aura Readings
   const [taggedRecords, setTaggedRecords] = useState<Partial<Record<TagItemId, number>>>({});
+  const [energyReadings, setEnergyReadings] = useState<Partial<Record<TagItemId, ZoneEnergyReading>>>({});
 
   // Generated Report Result & QR
   const [reportResult, setReportResult] = useState<ComprehensiveReportResult | null>(null);
@@ -418,8 +424,19 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
     });
   };
 
+  const handleCaptureZoneEnergy = (itemId: string, reading: ZoneEnergyReading) => {
+    setEnergyReadings((prev) => ({
+      ...prev,
+      [itemId]: reading
+    }));
+    setTaggedRecords((prev) => ({
+      ...prev,
+      [itemId]: prev[itemId] ?? reading.degrees
+    }));
+  };
+
   const handleGenerateReport = async () => {
-    const report = generateComprehensiveVastuReport(taggedRecords, propertyMode);
+    const report = generateComprehensiveVastuReport(taggedRecords, propertyMode, energyReadings);
     setReportResult(report);
     setCurrentStep('step3-report');
     setIsSavedToCloud(false);
@@ -564,6 +581,39 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             </div>
           </div>
         </div>
+
+        {item.energyReading && (
+          <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-300/60 dark:border-amber-800/50 text-xs space-y-1">
+            <div className="font-bold text-[#4A0E17] dark:text-amber-300 flex flex-wrap items-center justify-between gap-2">
+              <span>
+                {isHi ? 'लाइव ऊर्जा एवं आभा स्कैन:' : 'Live Energy & Aura Scan:'}{' '}
+                {item.energyReading.energyPercent}% (
+                {item.energyReading.energyState === 'low'
+                  ? isHi
+                    ? 'कम ऊर्जा'
+                    : 'Low'
+                  : item.energyReading.energyState === 'balanced'
+                  ? isHi
+                    ? 'संतुलित'
+                    : 'Balanced'
+                  : isHi
+                  ? 'अत्यधिक / तनाव'
+                  : 'Over-Active'}
+                )
+              </span>
+              <span className="text-[11px] font-semibold text-stone-600 dark:text-stone-300">
+                {isHi ? 'तनाव:' : 'Stress:'} {item.energyReading.stressLevel.toUpperCase()} •{' '}
+                {isHi ? 'रोशनी:' : 'Light:'} {item.energyReading.luminancePercent}%
+              </span>
+            </div>
+            <p className="text-stone-700 dark:text-stone-300">
+              {isHi ? item.energyReading.auraConflictHi : item.energyReading.auraConflictEn}{' '}
+              <span className="font-semibold text-[#4A0E17] dark:text-amber-200">
+                {isHi ? item.energyReading.auraRemedyHi : item.energyReading.auraRemedyEn}
+              </span>
+            </p>
+          </div>
+        )}
 
         <div className="pt-1">
           <div className="text-xs font-bold text-[#4A0E17] dark:text-amber-200 mb-1.5">
@@ -1141,48 +1191,92 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
               </div>
             </div>
 
-            {/* Part 1 / Part 2 Sub-Section Tabs for Home Vastu & Office Vastu */}
-            {(propertyMode === 'home' || propertyMode === 'office') && (
-              <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-stone-200/80 dark:bg-stone-900 border border-stone-300 dark:border-stone-800">
+            {/* Sub-Section Tabs: Part 1, Part 2, and Live Energy & Aura Scanner */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-1.5 rounded-2xl bg-stone-200/80 dark:bg-stone-900 border border-stone-300 dark:border-stone-800">
+              {(propertyMode === 'home' || propertyMode === 'office') ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setSubSectionTab('part1')}
+                    className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                      subSectionTab === 'part1'
+                        ? 'bg-[#4A0E17] text-amber-300 shadow-md'
+                        : 'text-stone-700 dark:text-stone-300 hover:bg-white/60 dark:hover:bg-stone-800'
+                    }`}
+                  >
+                    {propertyMode === 'home'
+                      ? isHi
+                        ? 'भाग 1 — कमरे व बनावट'
+                        : 'Part 1 — Rooms'
+                      : isHi
+                      ? 'भाग 1 — केबिन व विभाग'
+                      : 'Part 1 — Cabins'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setSubSectionTab('part2')}
+                    className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                      subSectionTab === 'part2'
+                        ? 'bg-[#4A0E17] text-amber-300 shadow-md'
+                        : 'text-stone-700 dark:text-stone-300 hover:bg-white/60 dark:hover:bg-stone-800'
+                    }`}
+                  >
+                    {propertyMode === 'home'
+                      ? isHi
+                        ? 'भाग 2 — वस्तुएं व उपकरण'
+                        : 'Part 2 — Objects'
+                      : isHi
+                      ? 'भाग 2 — ऑफिस उपकरण'
+                      : 'Part 2 — Equipment'}
+                  </button>
+                </>
+              ) : (
                 <button
                   type="button"
                   onClick={() => setSubSectionTab('part1')}
                   className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                    subSectionTab === 'part1'
+                    subSectionTab !== 'scanner'
                       ? 'bg-[#4A0E17] text-amber-300 shadow-md'
                       : 'text-stone-700 dark:text-stone-300 hover:bg-white/60 dark:hover:bg-stone-800'
                   }`}
                 >
-                  {propertyMode === 'home'
-                    ? isHi
-                      ? 'भाग 1 — कमरे और बनावट'
-                      : 'Part 1 — Rooms & Structure'
-                    : isHi
-                    ? 'भाग 1 — केबिन और विभाग'
-                    : 'Part 1 — Cabins & Departments'}
+                  {isHi ? 'सभी ज़ोन (3-कॉलम ग्रिड)' : 'All Zones (3-Col Grid)'}
                 </button>
+              )}
 
-                <button
-                  type="button"
-                  onClick={() => setSubSectionTab('part2')}
-                  className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                    subSectionTab === 'part2'
-                      ? 'bg-[#4A0E17] text-amber-300 shadow-md'
-                      : 'text-stone-700 dark:text-stone-300 hover:bg-white/60 dark:hover:bg-stone-800'
-                  }`}
-                >
-                  {propertyMode === 'home'
-                    ? isHi
-                      ? 'भाग 2 — मुख्य वस्तुएं व उपकरण'
-                      : 'Part 2 — Objects & Appliances'
-                    : isHi
-                    ? 'भाग 2 — ऑफिस वस्तुएं व उपकरण'
-                    : 'Part 2 — Office Objects & Equipment'}
-                </button>
-              </div>
-            )}
+              <button
+                type="button"
+                onClick={() => setSubSectionTab('scanner')}
+                className={`col-span-2 sm:col-span-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  subSectionTab === 'scanner'
+                    ? 'bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 shadow-md'
+                    : 'bg-amber-50 dark:bg-amber-950/30 text-[#4A0E17] dark:text-amber-300 border border-amber-300/60 dark:border-amber-700/50'
+                }`}
+              >
+                <Sparkles className="w-4 h-4 shrink-0" />
+                <span>{isHi ? 'लाइव ऊर्जा एवं आभा स्कैनर' : 'Live Energy & Aura Scanner'}</span>
+              </button>
+            </div>
 
-            {/* 3-Column Icon Grid */}
+            {subSectionTab === 'scanner' ? (
+              <Suspense
+                fallback={
+                  <div className="py-12 flex justify-center">
+                    <div className="w-8 h-8 rounded-full border-2 border-[#4A0E17] border-t-transparent animate-spin" />
+                  </div>
+                }
+              >
+                <VastuEnergyAuraScanner
+                  currentLang={currentLang}
+                  activeHeading={activeHeading}
+                  modeItems={modeItems}
+                  capturedReadings={energyReadings}
+                  onCaptureZoneEnergy={handleCaptureZoneEnergy}
+                />
+              </Suspense>
+            ) : (
+            /* 3-Column Icon Grid */
             <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
               {modeItems
                 .filter((item) => {
@@ -1254,6 +1348,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 );
               })}
             </div>
+            )}
 
             {/* Generate Report CTA */}
             <div className="pt-4 flex flex-col sm:flex-row gap-3">

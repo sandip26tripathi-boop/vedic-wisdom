@@ -137,7 +137,8 @@ export async function downloadComprehensiveVastuPdf(
 
     const remedies = item.remediesEn;
     const diagLines = doc.splitTextToSize(item.diagnosticEn, contentWidth - 10);
-    const cardHeight = 25 + diagLines.length * 3.8 + remedies.length * 4.2;
+    const energyExtraHeight = item.energyReading ? 10 : 0;
+    const cardHeight = 25 + energyExtraHeight + diagLines.length * 3.8 + remedies.length * 4.2;
 
     if (y + cardHeight > 270) {
       doc.addPage();
@@ -182,6 +183,22 @@ export async function downloadComprehensiveVastuPdf(
     doc.text(`Panchtatva: ${item.panchtatvaConflictEn}  |  Color: ${item.colorBalancingEn}`, margin + 4, curY);
     curY += 4.2;
     doc.text(`Metal Strip Remedy: ${item.metalStripEn}`, margin + 4, curY);
+
+    if (item.energyReading) {
+      const er = item.energyReading;
+      curY += 4.4;
+      doc.setTextColor(146, 64, 14);
+      doc.text(
+        `Energy Aura Scan: ${er.energyPercent}% (${er.energyState.toUpperCase()})  |  Stress: ${er.stressLevel.toUpperCase()}  |  Light: ${er.luminancePercent}%  |  Aura: ${er.dominantColorEn}`,
+        margin + 4,
+        curY
+      );
+      if (er.auraRemedyEn) {
+        curY += 4;
+        doc.setFont('helvetica', 'normal');
+        doc.text(`Aura Tip: ${er.auraRemedyEn}`, margin + 4, curY);
+      }
+    }
 
     curY += 4.5;
     doc.setFont('helvetica', 'normal');

@@ -5,26 +5,35 @@ import {
 } from '../data/comprehensiveVastuEngine';
 import { Language } from '../types';
 
-function stampDiagonalWatermarkOnPdfPage(doc: any, pageWidth = 210, pageHeight = 297): void {
+function sanitizeAsciiPdfText(text: string): string {
+  return sanitizeReportText(text)
+    .replace(/[\u0900-\u097F]/g, '') // Strip any stray Devanagari bytes from English vector PDF
+    .replace(/[^\x20-\x7E\u00A0-\u00FF]/g, ' ') // Keep only safe printable ASCII + Latin-1 (°)
+    .replace(/\(\s*\)/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+function stampDiagonalWatermarkOnPdfPage(doc: any): void {
   doc.saveGraphicsState();
-  // Subtle antique gold / sandalwood tint with low opacity
   try {
     const GState = (doc as any).GState;
     if (GState) {
-      doc.setGState(new GState({ opacity: 0.08 }));
+      doc.setGState(new GState({ opacity: 0.06 }));
     }
   } catch {
-    // fallback to very light sandalwood tint if GState unavailable
+    // fallback if GState unavailable
   }
   doc.setTextColor(180, 130, 70);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(13);
+  doc.setFontSize(10);
 
-  const cols = [-10, 75, 160];
-  const rows = [35, 95, 155, 215, 275];
+  // Generous non-overlapping grid at 30deg inside 210x297mm A4
+  const cols = [16, 120];
+  const rows = [55, 130, 205, 275];
   for (const r of rows) {
     for (const c of cols) {
-      doc.text('VEDIC WISDOM  •  www.vedicwisdom.world', c, r, { angle: 35 });
+      doc.text('VEDIC WISDOM - www.vedicwisdom.world', c, r, { angle: 30 });
     }
   }
   doc.restoreGraphicsState();
@@ -230,14 +239,14 @@ async function generateHindiPdfWithDevanagari(
     let position = 0;
 
     pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-    stampDiagonalWatermarkOnPdfPage(pdf, pageWidth, pageHeight);
+    stampDiagonalWatermarkOnPdfPage(pdf);
     heightLeft -= pageHeight;
 
     while (heightLeft > 2) {
       position -= pageHeight;
       pdf.addPage();
       pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-      stampDiagonalWatermarkOnPdfPage(pdf, pageWidth, pageHeight);
+      stampDiagonalWatermarkOnPdfPage(pdf);
       heightLeft -= pageHeight;
     }
 
@@ -281,13 +290,13 @@ export async function downloadComprehensiveVastuPdf(
     doc.addPage();
     doc.setFillColor(250, 246, 240);
     doc.rect(0, 0, pageWidth, pageHeight, 'F');
-    stampDiagonalWatermarkOnPdfPage(doc, pageWidth, pageHeight);
+    stampDiagonalWatermarkOnPdfPage(doc);
   };
 
   // First page background + watermark
   doc.setFillColor(250, 246, 240);
   doc.rect(0, 0, pageWidth, pageHeight, 'F');
-  stampDiagonalWatermarkOnPdfPage(doc, pageWidth, pageHeight);
+  stampDiagonalWatermarkOnPdfPage(doc);
 
   // Header Banner: Deep Maroon (#4A0E17)
   doc.setFillColor(74, 14, 23);
@@ -432,7 +441,7 @@ export async function downloadComprehensiveVastuPdf(
 
     const padaNote = item.padaInfo ? ` [Pada: ${item.padaInfo.code} - ${item.padaInfo.devtaName}]` : '';
     doc.text(
-      `${item.nameEn} — ${item.directionNameEn} (${Math.round(item.degrees)}°)${padaNote}`,
+      sanitizeAsciiPdfText(`${item.nameEn} - ${item.directionNameEn} (${Math.round(item.degrees)}°)${padaNote}`),
       margin + 4,
       y + 6
     );
@@ -444,14 +453,22 @@ export async function downloadComprehensiveVastuPdf(
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(7);
     doc.setTextColor(74, 14, 23);
-    doc.text(`Panchtatva: ${item.panchtatvaConflictEn}  |  Color: ${item.colorBalancingEn}`, margin + 4, curY);
+    doc.text(
+      sanitizeAsciiPdfText(`Panchtatva: ${item.panchtatvaConflictEn}  |  Color: ${item.colorBalancingEn}`),
+      margin + 4,
+      curY
+    );
     curY += 4.2;
-    doc.text(`Metal Strip Remedy: ${item.metalStripEn}`, margin + 4, curY);
+    doc.text(sanitizeAsciiPdfText(`Metal Strip Remedy: ${item.metalStripEn}`), margin + 4, curY);
 
     if (item.curatedArticleNameEn) {
       curY += 4.4;
       doc.setTextColor(6, 95, 70);
-      doc.text(`Recommended Vastu Article: ${item.curatedArticleNameEn} (Order WhatsApp: +91 9039757766)`, margin + 4, curY);
+      doc.text(
+        sanitizeAsciiPdfText(`Recommended Vastu Article: ${item.curatedArticleNameEn} (Order WhatsApp: +91 9039757766)`),
+        margin + 4,
+        curY
+      );
       curY += 3.8;
     }
 
@@ -460,14 +477,16 @@ export async function downloadComprehensiveVastuPdf(
       curY += 4.4;
       doc.setTextColor(146, 64, 14);
       doc.text(
-        `Energy Aura Scan: ${er.energyPercent}% (${er.energyState.toUpperCase()})  |  Stress: ${er.stressLevel.toUpperCase()}  |  Light: ${er.luminancePercent}%  |  Aura: ${er.dominantColorEn}`,
+        sanitizeAsciiPdfText(
+          `Energy Aura Scan: ${er.energyPercent}% (${er.energyState.toUpperCase()})  |  Stress: ${er.stressLevel.toUpperCase()}  |  Light: ${er.luminancePercent}%  |  Aura: ${er.dominantColorEn}`
+        ),
         margin + 4,
         curY
       );
       if (er.auraRemedyEn) {
         curY += 4;
         doc.setFont('helvetica', 'normal');
-        doc.text(`Aura Tip: ${er.auraRemedyEn}`, margin + 4, curY);
+        doc.text(sanitizeAsciiPdfText(`Aura Tip: ${er.auraRemedyEn}`), margin + 4, curY);
       }
     }
 
@@ -532,9 +551,9 @@ export async function downloadComprehensiveVastuPdf(
     doc.setFontSize(7.2);
     doc.setTextColor(50, 50, 50);
 
-    const listToPrint = lines.length > 0 ? lines.map(sanitizeReportText) : [emptyMsg];
+    const listToPrint = lines.length > 0 ? lines.map(sanitizeAsciiPdfText) : [emptyMsg];
     for (const line of listToPrint) {
-      const wrapped = doc.splitTextToSize(`• ${line}`, contentWidth - 6);
+      const wrapped = doc.splitTextToSize(`- ${line}`, contentWidth - 6);
       if (y + wrapped.length * 3.8 > 272) {
         startNewPage();
         y = 16;

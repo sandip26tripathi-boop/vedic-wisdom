@@ -1574,16 +1574,16 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             onCopy={(e) => e.preventDefault()}
             className="relative overflow-hidden rounded-3xl select-none space-y-6"
           >
-            {/* Repeating Anti-Copy Diagonal Watermark Overlay */}
+            {/* Repeating Anti-Copy Diagonal Watermark Overlay (Non-Overlapping 380x180 Tiles at -30deg) */}
             <div
               aria-hidden="true"
-              className="pointer-events-none select-none absolute inset-0 z-20 overflow-hidden opacity-[0.08]"
+              className="pointer-events-none select-none absolute inset-0 z-20 overflow-hidden opacity-[0.06]"
             >
-              <div className="w-[200%] h-[200%] -translate-x-1/4 -translate-y-1/4 -rotate-[35deg] grid grid-cols-3 gap-y-24 gap-x-12 items-center justify-items-center">
-                {Array.from({ length: 30 }).map((_, idx) => (
+              <div className="w-[1560px] h-[1600px] -translate-x-1/4 -translate-y-1/4 -rotate-[30deg] flex flex-wrap content-start justify-center">
+                {Array.from({ length: 32 }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="font-serif text-sm sm:text-base font-black tracking-widest text-[#8B4513] dark:text-[#D4AF37] whitespace-nowrap"
+                    className="w-[380px] h-[180px] shrink-0 flex items-center justify-center font-serif text-sm font-black tracking-wider text-[#8B4513] dark:text-[#D4AF37] whitespace-nowrap"
                   >
                     VEDIC WISDOM • www.vedicwisdom.world
                   </div>

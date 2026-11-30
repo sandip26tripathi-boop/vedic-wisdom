@@ -437,7 +437,7 @@ export const SPECIALIZED_ITEMS: CatalogItemDef[] = [
   {
     id: 'plot_slope',
     mode: 'plot',
-    nameEn: 'Land Slope (ढलान)',
+    nameEn: 'Land Slope',
     nameHi: 'भूमि का ढलान',
     icon: 'TrendingUp',
     element: 'Water',

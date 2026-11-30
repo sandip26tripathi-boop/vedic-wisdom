@@ -85,39 +85,39 @@ const ZONE_ELEMENT_MAP: Record<
     elementHi: 'जल तत्व',
     colorEn: 'Ice Blue, Off-White, or Light Silver',
     colorHi: 'हल्का नीला, ऑफ-व्हाइट या सिल्वर रंग',
-    metalEn: 'Aluminum Strip (एल्युमिनियम पट्टी)',
-    metalHi: 'एल्युमिनियम की पट्टी (Aluminum Strip)'
+    metalEn: 'Aluminum Strip',
+    metalHi: 'एल्युमिनियम की पट्टी'
   },
   Air: {
     elementEn: 'Air / Wood (Vayu)',
     elementHi: 'वायु / काष्ठ तत्व',
     colorEn: 'Pastel Green, Mint, or Natural Wood',
     colorHi: 'हल्का हरा, मिंट या प्राकृतिक लकड़ी का रंग',
-    metalEn: 'Stainless Steel Strip (स्टेनलेस स्टील पट्टी)',
-    metalHi: 'स्टेनलेस स्टील की पट्टी (Stainless Steel Strip)'
+    metalEn: 'Stainless Steel Strip',
+    metalHi: 'स्टेनलेस स्टील की पट्टी'
   },
   Fire: {
     elementEn: 'Fire (Agni)',
     elementHi: 'अग्नि तत्व',
     colorEn: 'Coral Red, Warm Orange, or Soft Pink',
     colorHi: 'मूंगा लाल, नारंगी या हल्का गुलाबी रंग',
-    metalEn: 'Copper Strip (तांबे की पट्टी)',
-    metalHi: 'तांबे की पट्टी (Copper Strip)'
+    metalEn: 'Copper Strip',
+    metalHi: 'तांबे की पट्टी'
   },
   Earth: {
     elementEn: 'Earth (Prithvi)',
     elementHi: 'पृथ्वी तत्व',
     colorEn: 'Warm Yellow, Cream, Sand, or Beige',
     colorHi: 'हल्का पीला, क्रीम, सैंड या बेज रंग',
-    metalEn: 'Brass Strip (पीतल की पट्टी)',
-    metalHi: 'पीतल की पट्टी (Brass Strip)'
+    metalEn: 'Brass Strip',
+    metalHi: 'पीतल की पट्टी'
   },
   Space: {
     elementEn: 'Space (Akash)',
     elementHi: 'आकाश तत्व',
     colorEn: 'Pure White, Pearl Grey, or Champagne Gold',
     colorHi: 'सफेद, पर्ल ग्रे या हल्का सुनहरा रंग',
-    metalEn: 'Iron / Stainless Steel Strip (स्टील पट्टी)',
+    metalEn: 'Iron / Stainless Steel Strip',
     metalHi: 'स्टेनलेस स्टील / लोहे की पट्टी'
   }
 };

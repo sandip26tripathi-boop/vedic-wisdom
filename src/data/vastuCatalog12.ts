@@ -52,7 +52,7 @@ export const PROPERTY_CATEGORIES: PropertyCategoryMeta[] = [
   },
   {
     id: 'shop',
-    isPrimary: true,
+    isPrimary: false,
     nameEn: 'Shop / Showroom',
     nameHi: 'दुकान / शोरूम',
     descEn: 'Main Shutter, Cash Counter (Galla), Owner Seat & Display Racks',
@@ -63,7 +63,7 @@ export const PROPERTY_CATEGORIES: PropertyCategoryMeta[] = [
   },
   {
     id: 'plot',
-    isPrimary: true,
+    isPrimary: false,
     nameEn: 'Open Plot / Land',
     nameHi: 'खुला प्लॉट / भूमि',
     descEn: 'Plot Shape, Road Hit (Vithi Shoola), Slope, Borewell & Gate',

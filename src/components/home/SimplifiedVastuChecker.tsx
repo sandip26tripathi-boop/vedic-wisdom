@@ -82,6 +82,8 @@ import { Language } from '../../types';
 import {
   ALL_TAG_ITEMS,
   PROPERTY_CATEGORIES,
+  HOME_PART2_IDS,
+  OFFICE_PART2_IDS,
   TagItemId,
   VastuPropertyMode,
   get16Direction,
@@ -181,18 +183,19 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
 
   // Property Mode across 12 Categories
   const [propertyMode, setPropertyMode] = useState<VastuPropertyMode>('home');
-  const [showMoreCategories, setShowMoreCategories] = useState<boolean>(false);
+  const [subSectionTab, setSubSectionTab] = useState<'part1' | 'part2'>('part1');
 
-  // Wizard Step: 'hero' | 'step1-lock' | 'step2-walk' | 'step3-report'
-  const [currentStep, setCurrentStep] = useState<'hero' | 'step1-lock' | 'step2-walk' | 'step3-report'>('hero');
+  // Wizard Step: 'hero' | 'more-sections' | 'step1-lock' | 'step2-walk' | 'step3-report'
+  const [currentStep, setCurrentStep] = useState<'hero' | 'more-sections' | 'step1-lock' | 'step2-walk' | 'step3-report'>('hero');
 
   // 3 Reliable Direction Lock Modes: 'quick' | 'compass' | 'satellite'
   const [lockMode, setLockMode] = useState<'quick' | 'compass' | 'satellite'>('quick');
 
-  // Smoothed & Throttled Sensor Readings (500ms interval + 3° dead-band + circular sin/cos alpha=0.05)
+  // Smoothed & Throttled Sensor Readings (900ms interval + 3° dead-band + circular sin/cos alpha=0.03)
   const [liveHeading, setLiveHeading] = useState<number>(0);
   const [isSensorActive, setIsSensorActive] = useState<boolean>(false);
   const [sensorPermissionError, setSensorPermissionError] = useState<string | null>(null);
+  const [calibrationOffset, setCalibrationOffset] = useState<number>(0);
 
   // 2-Second Averager Lock State
   const [isFrozen, setIsFrozen] = useState<boolean>(false);
@@ -213,10 +216,11 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
   const [isPdfGenerating, setIsPdfGenerating] = useState<boolean>(false);
   const [isSavedToCloud, setIsSavedToCloud] = useState<boolean>(false);
 
-  // Circular Vector Filter Refs (heavy damping alpha = 0.05)
+  // Circular Vector Filter Refs (heavy damping alpha = 0.03)
   const sinSmoothRef = useRef<number>(0);
   const cosSmoothRef = useRef<number>(1);
   const displayedHeadingRef = useRef<number>(0);
+  const hasAbsoluteSensorRef = useRef<boolean>(false);
   const captureSamplesRef = useRef<{ sin: number; cos: number }[]>([]);
   const checkerRef = useRef<HTMLDivElement>(null);
 
@@ -248,38 +252,53 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
     setIsSensorActive(true);
   };
 
-  // Circular Vector Low-Pass Filter (alpha = 0.05) + 500ms Throttled UI + 3° Dead-Band
+  // True Magnetic Heading + Screen Orientation Compensation + Circular Vector (alpha = 0.03) + 900ms Throttle + 3° Dead-Band
   useEffect(() => {
     if (!isSensorActive || isFrozen) return;
 
-    const handleOrientation = (e: DeviceOrientationEvent) => {
-      let rawHeading: number | null = null;
-      if ((e as any).webkitCompassHeading !== undefined && (e as any).webkitCompassHeading !== null) {
-        rawHeading = (e as any).webkitCompassHeading;
-      } else if ((e as any).absolute && e.alpha !== null) {
-        rawHeading = (360 - e.alpha) % 360;
-      } else if (e.alpha !== null) {
-        rawHeading = (360 - e.alpha) % 360;
-      }
+    const processHeadingSample = (rawDeg: number) => {
+      const screenAngle =
+        typeof window !== 'undefined'
+          ? (window.screen?.orientation?.angle ?? (window as any).orientation ?? 0)
+          : 0;
+      const compensatedDeg = (((rawDeg + screenAngle) % 360) + 360) % 360;
+      const normRad = compensatedDeg * (Math.PI / 180);
+      const rawSin = Math.sin(normRad);
+      const rawCos = Math.cos(normRad);
 
-      if (rawHeading !== null && !Number.isNaN(rawHeading)) {
-        const normRad = (((rawHeading % 360) + 360) % 360) * (Math.PI / 180);
-        const rawSin = Math.sin(normRad);
-        const rawCos = Math.cos(normRad);
+      // Heavy oil-damped circular vector low-pass filter (damping = 0.03)
+      const alpha = 0.03;
+      sinSmoothRef.current = sinSmoothRef.current * (1 - alpha) + rawSin * alpha;
+      cosSmoothRef.current = cosSmoothRef.current * (1 - alpha) + rawCos * alpha;
 
-        const alpha = 0.05;
-        sinSmoothRef.current = sinSmoothRef.current * (1 - alpha) + rawSin * alpha;
-        cosSmoothRef.current = cosSmoothRef.current * (1 - alpha) + rawCos * alpha;
-
-        if (isCapturingLock) {
-          captureSamplesRef.current.push({ sin: rawSin, cos: rawCos });
-        }
+      if (isCapturingLock) {
+        captureSamplesRef.current.push({ sin: rawSin, cos: rawCos });
       }
     };
 
-    window.addEventListener('deviceorientation', handleOrientation, true);
-    window.addEventListener('deviceorientationabsolute' as any, handleOrientation, true);
+    const handleAbsoluteOrientation = (e: DeviceOrientationEvent) => {
+      if (e.alpha !== null && !Number.isNaN(e.alpha)) {
+        hasAbsoluteSensorRef.current = true;
+        processHeadingSample((360 - e.alpha) % 360);
+      }
+    };
 
+    const handleOrientation = (e: DeviceOrientationEvent) => {
+      if ((e as any).webkitCompassHeading !== undefined && (e as any).webkitCompassHeading !== null) {
+        hasAbsoluteSensorRef.current = true;
+        processHeadingSample((e as any).webkitCompassHeading);
+      } else if ((e as any).absolute === true && e.alpha !== null) {
+        hasAbsoluteSensorRef.current = true;
+        processHeadingSample((360 - e.alpha) % 360);
+      } else if (!hasAbsoluteSensorRef.current && e.alpha !== null) {
+        processHeadingSample((360 - e.alpha) % 360);
+      }
+    };
+
+    window.addEventListener('deviceorientationabsolute' as any, handleAbsoluteOrientation, true);
+    window.addEventListener('deviceorientation', handleOrientation, true);
+
+    // 900ms (0.9s) slow display throttle + 3° dead-band threshold
     const uiInterval = window.setInterval(() => {
       const angleRad = Math.atan2(sinSmoothRef.current, cosSmoothRef.current);
       const nextDeg = ((Math.round((angleRad * 180) / Math.PI) % 360) + 360) % 360;
@@ -289,20 +308,22 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
         displayedHeadingRef.current = nextDeg;
         setLiveHeading(nextDeg);
       }
-    }, 500);
+    }, 900);
 
     return () => {
+      window.removeEventListener('deviceorientationabsolute' as any, handleAbsoluteOrientation, true);
       window.removeEventListener('deviceorientation', handleOrientation, true);
-      window.removeEventListener('deviceorientationabsolute' as any, handleOrientation, true);
       window.clearInterval(uiInterval);
     };
   }, [isSensorActive, isFrozen, isCapturingLock]);
 
-  const activeHeading = isFrozen
+  const rawActiveHeading = isFrozen
     ? frozenHeading
     : lockMode === 'quick' || useManualCompass
     ? manualHeading
     : liveHeading;
+
+  const activeHeading = (((rawActiveHeading + calibrationOffset) % 360) + 360) % 360;
 
   const currentDir = get16Direction(activeHeading);
 
@@ -312,13 +333,15 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
 
   const handleStartVastuCheck = (mode?: VastuPropertyMode) => {
     if (mode) setPropertyMode(mode);
+    setSubSectionTab('part1');
     setCurrentStep('step1-lock');
     setTimeout(scrollToChecker, 60);
   };
 
   const handleSwitchMode = (mode: VastuPropertyMode) => {
     setPropertyMode(mode);
-    if (currentStep === 'hero' || currentStep === 'step3-report') {
+    setSubSectionTab('part1');
+    if (currentStep === 'hero' || currentStep === 'more-sections' || currentStep === 'step3-report') {
       setCurrentStep('step2-walk');
     }
     setTimeout(scrollToChecker, 60);
@@ -597,81 +620,116 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 : 'Select your property type, lock True North using 3 free zero-deflection modes (Quick Facing, 500ms Oil-Damped Compass, or Free Satellite Rooftop), and get an instant Panchtatva & Expert Advice PDF.'}
             </p>
 
-            {/* 4 Primary Property Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-2 text-left">
+            {/* ONLY 2 Primary Property Cards: Home Vastu & Office Vastu */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto pt-2 text-left">
               {primaryCategories.map((cat) => (
                 <button
                   key={cat.id}
                   type="button"
                   onClick={() => handleStartVastuCheck(cat.id)}
-                  className="group p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#1A1816] border-2 border-[#4A0E17]/15 hover:border-[#4A0E17] dark:border-amber-500/20 dark:hover:border-amber-400 shadow-md hover:shadow-xl transition-all cursor-pointer active:scale-[0.98] flex flex-col justify-between"
+                  className="group p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#1A1816] border-2 border-[#4A0E17]/20 hover:border-[#4A0E17] dark:border-amber-500/20 dark:hover:border-amber-400 shadow-lg hover:shadow-xl transition-all cursor-pointer active:scale-[0.98] flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3">
-                      <div className="p-2.5 rounded-2xl bg-[#4A0E17] text-amber-300">
-                        {renderIcon(cat.icon, 'w-5 h-5')}
+                      <div className="p-3 rounded-2xl bg-[#4A0E17] text-amber-300">
+                        {renderIcon(cat.icon, 'w-6 h-6')}
                       </div>
-                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-[#4A0E17] dark:bg-amber-900/40 dark:text-amber-200">
+                      <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-[#4A0E17] dark:bg-amber-900/40 dark:text-amber-200">
                         {isHi ? cat.itemCountLabelHi : cat.itemCountLabelEn}
                       </span>
                     </div>
-                    <h2 className="font-serif text-lg font-bold text-[#1E1B18] dark:text-white">
+                    <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#1E1B18] dark:text-white">
                       {isHi ? cat.nameHi : cat.nameEn}
                     </h2>
-                    <p className="text-xs text-stone-600 dark:text-stone-400 mt-1 line-clamp-2">
+                    <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-1.5">
                       {isHi ? cat.descHi : cat.descEn}
                     </p>
                   </div>
-                  <div className="mt-4 inline-flex items-center text-xs font-extrabold text-[#4A0E17] dark:text-amber-400 group-hover:translate-x-1 transition-transform">
-                    <span>{isHi ? 'जांच शुरू करें' : 'Start Check'}</span>
-                    <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                  <div className="mt-5 inline-flex items-center text-xs sm:text-sm font-extrabold text-[#4A0E17] dark:text-amber-400 group-hover:translate-x-1 transition-transform">
+                    <span>{isHi ? 'जांच शुरू करें' : 'Start Vastu Check'}</span>
+                    <ArrowRight className="w-4 h-4 ml-1.5" />
                   </div>
                 </button>
               ))}
             </div>
 
-            {/* Expandable "More Property Types" (8 Specialized Categories) */}
+            {/* Separate "More Vastu Sections" Button */}
             <div className="pt-2">
               <button
                 type="button"
-                onClick={() => setShowMoreCategories(!showMoreCategories)}
-                className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full bg-white dark:bg-[#1A1816] border border-[#4A0E17]/30 dark:border-amber-500/40 text-xs sm:text-sm font-bold text-[#4A0E17] dark:text-amber-300 shadow-sm hover:shadow-md transition-all cursor-pointer"
+                onClick={() => {
+                  setCurrentStep('more-sections');
+                  setTimeout(scrollToChecker, 60);
+                }}
+                className="inline-flex items-center space-x-2 px-6 py-3 rounded-full bg-white dark:bg-[#1A1816] border-2 border-[#4A0E17]/30 dark:border-amber-500/40 text-xs sm:text-sm font-bold text-[#4A0E17] dark:text-amber-300 shadow-sm hover:shadow-md hover:border-[#4A0E17] transition-all cursor-pointer"
               >
+                <Layers className="w-4 h-4" />
                 <span>
                   {isHi
-                    ? 'अन्य 8 विशेष प्रॉपर्टी श्रेणियां (अस्पताल, फैक्ट्री, होटल, स्कूल...)'
-                    : 'More Property Types (Hospital, Factory, Hotel, School, Restaurant...)'}
+                    ? 'अन्य वास्तु क्षेत्र (दुकान, प्लॉट, अस्पताल, फैक्ट्री, होटल...)'
+                    : 'More Vastu Sections (Shop, Plot, Hospital, Factory, Hotel...)'}
                 </span>
-                {showMoreCategories ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                <ArrowRight className="w-4 h-4" />
               </button>
+            </div>
+          </div>
+        )}
 
-              {showMoreCategories && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 text-left animate-in fade-in duration-200">
-                  {secondaryCategories.map((cat) => (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => handleStartVastuCheck(cat.id)}
-                      className="p-3.5 rounded-2xl bg-white dark:bg-[#1A1816] border border-[#EAE0D2] dark:border-stone-800 hover:border-[#4A0E17] dark:hover:border-amber-400 shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="p-2 rounded-xl bg-[#FAF6F0] dark:bg-stone-800 text-[#4A0E17] dark:text-amber-300">
-                          {renderIcon(cat.icon, 'w-4 h-4')}
-                        </div>
-                        <span className="text-[10px] font-bold text-stone-500">
-                          {isHi ? cat.itemCountLabelHi : cat.itemCountLabelEn}
-                        </span>
+        {/* =================================================================
+            SEPARATE "MORE VASTU SECTIONS" VIEW (10 SPECIALIZED CATEGORIES)
+        ================================================================== */}
+        {currentStep === 'more-sections' && (
+          <div className="space-y-6 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#1E1B18] dark:text-white">
+                  {isHi ? 'अन्य वास्तु क्षेत्र (10 विशेष श्रेणियां)' : 'More Vastu Sections (10 Specialized Types)'}
+                </h2>
+                <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+                  {isHi
+                    ? 'व्यावसायिक, औद्योगिक, स्वास्थ्य, शिक्षा या कृषि प्रॉपर्टी चुनें।'
+                    : 'Select any commercial, industrial, medical, educational, or land property type.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCurrentStep('hero')}
+                className="px-4 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#1A1816] text-xs font-bold text-[#4A0E17] dark:text-amber-300 cursor-pointer hover:bg-stone-100 dark:hover:bg-stone-800"
+              >
+                {isHi ? '← होम / ऑफिस पर वापस जाएं' : '← Back to Home & Office'}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-left">
+              {secondaryCategories.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => handleStartVastuCheck(cat.id)}
+                  className="p-4 rounded-2xl bg-white dark:bg-[#1A1816] border-2 border-[#EAE0D2] dark:border-stone-800 hover:border-[#4A0E17] dark:hover:border-amber-400 shadow-sm hover:shadow-lg transition-all cursor-pointer flex flex-col justify-between active:scale-95"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-2.5">
+                      <div className="p-2 rounded-xl bg-[#FAF6F0] dark:bg-stone-800 text-[#4A0E17] dark:text-amber-300">
+                        {renderIcon(cat.icon, 'w-5 h-5')}
                       </div>
-                      <div className="font-serif text-sm font-bold text-[#1E1B18] dark:text-white">
-                        {isHi ? cat.nameHi : cat.nameEn}
-                      </div>
-                      <div className="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5 line-clamp-2">
-                        {isHi ? cat.descHi : cat.descEn}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
+                      <span className="text-[10px] font-bold text-stone-500">
+                        {isHi ? cat.itemCountLabelHi : cat.itemCountLabelEn}
+                      </span>
+                    </div>
+                    <div className="font-serif text-sm font-bold text-[#1E1B18] dark:text-white">
+                      {isHi ? cat.nameHi : cat.nameEn}
+                    </div>
+                    <div className="text-[11px] text-stone-500 dark:text-stone-400 mt-1 line-clamp-2">
+                      {isHi ? cat.descHi : cat.descEn}
+                    </div>
+                  </div>
+                  <div className="mt-3 text-[11px] font-extrabold text-[#4A0E17] dark:text-amber-400 inline-flex items-center gap-1">
+                    <span>{isHi ? 'जांचें' : 'Check'}</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </div>
+                </button>
+              ))}
             </div>
           </div>
         )}
@@ -679,7 +737,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
         {/* =================================================================
             ACTIVE PROPERTY CATEGORY SWITCHER BAR (Steps 1, 2, 3)
         ================================================================== */}
-        {currentStep !== 'hero' && (
+        {currentStep !== 'hero' && currentStep !== 'more-sections' && (
           <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-white dark:bg-[#1A1816] border border-[#EAE0D2] dark:border-stone-800 shadow-xs">
             <div className="flex items-center space-x-2.5">
               <div className="p-2 rounded-xl bg-[#4A0E17] text-amber-300">
@@ -839,14 +897,14 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
               <div className="space-y-5 text-center">
                 <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 max-w-md mx-auto">
                   {isHi
-                    ? 'प्रॉपर्टी के बीच में खड़े हों और फोन को सीधा पकड़ें। 500ms ऑयल-डैम्प्ड फिल्टर बिना झटके के सटीक डिग्री दिखाएगा।'
-                    : 'Hold your phone flat at the center. Our 500ms circular-vector oil-damped compass stabilizes smoothly.'}
+                    ? 'प्रॉपर्टी के बीच में खड़े हों और फोन को सीधा पकड़ें। 900ms अल्ट्रा-स्लो मैग्नेटिक सेंसर बिना झटके के सटीक दिशा दिखाएगा।'
+                    : 'Hold your phone upright/flat facing any wall. Our 900ms True-North absolute sensor moves slowly without jitter.'}
                 </p>
 
                 <div className="flex flex-col items-center space-y-4">
                   <div className="relative w-44 h-44 rounded-full border-4 border-[#4A0E17] dark:border-amber-500/60 bg-[#FAF6F0] dark:bg-[#121110] flex items-center justify-center shadow-inner">
                     <div
-                      className="absolute inset-2 transition-transform duration-500 ease-out flex items-start justify-center"
+                      className="absolute inset-2 transition-transform duration-700 ease-out flex items-start justify-center"
                       style={{ transform: `rotate(${activeHeading}deg)` }}
                     >
                       <div className="w-1.5 h-16 bg-gradient-to-t from-transparent to-rose-600 rounded-full" />
@@ -864,6 +922,37 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   {sensorPermissionError && (
                     <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">{sensorPermissionError}</p>
                   )}
+
+                  {/* Fine-Tune / Calibrate Offset (±180°) */}
+                  <div className="w-full max-w-xs p-3 rounded-2xl bg-[#FAF6F0] dark:bg-stone-900 border border-[#EAE0D2] dark:border-stone-800 space-y-2 text-left">
+                    <div className="flex items-center justify-between text-xs font-bold">
+                      <span className="text-[#4A0E17] dark:text-amber-300">
+                        {isHi ? 'फाइन-ट्यून / कैलिब्रेट (±°)' : 'Fine-Tune / Calibrate Offset (±°)'}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-stone-600 dark:text-stone-300">
+                          {calibrationOffset > 0 ? `+${calibrationOffset}°` : `${calibrationOffset}°`}
+                        </span>
+                        {calibrationOffset !== 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setCalibrationOffset(0)}
+                            className="text-[10px] underline text-rose-600 dark:text-rose-400 cursor-pointer"
+                          >
+                            Reset
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <input
+                      type="range"
+                      min="-180"
+                      max="180"
+                      value={calibrationOffset}
+                      onChange={(e) => setCalibrationOffset(Number(e.target.value))}
+                      className="w-full accent-[#4A0E17] dark:accent-amber-500 cursor-pointer"
+                    />
+                  </div>
 
                   <div className="w-full max-w-xs space-y-2">
                     <div className="flex items-center justify-between text-xs">
@@ -1052,9 +1141,60 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
               </div>
             </div>
 
+            {/* Part 1 / Part 2 Sub-Section Tabs for Home Vastu & Office Vastu */}
+            {(propertyMode === 'home' || propertyMode === 'office') && (
+              <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-stone-200/80 dark:bg-stone-900 border border-stone-300 dark:border-stone-800">
+                <button
+                  type="button"
+                  onClick={() => setSubSectionTab('part1')}
+                  className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                    subSectionTab === 'part1'
+                      ? 'bg-[#4A0E17] text-amber-300 shadow-md'
+                      : 'text-stone-700 dark:text-stone-300 hover:bg-white/60 dark:hover:bg-stone-800'
+                  }`}
+                >
+                  {propertyMode === 'home'
+                    ? isHi
+                      ? 'भाग 1 — कमरे और बनावट'
+                      : 'Part 1 — Rooms & Structure'
+                    : isHi
+                    ? 'भाग 1 — केबिन और विभाग'
+                    : 'Part 1 — Cabins & Departments'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSubSectionTab('part2')}
+                  className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                    subSectionTab === 'part2'
+                      ? 'bg-[#4A0E17] text-amber-300 shadow-md'
+                      : 'text-stone-700 dark:text-stone-300 hover:bg-white/60 dark:hover:bg-stone-800'
+                  }`}
+                >
+                  {propertyMode === 'home'
+                    ? isHi
+                      ? 'भाग 2 — मुख्य वस्तुएं व उपकरण'
+                      : 'Part 2 — Objects & Appliances'
+                    : isHi
+                    ? 'भाग 2 — ऑफिस वस्तुएं व उपकरण'
+                    : 'Part 2 — Office Objects & Equipment'}
+                </button>
+              </div>
+            )}
+
             {/* 3-Column Icon Grid */}
             <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
-              {modeItems.map((item) => {
+              {modeItems
+                .filter((item) => {
+                  if (propertyMode === 'home') {
+                    return subSectionTab === 'part2' ? HOME_PART2_IDS.has(item.id) : !HOME_PART2_IDS.has(item.id);
+                  }
+                  if (propertyMode === 'office') {
+                    return subSectionTab === 'part2' ? OFFICE_PART2_IDS.has(item.id) : !OFFICE_PART2_IDS.has(item.id);
+                  }
+                  return true;
+                })
+                .map((item) => {
                 const savedDeg = taggedRecords[item.id];
                 const isTagged = savedDeg !== undefined;
                 const savedDir = isTagged ? get16Direction(savedDeg) : null;

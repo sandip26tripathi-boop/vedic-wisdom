@@ -10,6 +10,34 @@ export { PROPERTY_CATEGORIES };
 
 export type TagItemId = string;
 
+export const HOME_PART2_IDS = new Set<string>([
+  'inverter',
+  'ac',
+  'heater',
+  'gas_stove',
+  'safe',
+  'mirror',
+  'computer',
+  'television',
+  'wall_watch',
+  'dustbin',
+  'medicine_box',
+  'washing_machine',
+  'electric_meter',
+  'pets'
+]);
+
+export const OFFICE_PART2_IDS = new Set<string>([
+  'office_computer',
+  'office_inverter',
+  'office_ac',
+  'office_meter',
+  'office_water',
+  'office_dustbin',
+  'office_watch',
+  'office_weight'
+]);
+
 export interface TagItemMeta {
   id: TagItemId;
   mode: VastuPropertyMode;
@@ -620,8 +648,8 @@ export const ALL_TAG_ITEMS: TagItemMeta[] = [
   {
     id: 'kitchen',
     mode: 'home',
-    nameEn: 'Kitchen / Gas Stove',
-    nameHi: 'रसोई घर / गैस चूल्हा',
+    nameEn: 'Kitchen',
+    nameHi: 'रसोई घर',
     subtitleEn: 'Agni Fire, Health & Prosperity',
     subtitleHi: 'अग्नि तत्व, स्वास्थ्य व समृद्धि',
     icon: 'ChefHat',
@@ -640,6 +668,30 @@ export const ALL_TAG_ITEMS: TagItemMeta[] = [
     idealTipsHi: ['खाना बनाते समय मुख पूर्व की ओर रखें।', 'चूल्हे और सिंक के बीच दूरी रखें।'],
     remedyBaseEn: ['Place a Green Baroda Marble / Granite slab directly under the gas stove.', 'Separate stove and sink with a small wooden divider or green plant.'],
     remedyBaseHi: ['गैस चूल्हे के नीचे हरे रंग का पत्थर (बड़ौदा ग्रीन मार्बल) रखें।', 'चूल्हे व सिंक के बीच छोटा लकड़ी का पार्टीशन रखें।']
+  },
+  {
+    id: 'gas_stove',
+    mode: 'home',
+    nameEn: 'Gas Stove',
+    nameHi: 'गैस चूल्हा (Stove)',
+    subtitleEn: 'Primary Agni Burner Point',
+    subtitleHi: 'मुख्य अग्नि ऊर्जा केंद्र',
+    icon: 'Flame',
+    element: 'Fire',
+    idealZones: ['SE', 'SSE'],
+    neutralZones: ['S', 'ESE', 'NW'],
+    recommendedDirectionEn: 'South-East (Agni - Best), South-South-East',
+    recommendedDirectionHi: 'आग्नेय कोण (SE - सर्वश्रेष्ठ), SSE',
+    auspiciousNoteEn: 'Gas stove in SE (Agni) generates strong financial growth, health, and warm family harmony.',
+    auspiciousNoteHi: 'आग्नेय कोण में गैस चूल्हा उत्तम स्वास्थ्य, समृद्धि और सकारात्मक ऊर्जा देता है।',
+    neutralNoteEn: 'Stove is in a neutral zone; always cook facing East and keep burners clean.',
+    neutralNoteHi: 'गैस चूल्हा सामान्य स्थान पर है; पूर्व की ओर मुख करके पकाएं।',
+    defectNoteEn: 'Gas stove in North-East or North creates Water-Fire conflict affecting peace and wealth.',
+    defectNoteHi: 'ईशान या उत्तर में गैस चूल्हा होने से जल-अग्नि टकराव होता है।',
+    idealTipsEn: ['Keep burners clean and never place directly opposite the kitchen sink.'],
+    idealTipsHi: ['बर्नर साफ रखें और सिंक के ठीक सामने न रखें।'],
+    remedyBaseEn: ['Place a Green Baroda Marble slab directly under the gas stove.', 'Keep a small wooden divider between stove and sink.'],
+    remedyBaseHi: ['चूल्हे के नीचे हरा बड़ौदा मार्बल पत्थर रखें।', 'चूल्हे व सिंक के बीच लकड़ी की पट्टी रखें।']
   },
   {
     id: 'safe',

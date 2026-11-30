@@ -1379,10 +1379,32 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
         )}
 
         {/* =================================================================
-            STEP 3: REPORT + MANDATORY EXPERT ADVICE & TREATMENT SUMMARY
+            STEP 3: REPORT + ANTI-COPY DIAGONAL WATERMARK + EXPERT ADVICE
         ================================================================== */}
         {currentStep === 'step3-report' && reportResult && (
-          <div className="space-y-6">
+          <div
+            onContextMenu={(e) => e.preventDefault()}
+            onCopy={(e) => e.preventDefault()}
+            className="relative overflow-hidden rounded-3xl select-none space-y-6"
+          >
+            {/* Repeating Anti-Copy Diagonal Watermark Overlay */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute inset-0 z-20 overflow-hidden opacity-[0.08]"
+            >
+              <div className="w-[200%] h-[200%] -translate-x-1/4 -translate-y-1/4 -rotate-[35deg] grid grid-cols-3 gap-y-24 gap-x-12 items-center justify-items-center">
+                {Array.from({ length: 30 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="font-serif text-sm sm:text-base font-black tracking-widest text-[#8B4513] dark:text-[#D4AF37] whitespace-nowrap"
+                  >
+                    VEDIC WISDOM • www.vedicwisdom.world
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="relative z-10 space-y-6">
             {/* Score Banner + QR Code */}
             <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#4A0E17] via-[#5C121D] to-[#2B070C] text-white shadow-2xl border border-[#D4AF37]/40">
               <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
@@ -1410,7 +1432,9 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   {reportQrUrl && (
                     <div className="hidden sm:flex flex-col items-center bg-white p-1.5 rounded-xl">
                       <img src={reportQrUrl} alt="Report QR" className="w-20 h-20" />
-                      <span className="text-[8px] font-bold text-[#4A0E17] mt-0.5">SCAN TO VERIFY</span>
+                      <span className="text-[8px] font-bold text-[#4A0E17] mt-0.5">
+                        {isHi ? 'सत्यापन हेतु स्कैन करें' : 'SCAN TO VERIFY'}
+                      </span>
                     </div>
                   )}
                 </div>
@@ -1505,10 +1529,12 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   </div>
                   <div>
                     <h3 className="font-serif text-lg sm:text-xl font-bold text-[#4A0E17] dark:text-amber-300">
-                      {isHi ? 'विशेषज्ञ सलाह एवं उपचार सारांश (Expert Advice)' : 'Expert Advice & Treatment Summary'}
+                      {isHi ? 'विशेषज्ञ सलाह एवं उपचार सारांश' : 'Expert Advice & Treatment Summary'}
                     </h3>
                     <p className="text-xs text-stone-500">
-                      Signed by Sandeep K. Tripathi — Astro-Vastu Researcher & Business Consultant
+                      {isHi
+                        ? 'हस्ताक्षर: संदीप के. त्रिपाठी — एस्ट्रो-वास्तु शोधकर्ता एवं बिज़नेस कंसल्टेंट'
+                        : 'Signed by Sandeep K. Tripathi — Astro-Vastu Researcher & Business Consultant'}
                     </p>
                   </div>
                 </div>
@@ -1594,6 +1620,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   </a>
                 </div>
               </div>
+            </div>
             </div>
           </div>
         )}

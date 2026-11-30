@@ -1657,6 +1657,10 @@ export interface ComprehensiveReportResult {
   evaluatedAt: string;
 }
 
+export function sanitizeReportText(text: string): string {
+  return text.replace(/[\$\*#`]/g, '').replace(/\s{2,}/g, ' ').trim();
+}
+
 function buildExpertAdvice(
   balancedItems: EvaluatedItem[],
   attentionItems: EvaluatedItem[],
@@ -1719,12 +1723,12 @@ function buildExpertAdvice(
   }
 
   return {
-    wellBalancedEn,
-    wellBalancedHi,
-    treatmentNeededEn,
-    treatmentNeededHi,
-    materialsChecklistEn: Array.from(materialsSetEn),
-    materialsChecklistHi: Array.from(materialsSetHi)
+    wellBalancedEn: wellBalancedEn.map(sanitizeReportText),
+    wellBalancedHi: wellBalancedHi.map(sanitizeReportText),
+    treatmentNeededEn: treatmentNeededEn.map(sanitizeReportText),
+    treatmentNeededHi: treatmentNeededHi.map(sanitizeReportText),
+    materialsChecklistEn: Array.from(materialsSetEn).map(sanitizeReportText),
+    materialsChecklistHi: Array.from(materialsSetHi).map(sanitizeReportText)
   };
 }
 

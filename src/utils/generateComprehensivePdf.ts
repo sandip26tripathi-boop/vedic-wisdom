@@ -14,17 +14,20 @@ export async function downloadComprehensiveVastuPdf(
   const margin = 14;
   const contentWidth = pageWidth - margin * 2;
 
-  // Background tint: Sandalwood Cream
-  doc.setFillColor(250, 246, 240);
-  doc.rect(0, 0, pageWidth, pageHeight, 'F');
+  const paintPageBg = () => {
+    doc.setFillColor(250, 246, 240);
+    doc.rect(0, 0, pageWidth, pageHeight, 'F');
+  };
+
+  paintPageBg();
 
   // Header Banner: Deep Maroon (#4A0E17)
   doc.setFillColor(74, 14, 23);
-  doc.rect(0, 0, pageWidth, 32, 'F');
+  doc.rect(0, 0, pageWidth, 34, 'F');
 
   // Sacred Gold Accent Bar
   doc.setFillColor(212, 175, 55);
-  doc.rect(0, 32, pageWidth, 2, 'F');
+  doc.rect(0, 34, pageWidth, 2, 'F');
 
   // Brand Name
   doc.setTextColor(250, 246, 240);
@@ -32,11 +35,19 @@ export async function downloadComprehensiveVastuPdf(
   doc.setFontSize(15);
   doc.text('VEDIC WISDOM — AI VASTU PRO', margin, 13);
 
-  doc.setFontSize(8);
-  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  doc.setFont('helvetica', 'bold');
   doc.setTextColor(243, 229, 171);
-  doc.text('RESIDENTIAL SPATIAL DIAGNOSTIC & ZERO-DEMOLITION REMEDIAL DOSSIER', margin, 19);
-  doc.text('Developed by Sandeep K. Tripathi — Astro-Vastu Researcher & Business Consultant', margin, 25);
+  const modeTitle =
+    report.mode === 'office'
+      ? 'OFFICE & COMMERCIAL VASTU DIAGNOSTIC & ELEMENT BALANCING REPORT'
+      : 'HOME VASTU DIAGNOSTIC & ZERO-DEMOLITION REMEDIAL REPORT';
+  doc.text(modeTitle, margin, 20);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(240, 230, 215);
+  doc.text('Developed by Sandeep K. Tripathi — Astro-Vastu Researcher & Business Consultant', margin, 26);
 
   // Top Right Meta Info
   const dateStr = new Date().toLocaleDateString('en-IN', {
@@ -48,10 +59,10 @@ export async function downloadComprehensiveVastuPdf(
   doc.setTextColor(212, 175, 55);
   doc.text(`Report ID: ${report.reportId}`, pageWidth - margin, 13, { align: 'right' });
   doc.setTextColor(250, 246, 240);
-  doc.text(`Date: ${dateStr}`, pageWidth - margin, 19, { align: 'right' });
-  doc.text('WhatsApp: +91 9039757766', pageWidth - margin, 25, { align: 'right' });
+  doc.text(`Date: ${dateStr}`, pageWidth - margin, 20, { align: 'right' });
+  doc.text('WhatsApp: +91 9039757766', pageWidth - margin, 26, { align: 'right' });
 
-  let y = 40;
+  let y = 42;
 
   // Top Score Summary Box
   doc.setFillColor(255, 255, 255);
@@ -68,181 +79,130 @@ export async function downloadComprehensiveVastuPdf(
   doc.text(`${report.overallScore}/100`, margin + 23, y + 18, { align: 'center' });
   doc.setFontSize(7);
   doc.setTextColor(243, 229, 171);
-  doc.text('VASTU SCORE', margin + 23, y + 25, { align: 'center' });
+  doc.text(report.mode === 'office' ? 'OFFICE SCORE' : 'HOME SCORE', margin + 23, y + 25, { align: 'center' });
 
-  // Summary Text
+  // Summary Text (use English for crisp jsPDF vector font compatibility)
   doc.setTextColor(74, 14, 23);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12);
-  doc.text(isHi ? report.gradeHi : report.gradeEn, margin + 48, y + 13);
+  doc.text(report.gradeEn, margin + 48, y + 12);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
-  doc.setTextColor(80, 80, 80);
-  const summaryLines = doc.splitTextToSize(isHi ? report.summaryHi : report.summaryEn, contentWidth - 52);
-  doc.text(summaryLines, margin + 48, y + 19);
+  doc.setTextColor(70, 70, 70);
+  const summaryLines = doc.splitTextToSize(report.summaryEn, contentWidth - 52);
+  doc.text(summaryLines, margin + 48, y + 18);
 
-  // Metrics Bar
   doc.setFontSize(7.5);
   doc.setTextColor(120, 100, 70);
   doc.text(
-    `Total Evaluated: ${report.totalTagged}  |  Rooms: ${report.roomsCount}  |  Structure: ${report.structureCount}  |  Objects/Appliances: ${report.objectsCount}`,
+    `Evaluated: ${report.totalTagged} Zones  |  Auspicious: ${report.balancedItems.length}  |  Neutral: ${report.attentionItems.length}  |  Inauspicious: ${report.defectItems.length}`,
     margin + 48,
     y + 32
   );
 
   y += 43;
 
-  // --- SECTION 1: BALANCED ELEMENTS (GREEN) ---
-  doc.setFillColor(236, 253, 245);
-  doc.setDrawColor(167, 243, 208);
-  doc.roundedRect(margin, y, contentWidth, 7.5, 2, 2, 'FD');
-  doc.setTextColor(6, 95, 70);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9.5);
-  doc.text(
-    isHi
-      ? `[✓] संतुलित एवं शुभ स्थान (Balanced - ${report.balancedItems.length} मदें)`
-      : `[✓] BALANCED & AUSPICIOUS ELEMENTS (${report.balancedItems.length} Items)`,
-    margin + 4,
-    y + 5
-  );
+  // Helper to render any item card
+  const allItems = [
+    ...report.balancedItems,
+    ...report.attentionItems,
+    ...report.defectItems
+  ];
 
-  y += 11;
+  for (const item of allItems) {
+    const isBalanced = item.status === 'balanced';
+    const isNeutral = item.status === 'needs_attention';
+    const statusLabel = isBalanced
+      ? 'AUSPICIOUS (Shubh)'
+      : isNeutral
+      ? 'NEUTRAL (Samanya)'
+      : 'INAUSPICIOUS (Ashubh)';
 
-  if (report.balancedItems.length === 0) {
-    doc.setFont('helvetica', 'italic');
-    doc.setFontSize(7.5);
-    doc.setTextColor(100, 100, 100);
-    doc.text('No balanced items recorded.', margin + 4, y + 4);
-    y += 8;
-  } else {
-    for (const item of report.balancedItems) {
-      if (y > 260) {
-        doc.addPage();
-        doc.setFillColor(250, 246, 240);
-        doc.rect(0, 0, pageWidth, pageHeight, 'F');
-        y = 16;
-      }
+    const remedies = item.remediesEn;
+    const diagLines = doc.splitTextToSize(item.diagnosticEn, contentWidth - 10);
+    const cardHeight = 25 + diagLines.length * 3.8 + remedies.length * 4.2;
 
-      doc.setFillColor(255, 255, 255);
-      doc.setDrawColor(200, 235, 215);
-      doc.roundedRect(margin, y, contentWidth, 16, 2, 2, 'FD');
-
-      doc.setTextColor(16, 120, 70);
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8.5);
-      const padaNote = item.padaInfo ? ` [Pada: ${item.padaInfo.code} - ${item.padaInfo.nameEn}]` : '';
-      doc.text(
-        `• ${isHi ? item.nameHi : item.nameEn} : ${isHi ? item.directionNameHi : item.directionNameEn} (${Math.round(item.degrees)}°)${padaNote}`,
-        margin + 4,
-        y + 5
-      );
-
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(7.2);
-      doc.setTextColor(60, 60, 60);
-      const descLines = doc.splitTextToSize(isHi ? item.diagnosticHi : item.diagnosticEn, contentWidth - 8);
-      doc.text(descLines, margin + 4, y + 10);
-
-      y += 19;
+    if (y + cardHeight > 270) {
+      doc.addPage();
+      paintPageBg();
+      y = 16;
     }
-  }
 
-  y += 3;
+    // Card Background & Border
+    doc.setFillColor(255, 255, 255);
+    if (isBalanced) {
+      doc.setDrawColor(167, 243, 208);
+    } else if (isNeutral) {
+      doc.setDrawColor(252, 211, 77);
+    } else {
+      doc.setDrawColor(254, 202, 202);
+    }
+    doc.roundedRect(margin, y, contentWidth, cardHeight, 2.5, 2.5, 'FD');
 
-  // --- SECTION 2: DEFECTS & ZERO-DEMOLITION REMEDIES (RED / AMBER) ---
-  const problemItems = [...report.defectItems, ...report.attentionItems];
+    // Top Header Row
+    if (isBalanced) {
+      doc.setTextColor(6, 95, 70);
+    } else if (isNeutral) {
+      doc.setTextColor(180, 83, 9);
+    } else {
+      doc.setTextColor(185, 28, 28);
+    }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
 
-  if (y > 230) {
-    doc.addPage();
-    doc.setFillColor(250, 246, 240);
-    doc.rect(0, 0, pageWidth, pageHeight, 'F');
-    y = 16;
-  }
-
-  doc.setFillColor(254, 242, 242);
-  doc.setDrawColor(254, 202, 202);
-  doc.roundedRect(margin, y, contentWidth, 7.5, 2, 2, 'FD');
-  doc.setTextColor(153, 27, 27);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9.5);
-  doc.text(
-    isHi
-      ? `[!] सुधार की आवश्यकता एवं बिना-तोड़फोड़ उपाय (${problemItems.length} मदें)`
-      : `[!] SUBOPTIMAL ZONES & ZERO-DEMOLITION REMEDIES (${problemItems.length} Items)`,
-    margin + 4,
-    y + 5
-  );
-
-  y += 11;
-
-  if (problemItems.length === 0) {
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.setTextColor(6, 95, 70);
+    const padaNote = item.padaInfo ? ` [Pada: ${item.padaInfo.code} - ${item.padaInfo.devtaName}]` : '';
     doc.text(
-      isHi
-        ? 'उत्तम! आपके द्वारा दर्ज किए गए सभी कमरे व उपकरण शुभ दिशाओं में संरेखित हैं।'
-        : 'Superb! All mapped rooms, structures, and appliances are in positive zones.',
+      `${item.nameEn} — ${item.directionNameEn} (${Math.round(item.degrees)}°)${padaNote}`,
       margin + 4,
-      y + 4
+      y + 6
     );
-    y += 10;
-  } else {
-    for (const item of problemItems) {
-      const remedies = isHi ? item.remediesHi : item.remediesEn;
-      const cardHeight = 22 + remedies.length * 5.5;
 
-      if (y + cardHeight > 268) {
-        doc.addPage();
-        doc.setFillColor(250, 246, 240);
-        doc.rect(0, 0, pageWidth, pageHeight, 'F');
-        y = 16;
-      }
+    doc.setFontSize(7.5);
+    doc.text(statusLabel, pageWidth - margin - 4, y + 6, { align: 'right' });
 
-      doc.setFillColor(255, 255, 255);
-      doc.setDrawColor(item.status === 'defect' ? 254 : 252, item.status === 'defect' ? 202 : 211, item.status === 'defect' ? 202 : 77);
-      doc.roundedRect(margin, y, contentWidth, cardHeight, 2, 2, 'FD');
+    // Panchtatva / Color / Metal Strip line
+    let curY = y + 11.5;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7);
+    doc.setTextColor(74, 14, 23);
+    doc.text(
+      `Panchtatva: ${item.panchtatvaConflictEn}  |  Color: ${item.colorBalancingEn}`,
+      margin + 4,
+      curY
+    );
+    curY += 4.2;
+    doc.text(`Metal Strip Remedy: ${item.metalStripEn}`, margin + 4, curY);
 
-      // Title
-      doc.setTextColor(item.status === 'defect' ? 185 : 180, item.status === 'defect' ? 28 : 83, item.status === 'defect' ? 28 : 9);
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8.5);
-      const padaNote = item.padaInfo ? ` [Pada: ${item.padaInfo.code} - ${item.padaInfo.nameEn}]` : '';
-      doc.text(
-        `• ${isHi ? item.nameHi : item.nameEn} : ${isHi ? item.directionNameHi : item.directionNameEn} (${Math.round(item.degrees)}°)${padaNote}`,
-        margin + 4,
-        y + 5.5
-      );
+    // Diagnostic Description
+    curY += 4.5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.2);
+    doc.setTextColor(65, 65, 65);
+    doc.text(diagLines, margin + 4, curY);
+    curY += diagLines.length * 3.8 + 1.5;
 
-      // Diagnostic
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(7.2);
-      doc.setTextColor(70, 70, 70);
-      const diagLines = doc.splitTextToSize(isHi ? item.diagnosticHi : item.diagnosticEn, contentWidth - 8);
-      doc.text(diagLines, margin + 4, y + 10.5);
+    // Zero-Demolition Remedies
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7);
+    doc.setTextColor(74, 14, 23);
+    doc.text(
+      isBalanced ? 'Best Practices:' : 'Zero-Demolition Steps:',
+      margin + 4,
+      curY
+    );
+    curY += 3.8;
 
-      // Remedies header
-      let remY = y + 16;
-      doc.setTextColor(74, 14, 23);
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(7.3);
-      doc.text(isHi ? 'सरल बिना-तोड़फोड़ उपाय (Zero-Demolition Steps):' : 'Zero-Demolition Steps:', margin + 4, remY);
-
-      remY += 4.5;
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(6.8);
-      doc.setTextColor(50, 50, 50);
-
-      for (const rem of remedies) {
-        const remLines = doc.splitTextToSize(`✓ ${rem}`, contentWidth - 10);
-        doc.text(remLines, margin + 6, remY);
-        remY += remLines.length * 3.8;
-      }
-
-      y += cardHeight + 3.5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.8);
+    doc.setTextColor(50, 50, 50);
+    for (const rem of remedies) {
+      const remLines = doc.splitTextToSize(`• ${rem}`, contentWidth - 10);
+      doc.text(remLines, margin + 6, curY);
+      curY += remLines.length * 3.8;
     }
+
+    y += cardHeight + 3.5;
   }
 
   // --- FOOTER ON FINAL PAGE ---
@@ -269,11 +229,13 @@ export async function downloadComprehensiveVastuPdf(
     { align: 'center' }
   );
   doc.text(
-    'Statutory Disclaimer: Traditional cultural knowledge system; not scientifically proven. Does not substitute for licensed civil engineering or architectural advice.',
+    isHi
+      ? 'Statutory Disclaimer: Traditional cultural knowledge system; not scientifically proven or architectural/legal advice.'
+      : 'Statutory Disclaimer: Traditional cultural knowledge system; not scientifically proven. Does not substitute for licensed civil engineering or architectural advice.',
     pageWidth / 2,
     footerY + 14.5,
     { align: 'center' }
   );
 
-  doc.save(`Vedic-Wisdom-Vastu-Report-${report.reportId}.pdf`);
+  doc.save(`Vedic-Wisdom-${report.mode === 'office' ? 'Office' : 'Home'}-Vastu-${report.reportId}.pdf`);
 }

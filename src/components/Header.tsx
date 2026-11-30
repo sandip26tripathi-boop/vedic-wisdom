@@ -174,9 +174,9 @@ export const Header: React.FC<HeaderProps> = ({
                   onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
                   className="flex items-center space-x-2 p-1.5 sm:px-3 sm:py-1.5 rounded-full border border-[#D4AF37]/50 bg-stone-100 dark:bg-stone-800/90 hover:border-[#D4AF37] transition-all cursor-pointer"
                 >
-                  {user.photoURL ? (
+                  {user.avatar ? (
                     <img 
-                      src={user.photoURL} 
+                      src={user.avatar} 
                       alt={user.name || 'User'} 
                       className="w-6 h-6 rounded-full object-cover border border-amber-500" 
                     />

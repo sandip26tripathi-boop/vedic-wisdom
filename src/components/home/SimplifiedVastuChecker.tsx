@@ -105,6 +105,10 @@ const VastuEnergyAuraScanner = lazy(() =>
   import('./VastuEnergyAuraScanner').then((m) => ({ default: m.VastuEnergyAuraScanner }))
 );
 
+const FloorPlanVastuAnalyzer = lazy(() =>
+  import('./FloorPlanVastuAnalyzer').then((m) => ({ default: m.FloorPlanVastuAnalyzer }))
+);
+
 interface SimplifiedVastuCheckerProps {
   currentLang: Language;
   onOpenBooking?: (service?: string) => void;
@@ -186,8 +190,9 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
   const isHi = currentLang === 'hi';
   const { user } = useAuth();
 
-  // Property Mode across 12 Categories
+  // Property Mode across 12 Categories & Primary Analysis Mode (Mode A: Compass vs Mode B: Floor Plan)
   const [propertyMode, setPropertyMode] = useState<VastuPropertyMode>('home');
+  const [analysisMode, setAnalysisMode] = useState<'walk' | 'floorplan'>('walk');
   const [subSectionTab, setSubSectionTab] = useState<'part1' | 'part2' | 'scanner'>('part1');
 
   // Wizard Step: 'hero' | 'more-sections' | 'step1-lock' | 'step2-walk' | 'step3-report'
@@ -435,8 +440,15 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
     }));
   };
 
-  const handleGenerateReport = async () => {
-    const report = generateComprehensiveVastuReport(taggedRecords, propertyMode, energyReadings);
+  const handleGenerateReport = async (
+    overrideRecords?: Partial<Record<TagItemId, number>>,
+    floorPlanImageUrl?: string
+  ) => {
+    const recordsToUse = overrideRecords || taggedRecords;
+    if (overrideRecords) {
+      setTaggedRecords(overrideRecords);
+    }
+    const report = generateComprehensiveVastuReport(recordsToUse, propertyMode, energyReadings, floorPlanImageUrl);
     setReportResult(report);
     setCurrentStep('step3-report');
     setIsSavedToCloud(false);
@@ -856,9 +868,62 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
         )}
 
         {/* =================================================================
+            TWO PRIMARY WAYS TO CHECK VASTU (MODE A: COMPASS | MODE B: FLOOR PLAN)
+        ================================================================== */}
+        {(currentStep === 'step1-lock' || currentStep === 'step2-walk') && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-stone-200/80 dark:bg-stone-900 border border-stone-300 dark:border-stone-800">
+            <button
+              type="button"
+              onClick={() => setAnalysisMode('walk')}
+              className={`py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                analysisMode === 'walk'
+                  ? 'bg-[#4A0E17] text-amber-300 shadow-md'
+                  : 'text-stone-700 dark:text-stone-300 hover:bg-white/60 dark:hover:bg-stone-800'
+              }`}
+            >
+              <Compass className="w-4 h-4 shrink-0" />
+              <span>{isHi ? 'तरीका 1: लाइव वॉक व टैप कंपास' : 'Mode A: Live Walk & Tap Compass'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setAnalysisMode('floorplan')}
+              className={`py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                analysisMode === 'floorplan'
+                  ? 'bg-[#4A0E17] text-amber-300 shadow-md'
+                  : 'text-stone-700 dark:text-stone-300 hover:bg-white/60 dark:hover:bg-stone-800'
+              }`}
+            >
+              <Layers className="w-4 h-4 shrink-0" />
+              <span>{isHi ? 'तरीका 2: नक्शा / फ्लोर प्लान अपलोड (JPG/PDF)' : 'Mode B: Upload Map / Floor Plan (JPG/PNG/PDF)'}</span>
+            </button>
+          </div>
+        )}
+
+        {/* MODE B: INTERACTIVE FLOOR PLAN ANALYZER */}
+        {(currentStep === 'step1-lock' || currentStep === 'step2-walk') && analysisMode === 'floorplan' && (
+          <Suspense
+            fallback={
+              <div className="py-16 flex justify-center">
+                <div className="w-8 h-8 rounded-full border-2 border-[#4A0E17] border-t-transparent animate-spin" />
+              </div>
+            }
+          >
+            <FloorPlanVastuAnalyzer
+              currentLang={currentLang}
+              propertyMode={propertyMode}
+              modeItems={modeItems}
+              onGenerateFloorPlanReport={(taggedMap, annotatedImageUrl) => {
+                handleGenerateReport(taggedMap, annotatedImageUrl);
+              }}
+            />
+          </Suspense>
+        )}
+
+        {/* =================================================================
             STEP 1: 3-MODE ZERO-DEFLECTION DIRECTION LOCK
         ================================================================== */}
-        {currentStep === 'step1-lock' && (
+        {currentStep === 'step1-lock' && analysisMode === 'walk' && (
           <div className="p-5 sm:p-8 rounded-3xl bg-white dark:bg-[#1A1816] border border-[#EAE0D2] dark:border-stone-800 shadow-xl space-y-6">
             <div className="text-center space-y-2">
               <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-xs font-bold text-[#4A0E17] dark:text-amber-300">
@@ -1118,7 +1183,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
         {/* =================================================================
             STEP 2: WALK & TAP 3-COLUMN ICON GRID
         ================================================================== */}
-        {currentStep === 'step2-walk' && (
+        {currentStep === 'step2-walk' && analysisMode === 'walk' && (
           <div className="space-y-5">
             {/* Sticky Ultra-Stable Compass Bar */}
             <div className="sticky top-20 z-30 p-4 rounded-2xl bg-gradient-to-r from-[#4A0E17] via-[#5A111C] to-[#3A0A11] text-white shadow-xl border border-[#D4AF37]/40 space-y-3">
@@ -1407,7 +1472,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             <div className="pt-4 flex flex-col sm:flex-row gap-3">
               <button
                 type="button"
-                onClick={handleGenerateReport}
+                onClick={() => handleGenerateReport()}
                 disabled={taggedCountForMode === 0}
                 className="flex-1 py-4 px-6 rounded-2xl bg-gradient-to-r from-[#4A0E17] to-[#781827] text-white font-bold text-base shadow-xl hover:shadow-2xl transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
               >
@@ -1537,6 +1602,25 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 </div>
               )}
             </div>
+
+            {/* Annotated Floor Plan Preview (when generated from Mode B) */}
+            {reportResult.floorPlanImageUrl && (
+              <div className="p-4 rounded-3xl bg-white dark:bg-[#1A1816] border border-[#EAE0D2] dark:border-stone-800 shadow-lg space-y-2.5">
+                <div className="text-xs sm:text-sm font-bold text-[#4A0E17] dark:text-amber-300 flex items-center gap-2">
+                  <Layers className="w-4 h-4" />
+                  <span>
+                    {isHi
+                      ? '16-ज़ोन वास्तु चक्र एवं पिन किया गया फ्लोर प्लान'
+                      : 'Annotated Floor Plan with 16-Zone Vastu Grid & Color Pins'}
+                  </span>
+                </div>
+                <img
+                  src={reportResult.floorPlanImageUrl}
+                  alt="Annotated Vastu Floor Plan"
+                  className="w-full max-h-[420px] object-contain rounded-2xl border border-stone-200 dark:border-stone-800 bg-white"
+                />
+              </div>
+            )}
 
             {/* Inauspicious & Neutral Section */}
             {(reportResult.defectItems.length > 0 || reportResult.attentionItems.length > 0) && (
@@ -1729,7 +1813,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
 
           <button
             type="button"
-            onClick={handleGenerateReport}
+            onClick={() => handleGenerateReport()}
             disabled={taggedCountForMode === 0}
             className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-colors disabled:opacity-40 ${
               currentStep === 'step3-report' ? 'bg-emerald-700 text-white' : 'text-stone-600 dark:text-stone-400'

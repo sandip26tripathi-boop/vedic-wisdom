@@ -164,6 +164,15 @@ async function generateHindiPdfWithDevanagari(
         }
       </div>
 
+      ${
+        report.floorPlanImageUrl
+          ? `<div style="background:#FFFFFF;border:1.5px solid #DED2C3;border-radius:12px;padding:10px;margin-bottom:14px;text-align:center;">
+              <div style="font-size:12px;font-weight:800;color:#4A0E17;margin-bottom:6px;">16-ज़ोन वास्तु चक्र एवं पिन किया गया फ्लोर प्लान</div>
+              <img src="${report.floorPlanImageUrl}" style="max-width:100%;max-height:360px;object-fit:contain;border-radius:8px;border:1px solid #E5E7EB;" />
+            </div>`
+          : ''
+      }
+
       ${itemsHtml}
 
       <div style="background:#FFFFFF;border:2px solid #4A0E17;border-radius:12px;padding:16px;margin-top:14px;">
@@ -363,6 +372,32 @@ export async function downloadComprehensiveVastuPdf(
   );
 
   y += 43;
+
+  if (report.floorPlanImageUrl) {
+    try {
+      const imgProps = doc.getImageProperties(report.floorPlanImageUrl);
+      const maxImgW = contentWidth;
+      const maxImgH = 92;
+      const ratio = Math.min(maxImgW / imgProps.width, maxImgH / imgProps.height);
+      const drawW = imgProps.width * ratio;
+      const drawH = imgProps.height * ratio;
+      const drawX = margin + (contentWidth - drawW) / 2;
+
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(220, 210, 195);
+      doc.roundedRect(margin, y, contentWidth, drawH + 10, 3, 3, 'FD');
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(74, 14, 23);
+      doc.text('ANNOTATED 16-ZONE VASTU FLOOR PLAN', margin + 4, y + 5.5);
+
+      doc.addImage(report.floorPlanImageUrl, 'JPEG', drawX, y + 7.5, drawW, drawH);
+      y += drawH + 14;
+    } catch {
+      // skip if invalid image
+    }
+  }
 
   const allItems = [...report.balancedItems, ...report.attentionItems, ...report.defectItems];
 

@@ -1728,6 +1728,7 @@ export interface ComprehensiveReportResult {
   attentionItems: EvaluatedItem[];
   defectItems: EvaluatedItem[];
   expertAdvice: ExpertAdviceSummary;
+  floorPlanImageUrl?: string;
   totalTagged: number;
   evaluatedAt: string;
 }
@@ -1819,7 +1820,8 @@ function buildExpertAdvice(
 export function generateComprehensiveVastuReport(
   taggedRecord: Partial<Record<TagItemId, number>>,
   mode: VastuPropertyMode = 'home',
-  energyReadings: Partial<Record<TagItemId, ZoneEnergyReading>> = {}
+  energyReadings: Partial<Record<TagItemId, ZoneEnergyReading>> = {},
+  floorPlanImageUrl?: string
 ): ComprehensiveReportResult {
   const combinedKeys = Array.from(
     new Set([...Object.keys(taggedRecord), ...Object.keys(energyReadings)])
@@ -1919,6 +1921,7 @@ export function generateComprehensiveVastuReport(
     attentionItems,
     defectItems,
     expertAdvice,
+    floorPlanImageUrl,
     totalTagged: evaluated.length,
     evaluatedAt
   };

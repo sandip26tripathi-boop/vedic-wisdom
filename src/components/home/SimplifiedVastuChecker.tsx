@@ -109,6 +109,9 @@ const VastuEnergyAuraScanner = lazy(() =>
 const FloorPlanVastuAnalyzer = lazy(() =>
   import('./FloorPlanVastuAnalyzer').then((m) => ({ default: m.FloorPlanVastuAnalyzer }))
 );
+import { DailyVastuTipCard } from './DailyVastuTipCard.tsx';
+
+const UNLOCKED_MODES = new Set<VastuPropertyMode>(['home', 'office']);
 
 interface SimplifiedVastuCheckerProps {
   currentLang: Language;
@@ -198,6 +201,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
 
   // Wizard Step: 'hero' | 'more-sections' | 'step1-lock' | 'step2-walk' | 'step3-report'
   const [currentStep, setCurrentStep] = useState<'hero' | 'more-sections' | 'step1-lock' | 'step2-walk' | 'step3-report'>('hero');
+  const [lockedModuleNotice, setLockedModuleNotice] = useState<{ nameEn: string; nameHi: string } | null>(null);
 
   // 3 Reliable Direction Lock Modes: 'quick' | 'compass' | 'satellite'
   const [lockMode, setLockMode] = useState<'quick' | 'compass' | 'satellite'>('quick');
@@ -372,6 +376,15 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
   };
 
   const handleStartVastuCheck = (mode?: VastuPropertyMode) => {
+    if (mode && !UNLOCKED_MODES.has(mode)) {
+      const meta = PROPERTY_CATEGORIES.find((c) => c.id === mode);
+      setLockedModuleNotice({
+        nameEn: meta?.nameEn || mode,
+        nameHi: meta?.nameHi || mode
+      });
+      return;
+    }
+    setLockedModuleNotice(null);
     if (mode) setPropertyMode(mode);
     setSubSectionTab('part1');
     setCurrentStep('step1-lock');
@@ -379,6 +392,15 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
   };
 
   const handleSwitchMode = (mode: VastuPropertyMode) => {
+    if (!UNLOCKED_MODES.has(mode)) {
+      const meta = PROPERTY_CATEGORIES.find((c) => c.id === mode);
+      setLockedModuleNotice({
+        nameEn: meta?.nameEn || mode,
+        nameHi: meta?.nameHi || mode
+      });
+      return;
+    }
+    setLockedModuleNotice(null);
     setPropertyMode(mode);
     setSubSectionTab('part1');
     if (currentStep === 'hero' || currentStep === 'more-sections' || currentStep === 'step3-report') {
@@ -778,16 +800,16 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                         {isHi ? cat.itemCountLabelHi : cat.itemCountLabelEn}
                       </span>
                     </div>
-                    <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#1E1B18] dark:text-white">
+                    <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#1A1715] dark:text-[#F7F2EA]">
                       {isHi ? cat.nameHi : cat.nameEn}
                     </h2>
-                    <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-1.5">
+                    <p className="text-[16px] sm:text-[17px] leading-[1.6] text-[#1A1715]/85 dark:text-[#F7F2EA]/85 mt-2">
                       {isHi ? cat.descHi : cat.descEn}
                     </p>
                   </div>
-                  <div className="mt-5 inline-flex items-center text-xs sm:text-sm font-extrabold text-[#4A0E17] dark:text-amber-400 group-hover:translate-x-1 transition-transform">
+                  <div className="mt-5 min-h-[48px] inline-flex items-center text-[17px] font-extrabold text-[#4A0E17] dark:text-[#E8C872] group-hover:translate-x-1 transition-transform">
                     <span>{isHi ? 'जांच शुरू करें' : 'Start Vastu Check'}</span>
-                    <ArrowRight className="w-4 h-4 ml-1.5" />
+                    <ArrowRight className="w-5 h-5 ml-2" />
                   </div>
                 </button>
               ))}
@@ -798,75 +820,131 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
               <button
                 type="button"
                 onClick={() => {
+                  setLockedModuleNotice(null);
                   setCurrentStep('more-sections');
                   setTimeout(scrollToChecker, 60);
                 }}
-                className="inline-flex items-center space-x-2 px-6 py-3 rounded-full bg-white dark:bg-[#1A1816] border-2 border-[#4A0E17]/30 dark:border-amber-500/40 text-xs sm:text-sm font-bold text-[#4A0E17] dark:text-amber-300 shadow-sm hover:shadow-md hover:border-[#4A0E17] transition-all cursor-pointer"
+                className="min-h-[48px] inline-flex items-center space-x-2 px-6 py-3 rounded-full bg-white dark:bg-[#1A1816] border-2 border-[#D4AF37]/60 dark:border-[#D4AF37]/50 text-[16px] sm:text-[17px] font-bold text-[#4A0E17] dark:text-[#E8C872] shadow-sm hover:shadow-md hover:border-[#4A0E17] transition-all cursor-pointer"
               >
-                <Layers className="w-4 h-4" />
+                <Layers className="w-5 h-5 shrink-0" />
                 <span>
                   {isHi
-                    ? 'अन्य वास्तु क्षेत्र (दुकान, प्लॉट, अस्पताल, फैक्ट्री, होटल...)'
-                    : 'More Vastu Sections (Shop, Plot, Hospital, Factory, Hotel...)'}
+                    ? 'अन्य वास्तु क्षेत्र (दुकान, प्लॉट, अस्पताल, फैक्ट्री...)'
+                    : 'More Vastu Sections (Shop, Plot, Hospital, Factory...)'}
                 </span>
-                <ArrowRight className="w-4 h-4" />
+                <Lock className="w-4 h-4 text-[#B45309] dark:text-[#D4AF37] shrink-0" />
               </button>
             </div>
+
+            {/* Daily Morning Vastu Wisdom & Auspicious Tip Engine */}
+            <DailyVastuTipCard currentLang={currentLang} />
           </div>
         )}
 
         {/* =================================================================
-            SEPARATE "MORE VASTU SECTIONS" VIEW (10 SPECIALIZED CATEGORIES)
+            SEPARATE "MORE VASTU SECTIONS" VIEW (LOCKED FOR NEXT RELEASE)
         ================================================================== */}
         {currentStep === 'more-sections' && (
           <div className="space-y-6 py-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#1E1B18] dark:text-white">
-                  {isHi ? 'अन्य वास्तु क्षेत्र (10 विशेष श्रेणियां)' : 'More Vastu Sections (10 Specialized Types)'}
+                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#1A1715] dark:text-[#F7F2EA]">
+                  {isHi ? 'अन्य वास्तु क्षेत्र (आगामी संस्करण)' : 'More Vastu Sections (Upcoming Release)'}
                 </h2>
-                <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+                <p className="text-[16px] sm:text-[17px] leading-[1.6] text-stone-700 dark:text-stone-300 mt-1">
                   {isHi
-                    ? 'व्यावसायिक, औद्योगिक, स्वास्थ्य, शिक्षा या कृषि प्रॉपर्टी चुनें।'
-                    : 'Select any commercial, industrial, medical, educational, or land property type.'}
+                    ? 'ये विशेष मॉड्यूल अगले अपडेट में अनलॉक किए जाएंगे। अभी होम वास्तु और ऑफिस वास्तु 100% सक्रिय हैं।'
+                    : 'These specialized modules are locked for our upcoming release. Home Vastu and Office Vastu are 100% active right now.'}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => setCurrentStep('hero')}
-                className="px-4 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#1A1816] text-xs font-bold text-[#4A0E17] dark:text-amber-300 cursor-pointer hover:bg-stone-100 dark:hover:bg-stone-800"
+                onClick={() => {
+                  setLockedModuleNotice(null);
+                  setCurrentStep('hero');
+                }}
+                className="min-h-[48px] px-5 py-2.5 rounded-xl border-2 border-[#D4AF37]/50 bg-white dark:bg-[#1A1816] text-[16px] font-bold text-[#4A0E17] dark:text-[#E8C872] cursor-pointer hover:bg-stone-100 dark:hover:bg-stone-800"
               >
                 {isHi ? '← होम / ऑफिस पर वापस जाएं' : '← Back to Home & Office'}
               </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-left">
+            {/* Polite Notice Banner when a Locked Module is Clicked */}
+            {lockedModuleNotice && (
+              <div
+                role="status"
+                className="p-5 rounded-3xl bg-gradient-to-r from-[#4A0E17]/10 via-[#D4AF37]/15 to-[#4A0E17]/10 dark:from-[#2E0A11] dark:to-[#1A1816] border-2 border-[#D4AF37] shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-left"
+              >
+                <div className="flex items-start gap-3.5">
+                  <div className="p-2.5 rounded-2xl bg-[#D4AF37]/20 text-[#B45309] dark:text-[#E8C872] shrink-0">
+                    <Lock className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h3 className="font-serif text-lg font-bold text-[#1A1715] dark:text-[#F7F2EA]">
+                      {isHi
+                        ? `${lockedModuleNotice.nameHi} — अगले संस्करण में उपलब्ध`
+                        : `${lockedModuleNotice.nameEn} — Available in Next Release`}
+                    </h3>
+                    <p className="text-[16px] leading-[1.55] text-[#1A1715]/85 dark:text-[#F7F2EA]/85 mt-1">
+                      {isHi
+                        ? 'यह विशेष वास्तु मॉड्यूल आगामी अपडेट के लिए लॉक है। तब तक आप हमारे 100% सक्रिय होम वास्तु या ऑफिस वास्तु चेकर का उपयोग कर सकते हैं।'
+                        : 'This specialized module is currently locked for upcoming updates. In the meantime, you can use our 100% active Home Vastu or Office Vastu analyzer.'}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleStartVastuCheck('home')}
+                    className="min-h-[48px] px-4 py-2 rounded-xl bg-[#4A0E17] text-[#F9F5EE] text-[15px] font-bold cursor-pointer hover:bg-[#5E131E]"
+                  >
+                    {isHi ? 'होम वास्तु जांचें' : 'Check Home Vastu'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleStartVastuCheck('office')}
+                    className="min-h-[48px] px-4 py-2 rounded-xl border border-[#D4AF37] bg-white dark:bg-stone-900 text-[#4A0E17] dark:text-[#E8C872] text-[15px] font-bold cursor-pointer"
+                  >
+                    {isHi ? 'ऑफिस वास्तु' : 'Office Vastu'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 text-left">
               {secondaryCategories.map((cat) => (
                 <button
                   key={cat.id}
                   type="button"
-                  onClick={() => handleStartVastuCheck(cat.id)}
-                  className="p-4 rounded-2xl bg-white dark:bg-[#1A1816] border-2 border-[#EAE0D2] dark:border-stone-800 hover:border-[#4A0E17] dark:hover:border-amber-400 shadow-sm hover:shadow-lg transition-all cursor-pointer flex flex-col justify-between active:scale-95"
+                  onClick={() =>
+                    setLockedModuleNotice({
+                      nameEn: cat.nameEn,
+                      nameHi: cat.nameHi
+                    })
+                  }
+                  aria-label={`${isHi ? cat.nameHi : cat.nameEn} — ${isHi ? 'अगले संस्करण में उपलब्ध' : 'Available in Next Release'}`}
+                  className="p-5 rounded-2xl bg-white/75 dark:bg-[#1A1816]/80 border-2 border-[#D4AF37]/30 dark:border-stone-800 hover:border-[#D4AF37] shadow-sm transition-all cursor-pointer flex flex-col justify-between opacity-90 hover:opacity-100"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-2.5">
-                      <div className="p-2 rounded-xl bg-[#FAF6F0] dark:bg-stone-800 text-[#4A0E17] dark:text-amber-300">
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <div className="p-2.5 rounded-xl bg-[#FAF6F0] dark:bg-stone-800 text-[#8B6F21] dark:text-[#D4AF37]">
                         {renderIcon(cat.icon, 'w-5 h-5')}
                       </div>
-                      <span className="text-[10px] font-bold text-stone-500">
-                        {isHi ? cat.itemCountLabelHi : cat.itemCountLabelEn}
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100/90 dark:bg-amber-950/70 border border-[#D4AF37]/50 text-[11px] font-bold text-[#7A5608] dark:text-[#E8C872]">
+                        <Lock className="w-3 h-3 shrink-0" />
+                        <span>{isHi ? 'अगले संस्करण में' : 'Next Release'}</span>
                       </span>
                     </div>
-                    <div className="font-serif text-sm font-bold text-[#1E1B18] dark:text-white">
+                    <div className="font-serif text-[18px] font-bold text-[#1A1715] dark:text-[#F7F2EA]">
                       {isHi ? cat.nameHi : cat.nameEn}
                     </div>
-                    <div className="text-[11px] text-stone-500 dark:text-stone-400 mt-1 line-clamp-2">
+                    <div className="text-[14px] leading-[1.5] text-stone-600 dark:text-stone-400 mt-1.5 line-clamp-2">
                       {isHi ? cat.descHi : cat.descEn}
                     </div>
                   </div>
-                  <div className="mt-3 text-[11px] font-extrabold text-[#4A0E17] dark:text-amber-400 inline-flex items-center gap-1">
-                    <span>{isHi ? 'जांचें' : 'Check'}</span>
-                    <ArrowRight className="w-3 h-3" />
+                  <div className="mt-4 pt-2.5 border-t border-stone-200/80 dark:border-stone-800 text-[13px] font-bold text-[#8B6F21] dark:text-[#D4AF37] inline-flex items-center gap-1.5">
+                    <Lock className="w-3.5 h-3.5 shrink-0" />
+                    <span>{isHi ? 'अगले संस्करण में उपलब्ध' : 'Available in Next Release'}</span>
                   </div>
                 </button>
               ))}
@@ -898,13 +976,20 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 value={propertyMode}
                 onChange={(e) => handleSwitchMode(e.target.value as VastuPropertyMode)}
                 aria-label="Select Property Category"
-                className="px-3 py-1.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-[#FAF6F0] dark:bg-stone-900 text-xs font-bold text-[#1E1B18] dark:text-white cursor-pointer"
+                className="min-h-[44px] px-3 py-1.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-[#FAF6F0] dark:bg-stone-900 text-sm font-bold text-[#1A1715] dark:text-[#F7F2EA] cursor-pointer"
               >
-                {PROPERTY_CATEGORIES.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {isHi ? c.nameHi : c.nameEn}
-                  </option>
-                ))}
+                {PROPERTY_CATEGORIES.map((c) => {
+                  const unlocked = UNLOCKED_MODES.has(c.id);
+                  return (
+                    <option key={c.id} value={c.id} disabled={!unlocked}>
+                      {unlocked
+                        ? isHi
+                          ? c.nameHi
+                          : c.nameEn
+                        : `🔒 ${isHi ? c.nameHi : c.nameEn} (${isHi ? 'अगले संस्करण में' : 'Next Release'})`}
+                    </option>
+                  );
+                })}
               </select>
 
               <button

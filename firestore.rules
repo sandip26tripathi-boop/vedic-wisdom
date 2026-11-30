@@ -31,6 +31,16 @@ service cloud.firestore {
     //   - savedAtClient: string (optional, 0..64 chars)
     //   - syncedFromOfflineQueue: bool (optional)
     //
+    // Collection: /daily_vastu_subscribers/{subscriberId}
+    // Document ID: Normalized WhatsApp number or auto-generated ID
+    // Fields:
+    //   - phone: string (required, 8..20 chars)
+    //   - language: string (required, 'en' or 'hi')
+    //   - consent: bool (required, must be true)
+    //   - source: string (optional, 0..64 chars)
+    //   - subscribedAt: string (<= 64 chars) or timestamp (optional)
+    //   - updatedAt: string (<= 64 chars) or timestamp (optional)
+    //
     // ===============================================================
 
     // ===============================================================
@@ -94,6 +104,13 @@ service cloud.firestore {
       return !(field in data) || data[field] is timestamp;
     }
 
+    // Validate optional timestamp or bounded string (e.g., ISO timestamp)
+    function isValidOptionalTimestampOrString(data, field, maxLen) {
+      return !(field in data) ||
+        data[field] is timestamp ||
+        (data[field] is string && data[field].size() <= maxLen);
+    }
+
     // Validate optional boolean field
     function isValidOptionalBool(data, field) {
       return !(field in data) || data[field] is bool;
@@ -155,6 +172,26 @@ service cloud.firestore {
         isValidOptionalBool(data, 'syncedFromOfflineQueue');
     }
 
+    function isValidDailyVastuSubscriber(data) {
+      return hasRequiredFields(['phone', 'language', 'consent']) &&
+        hasOnlyAllowedFields([
+          'phone',
+          'language',
+          'consent',
+          'subscribedAt',
+          'updatedAt',
+          'source'
+        ]) &&
+        validStringLength(data, 'phone', 8, 20) &&
+        data.language is string &&
+        data.language in ['en', 'hi'] &&
+        data.consent is bool &&
+        data.consent == true &&
+        isValidOptionalString(data, 'source', 0, 64) &&
+        isValidOptionalTimestampOrString(data, 'subscribedAt', 64) &&
+        isValidOptionalTimestampOrString(data, 'updatedAt', 64);
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -167,6 +204,12 @@ service cloud.firestore {
         isValidReport(request.resource.data) &&
         areImmutableFieldsUnchanged(['reportId', 'createdAt']);
       allow delete: if isOwner(userId);
+    }
+
+    // Daily Vastu WhatsApp subscribers (public opt-in write-only, strictly private reads)
+    match /daily_vastu_subscribers/{subscriberId} {
+      allow read, delete: if false;
+      allow create, update: if isValidDailyVastuSubscriber(request.resource.data);
     }
 
     // Default deny all other reads and writes at the root

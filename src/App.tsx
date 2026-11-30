@@ -56,7 +56,15 @@ const LegalModal = lazy(() => import('./components/legal/LegalModal.tsx').then(m
 const AuthGate = lazy(() => import('./components/auth/AuthGate.tsx').then(m => ({ default: m.AuthGate })));
 
 function MainApp() {
-  const [currentLang, setCurrentLang] = useState<Language>('en');
+  const [currentLang, setCurrentLang] = useState<Language>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('lang') === 'hi') return 'hi';
+    } catch {
+      // ignore
+    }
+    return 'en';
+  });
   // Light / Dark Theme State with persistence in localStorage and system preferences
   const [currentTheme, setCurrentTheme] = useState<Theme>(() => {
     try {
@@ -115,6 +123,25 @@ function MainApp() {
   const [isSampleReportOpen, setIsSampleReportOpen] = useState(false);
   const [isCompassModalOpen, setIsCompassModalOpen] = useState(false);
   const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocType | null>(null);
+
+  // Dynamic Bilingual SEO Meta Title, Description & html[lang]
+  useEffect(() => {
+    document.documentElement.lang = currentLang === 'hi' ? 'hi' : 'en';
+    document.title =
+      currentLang === 'hi'
+        ? 'वैदिक विज़डम – AI वास्तु प्रो | घर और ऑफिस का वास्तु 2 मिनट में जांचें'
+        : 'Vedic Wisdom – AI Vastu Pro | Check Home & Office Vastu in 2 Minutes';
+
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+      metaDesc.setAttribute(
+        'content',
+        currentLang === 'hi'
+          ? 'बिना तोड़-फोड़ घर व ऑफिस का वास्तु जांचें। स्थिर 12-बजे टॉप-पॉइंटर कंपास, फ्लोर प्लान विश्लेषक, ऊर्जा स्कैनर व हिंदी/अंग्रेजी पीडीएफ रिपोर्ट।'
+          : 'Check Home and Office Vastu in 2 minutes. Zero-wobble top-pointer compass, Floor Plan analyzer, Aura Energy Scanner & zero-demolition remedies by Sandeep K. Tripathi.'
+      );
+    }
+  }, [currentLang]);
 
   // Handle theme updates & persist to localStorage
   useEffect(() => {

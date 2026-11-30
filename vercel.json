@@ -2,6 +2,12 @@
   "framework": "vite",
   "buildCommand": "vite build",
   "outputDirectory": "dist",
+  "crons": [
+    {
+      "path": "/api/daily-vastu-tip?dispatch=1",
+      "schedule": "30 1 * * *"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

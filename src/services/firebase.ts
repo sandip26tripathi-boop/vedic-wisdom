@@ -88,48 +88,120 @@ export function onFirebaseAuthStateChanged(callback: (user: FirebaseUser | null)
   return onAuthStateChanged(auth, callback);
 }
 
+const PENDING_SYNC_KEY = 'vw_pending_sync_reports';
+
+async function withExponentialBackoff<T>(
+  operation: () => Promise<T>,
+  delaysMs = [400, 1200, 2800]
+): Promise<T> {
+  let lastErr: unknown;
+  for (let i = 0; i <= delaysMs.length; i++) {
+    try {
+      return await operation();
+    } catch (err) {
+      lastErr = err;
+      if (i < delaysMs.length) {
+        await new Promise((res) => setTimeout(res, delaysMs[i]));
+      }
+    }
+  }
+  throw lastErr;
+}
+
 /**
- * Save user generated Vastu Report to Firestore
+ * Flush any offline-queued Vastu reports back to Firestore when connectivity returns.
  */
-export async function saveVastuReportToFirestore(uid: string, reportData: any): Promise<string> {
+export async function flushPendingReports(uid: string): Promise<void> {
   try {
-    const userReportsRef = collection(db, 'users', uid, 'reports');
-    const docRef = await addDoc(userReportsRef, {
-      ...reportData,
-      createdAt: serverTimestamp(),
-      savedAtClient: new Date().toISOString()
-    });
-    return docRef.id;
-  } catch (err) {
-    console.warn('Firestore report save error, persisting to local storage:', err);
-    // Fallback to localStorage
-    const localKey = `vw_saved_reports_${uid}`;
-    const existing = JSON.parse(localStorage.getItem(localKey) || '[]');
-    const newRecord = { ...reportData, id: 'local_' + Date.now(), savedAtClient: new Date().toISOString() };
-    existing.unshift(newRecord);
-    localStorage.setItem(localKey, JSON.stringify(existing));
-    return newRecord.id;
+    const raw = localStorage.getItem(PENDING_SYNC_KEY);
+    if (!raw) return;
+    const queue: { uid: string; reportData: any }[] = JSON.parse(raw);
+    if (!Array.isArray(queue) || queue.length === 0) return;
+
+    const remaining: { uid: string; reportData: any }[] = [];
+    for (const item of queue) {
+      if (item.uid !== uid) {
+        remaining.push(item);
+        continue;
+      }
+      try {
+        const userReportsRef = collection(db, 'users', uid, 'reports');
+        await addDoc(userReportsRef, {
+          ...item.reportData,
+          createdAt: serverTimestamp(),
+          syncedFromOfflineQueue: true
+        });
+      } catch {
+        remaining.push(item);
+      }
+    }
+    localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(remaining));
+  } catch {
+    // ignore storage errors
   }
 }
 
 /**
- * Retrieve user's saved Vastu Reports from Firestore (with localStorage fallback)
+ * Save user generated Vastu Report to Firestore with Exponential-Backoff Retry & Offline Queue
+ */
+export async function saveVastuReportToFirestore(uid: string, reportData: any): Promise<string> {
+  try {
+    const docRef = await withExponentialBackoff(async () => {
+      const userReportsRef = collection(db, 'users', uid, 'reports');
+      return addDoc(userReportsRef, {
+        ...reportData,
+        createdAt: serverTimestamp(),
+        savedAtClient: new Date().toISOString()
+      });
+    });
+    // Also flush any older queued reports opportunistically
+    flushPendingReports(uid).catch(() => {});
+    return docRef.id;
+  } catch (err) {
+    console.warn('Firestore report save failed after retries, queuing offline:', err);
+    try {
+      const queue = JSON.parse(localStorage.getItem(PENDING_SYNC_KEY) || '[]');
+      queue.push({ uid, reportData: { ...reportData, savedAtClient: new Date().toISOString() } });
+      if (queue.length > 20) queue.shift();
+      localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(queue));
+
+      const localKey = `vw_saved_reports_${uid}`;
+      const existing = JSON.parse(localStorage.getItem(localKey) || '[]');
+      const newRecord = { ...reportData, id: 'local_' + Date.now(), savedAtClient: new Date().toISOString() };
+      existing.unshift(newRecord);
+      localStorage.setItem(localKey, JSON.stringify(existing));
+      return newRecord.id;
+    } catch {
+      return 'local_fallback_' + Date.now();
+    }
+  }
+}
+
+/**
+ * Retrieve user's saved Vastu Reports from Firestore (with retry + localStorage fallback)
  */
 export async function getUserSavedReports(uid: string): Promise<any[]> {
   try {
-    const userReportsRef = collection(db, 'users', uid, 'reports');
-    const q = query(userReportsRef, orderBy('createdAt', 'desc'));
-    const snapshot = await getDocs(q);
-    const reports: any[] = [];
-    snapshot.forEach(doc => {
-      reports.push({ id: doc.id, ...doc.data() });
+    const reports = await withExponentialBackoff(async () => {
+      const userReportsRef = collection(db, 'users', uid, 'reports');
+      const q = query(userReportsRef, orderBy('createdAt', 'desc'));
+      const snapshot = await getDocs(q);
+      const list: any[] = [];
+      snapshot.forEach((doc) => {
+        list.push({ id: doc.id, ...doc.data() });
+      });
+      return list;
     });
     if (reports.length > 0) return reports;
   } catch (err) {
     console.warn('Firestore fetch error, reading local fallback:', err);
   }
-  const localKey = `vw_saved_reports_${uid}`;
-  return JSON.parse(localStorage.getItem(localKey) || '[]');
+  try {
+    const localKey = `vw_saved_reports_${uid}`;
+    return JSON.parse(localStorage.getItem(localKey) || '[]');
+  } catch {
+    return [];
+  }
 }
 
 export type { FirebaseUser };

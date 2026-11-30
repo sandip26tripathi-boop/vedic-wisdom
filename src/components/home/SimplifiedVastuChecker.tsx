@@ -95,7 +95,8 @@ import {
 } from '../../data/comprehensiveVastuEngine';
 import { downloadComprehensiveVastuPdf } from '../../utils/generateComprehensivePdf';
 import { useAuth } from '../../context/AuthContext';
-import { saveVastuReportToFirestore } from '../../services/firebase';
+import { saveVastuReportToFirestore, flushPendingReports } from '../../services/firebase';
+import { SelfHealingBoundary } from '../common/SelfHealingBoundary';
 
 const SatelliteCompassOverlay = lazy(() =>
   import('./SatelliteCompassOverlay').then((m) => ({ default: m.SatelliteCompassOverlay }))
@@ -232,8 +233,35 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
   const cosSmoothRef = useRef<number>(1);
   const displayedHeadingRef = useRef<number>(0);
   const hasAbsoluteSensorRef = useRef<boolean>(false);
+  const hasReceivedSensorEventRef = useRef<boolean>(false);
   const captureSamplesRef = useRef<{ sin: number; cos: number }[]>([]);
   const checkerRef = useRef<HTMLDivElement>(null);
+
+  // Auto-flush offline-queued reports when connectivity returns
+  useEffect(() => {
+    if (!user?.id) return;
+    flushPendingReports(user.id).catch(() => {});
+    const onOnline = () => flushPendingReports(user.id).catch(() => {});
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [user?.id]);
+
+  // Self-Healing Sensor Stall Watchdog (switches smoothly to Manual Dial if no sensor responds in 3.5s)
+  useEffect(() => {
+    if (!isSensorActive || isFrozen || useManualCompass) return;
+    hasReceivedSensorEventRef.current = false;
+    const stallTimer = window.setTimeout(() => {
+      if (!hasReceivedSensorEventRef.current) {
+        setUseManualCompass(true);
+        setSensorPermissionError(
+          isHi
+            ? 'लाइव सेंसर उपलब्ध नहीं है — स्वतः मैन्युअल डायल सक्रिय कर दिया गया है।'
+            : 'No live compass hardware detected — auto-switched smoothly to Manual Dial.'
+        );
+      }
+    }, 3500);
+    return () => window.clearTimeout(stallTimer);
+  }, [isSensorActive, isFrozen, useManualCompass, isHi]);
 
   // Start Live Motion / Compass Sensor
   const initCompassSensor = async () => {
@@ -268,6 +296,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
     if (!isSensorActive || isFrozen) return;
 
     const processHeadingSample = (rawDeg: number) => {
+      hasReceivedSensorEventRef.current = true;
       const screenAngle =
         typeof window !== 'undefined'
           ? (window.screen?.orientation?.angle ?? (window as any).orientation ?? 0)
@@ -449,6 +478,28 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
       setTaggedRecords(overrideRecords);
     }
     const report = generateComprehensiveVastuReport(recordsToUse, propertyMode, energyReadings, floorPlanImageUrl);
+
+    // Opportunistic server-side verification via protected /api/vastu/evaluate (non-blocking 2.5s timeout)
+    try {
+      const controller = new AbortController();
+      const t = window.setTimeout(() => controller.abort(), 2500);
+      const res = await fetch('/api/vastu/evaluate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: propertyMode, taggedRecords: recordsToUse }),
+        signal: controller.signal
+      });
+      window.clearTimeout(t);
+      if (res.ok) {
+        const verified = await res.json();
+        if (verified?.reportId) {
+          report.reportId = verified.reportId;
+        }
+      }
+    } catch {
+      // Offline or edge timeout: seamlessly continue with client evaluation
+    }
+
     setReportResult(report);
     setCurrentStep('step3-report');
     setIsSavedToCloud(false);
@@ -902,22 +953,28 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
 
         {/* MODE B: INTERACTIVE FLOOR PLAN ANALYZER */}
         {(currentStep === 'step1-lock' || currentStep === 'step2-walk') && analysisMode === 'floorplan' && (
-          <Suspense
-            fallback={
-              <div className="py-16 flex justify-center">
-                <div className="w-8 h-8 rounded-full border-2 border-[#4A0E17] border-t-transparent animate-spin" />
-              </div>
-            }
+          <SelfHealingBoundary
+            moduleName={isHi ? 'फ्लोर प्लान विश्लेषक' : 'Floor Plan Analyzer'}
+            isHi={isHi}
+            onAutoReset={() => setAnalysisMode('walk')}
           >
-            <FloorPlanVastuAnalyzer
-              currentLang={currentLang}
-              propertyMode={propertyMode}
-              modeItems={modeItems}
-              onGenerateFloorPlanReport={(taggedMap, annotatedImageUrl) => {
-                handleGenerateReport(taggedMap, annotatedImageUrl);
-              }}
-            />
-          </Suspense>
+            <Suspense
+              fallback={
+                <div className="py-16 flex justify-center">
+                  <div className="w-8 h-8 rounded-full border-2 border-[#4A0E17] border-t-transparent animate-spin" />
+                </div>
+              }
+            >
+              <FloorPlanVastuAnalyzer
+                currentLang={currentLang}
+                propertyMode={propertyMode}
+                modeItems={modeItems}
+                onGenerateFloorPlanReport={(taggedMap, annotatedImageUrl) => {
+                  handleGenerateReport(taggedMap, annotatedImageUrl);
+                }}
+              />
+            </Suspense>
+          </SelfHealingBoundary>
         )}
 
         {/* =================================================================
@@ -1162,20 +1219,26 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
 
             {/* MODE 3: FREE SATELLITE ROOFTOP ALIGNMENT */}
             {lockMode === 'satellite' && (
-              <Suspense
-                fallback={
-                  <div className="py-16 flex flex-col items-center justify-center space-y-2">
-                    <div className="w-8 h-8 rounded-full border-2 border-[#4A0E17] border-t-transparent animate-spin" />
-                    <span className="text-xs text-stone-500">{isHi ? 'सैटेलाइट मैप लोड हो रहा है...' : 'Loading Free Satellite Map...'}</span>
-                  </div>
-                }
+              <SelfHealingBoundary
+                moduleName={isHi ? 'सैटेलाइट मैप' : 'Satellite Overlay'}
+                isHi={isHi}
+                onAutoReset={() => setLockMode('quick')}
               >
-                <SatelliteCompassOverlay
-                  currentLang={currentLang}
-                  initialAngle={manualHeading}
-                  onLockTrueNorth={(deg) => handleLockCenterAndProceed(deg)}
-                />
-              </Suspense>
+                <Suspense
+                  fallback={
+                    <div className="py-16 flex flex-col items-center justify-center space-y-2">
+                      <div className="w-8 h-8 rounded-full border-2 border-[#4A0E17] border-t-transparent animate-spin" />
+                      <span className="text-xs text-stone-500">{isHi ? 'सैटेलाइट मैप लोड हो रहा है...' : 'Loading Free Satellite Map...'}</span>
+                    </div>
+                  }
+                >
+                  <SatelliteCompassOverlay
+                    currentLang={currentLang}
+                    initialAngle={manualHeading}
+                    onLockTrueNorth={(deg) => handleLockCenterAndProceed(deg)}
+                  />
+                </Suspense>
+              </SelfHealingBoundary>
             )}
           </div>
         )}
@@ -1378,21 +1441,27 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             </div>
 
             {subSectionTab === 'scanner' ? (
-              <Suspense
-                fallback={
-                  <div className="py-12 flex justify-center">
-                    <div className="w-8 h-8 rounded-full border-2 border-[#4A0E17] border-t-transparent animate-spin" />
-                  </div>
-                }
+              <SelfHealingBoundary
+                moduleName={isHi ? 'लाइव ऊर्जा स्कैनर' : 'Energy & Aura Scanner'}
+                isHi={isHi}
+                onAutoReset={() => setSubSectionTab('part1')}
               >
-                <VastuEnergyAuraScanner
-                  currentLang={currentLang}
-                  activeHeading={activeHeading}
-                  modeItems={modeItems}
-                  capturedReadings={energyReadings}
-                  onCaptureZoneEnergy={handleCaptureZoneEnergy}
-                />
-              </Suspense>
+                <Suspense
+                  fallback={
+                    <div className="py-12 flex justify-center">
+                      <div className="w-8 h-8 rounded-full border-2 border-[#4A0E17] border-t-transparent animate-spin" />
+                    </div>
+                  }
+                >
+                  <VastuEnergyAuraScanner
+                    currentLang={currentLang}
+                    activeHeading={activeHeading}
+                    modeItems={modeItems}
+                    capturedReadings={energyReadings}
+                    onCaptureZoneEnergy={handleCaptureZoneEnergy}
+                  />
+                </Suspense>
+              </SelfHealingBoundary>
             ) : (
             /* 3-Column Icon Grid */
             <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">

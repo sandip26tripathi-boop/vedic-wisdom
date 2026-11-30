@@ -1,0 +1,177 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structures:
+    //
+    // Collection: /users/{userId}/reports/{reportId}
+    // Document ID: Auto-generated Firestore ID or client-assigned reportId
+    // Fields:
+    //   - reportId: string (required, immutable after create, 1..128 chars)
+    //   - overallScore: number (required, 0..100)
+    //   - mode: string (required, 1..64 chars)
+    //   - gradeEn: string (optional, 0..200 chars)
+    //   - gradeHi: string (optional, 0..200 chars)
+    //   - summaryEn: string (optional, 0..5000 chars)
+    //   - summaryHi: string (optional, 0..5000 chars)
+    //   - balancedItems: list (optional, max 200 items)
+    //   - attentionItems: list (optional, max 200 items)
+    //   - defectItems: list (optional, max 200 items)
+    //   - expertAdvice: map (optional, max 20 keys)
+    //   - floorPlanImageUrl: string (optional, 0..500000 chars)
+    //   - totalTagged: number (optional, 0..500)
+    //   - evaluatedAt: string (optional, 0..64 chars)
+    //   - createdAt: timestamp (optional, immutable after create)
+    //   - updatedAt: timestamp (optional)
+    //   - savedAtClient: string (optional, 0..64 chars)
+    //   - syncedFromOfflineQueue: bool (optional)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the resource path
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string length bounds on a required field
+    function validStringLength(data, field, minLen, maxLen) {
+      return data[field] is string &&
+        data[field].size() >= minLen &&
+        data[field].size() <= maxLen;
+    }
+
+    // Validate optional string field (if present, must be string within bounds)
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        (data[field] is string &&
+         data[field].size() >= minLen &&
+         data[field].size() <= maxLen);
+    }
+
+    // Validate optional list field with size limit
+    function isValidOptionalList(data, field, maxSize) {
+      return !(field in data) ||
+        (data[field] is list && data[field].size() <= maxSize);
+    }
+
+    // Validate optional map field with key count limit
+    function isValidOptionalMap(data, field, maxKeys) {
+      return !(field in data) ||
+        (data[field] is map && data[field].size() <= maxKeys);
+    }
+
+    // Validate optional timestamp field
+    function isValidOptionalTimestamp(data, field) {
+      return !(field in data) || data[field] is timestamp;
+    }
+
+    // Validate optional boolean field
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    // Validate optional bounded number field
+    function isValidOptionalNumber(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        (data[field] is number &&
+         data[field] >= minVal &&
+         data[field] <= maxVal);
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update)
+    // ===============================================================
+
+    function isValidReport(data) {
+      return hasRequiredFields(['reportId', 'overallScore', 'mode']) &&
+        hasOnlyAllowedFields([
+          'reportId',
+          'overallScore',
+          'mode',
+          'gradeEn',
+          'gradeHi',
+          'summaryEn',
+          'summaryHi',
+          'balancedItems',
+          'attentionItems',
+          'defectItems',
+          'expertAdvice',
+          'floorPlanImageUrl',
+          'totalTagged',
+          'evaluatedAt',
+          'createdAt',
+          'updatedAt',
+          'savedAtClient',
+          'syncedFromOfflineQueue'
+        ]) &&
+        validStringLength(data, 'reportId', 1, 128) &&
+        data.overallScore is number &&
+        data.overallScore >= 0 &&
+        data.overallScore <= 100 &&
+        validStringLength(data, 'mode', 1, 64) &&
+        isValidOptionalString(data, 'gradeEn', 0, 200) &&
+        isValidOptionalString(data, 'gradeHi', 0, 200) &&
+        isValidOptionalString(data, 'summaryEn', 0, 5000) &&
+        isValidOptionalString(data, 'summaryHi', 0, 5000) &&
+        isValidOptionalList(data, 'balancedItems', 200) &&
+        isValidOptionalList(data, 'attentionItems', 200) &&
+        isValidOptionalList(data, 'defectItems', 200) &&
+        isValidOptionalMap(data, 'expertAdvice', 20) &&
+        isValidOptionalString(data, 'floorPlanImageUrl', 0, 500000) &&
+        isValidOptionalNumber(data, 'totalTagged', 0, 500) &&
+        isValidOptionalString(data, 'evaluatedAt', 0, 64) &&
+        isValidOptionalTimestamp(data, 'createdAt') &&
+        isValidOptionalTimestamp(data, 'updatedAt') &&
+        isValidOptionalString(data, 'savedAtClient', 0, 64) &&
+        isValidOptionalBool(data, 'syncedFromOfflineQueue');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // User-owned Vastu reports subcollection
+    match /users/{userId}/reports/{reportId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidReport(request.resource.data);
+      allow update: if isOwner(userId) &&
+        isValidReport(request.resource.data) &&
+        areImmutableFieldsUnchanged(['reportId', 'createdAt']);
+      allow delete: if isOwner(userId);
+    }
+
+    // Default deny all other reads and writes at the root
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

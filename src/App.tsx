@@ -13,6 +13,7 @@ import { useAutoLogout } from './hooks/useAutoLogout.ts';
 import { Header } from './components/Header.tsx';
 import { SimplifiedVastuChecker } from './components/home/SimplifiedVastuChecker.tsx';
 import { Footer } from './components/Footer.tsx';
+import { SelfHealingBoundary } from './components/common/SelfHealingBoundary.tsx';
 import { DigitalReportItem, digitalReportsData } from './data/digitalReports.ts';
 import { Sparkles, ArrowLeft, ShieldCheck, AlertTriangle, X } from 'lucide-react';
 import { SriYantraMotif } from './components/SriYantraMotif.tsx';
@@ -390,11 +391,13 @@ function MainApp() {
 
           {/* Main Content Sections */}
           <main className="w-full max-w-full overflow-x-clip flex-1">
-            {/* SIMPLIFIED 3-STEP MAGIC VASTU CHECKER */}
-            <SimplifiedVastuChecker
-              currentLang={currentLang}
-              onOpenBooking={handleOpenBooking}
-            />
+            {/* SIMPLIFIED 3-STEP MAGIC VASTU CHECKER WITH SELF-HEALING BOUNDARY */}
+            <SelfHealingBoundary moduleName="Vastu Checker" isHi={currentLang === 'hi'}>
+              <SimplifiedVastuChecker
+                currentLang={currentLang}
+                onOpenBooking={handleOpenBooking}
+              />
+            </SelfHealingBoundary>
           </main>
 
           {/* Minimalist Footer */}

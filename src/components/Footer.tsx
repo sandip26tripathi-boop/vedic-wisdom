@@ -39,6 +39,7 @@ export const Footer: React.FC<FooterProps> = ({
 }) => {
   const isHi = currentLang === 'hi';
   const [internalLegalDoc, setInternalLegalDoc] = useState<LegalDocType | null>(null);
+  const [devPhotoError, setDevPhotoError] = useState(false);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -63,6 +64,69 @@ export const Footer: React.FC<FooterProps> = ({
       className="bg-gradient-to-br from-[#161210] via-[#220D11] to-[#2E0A11] text-[#F9F5EE] border-t-2 border-[#D4AF37] pt-16 pb-12 transition-colors relative"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
+
+        {/* DEVELOPED BY / विकसित कर्ता — Developer Photo & Short Bio-Data Card */}
+        <section
+          aria-label={isHi ? 'विकसित कर्ता परिचय' : 'Developed By Profile'}
+          className="mb-12 p-5 sm:p-7 rounded-3xl bg-[#161210]/85 border-2 border-[#D4AF37]/55 shadow-2xl"
+        >
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+            {/* Developer Portrait with Graceful Fallback */}
+            <div className="shrink-0 flex flex-col items-center space-y-2">
+              <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border-2 border-[#D4AF37] shadow-lg bg-[#2E0A11] flex items-center justify-center">
+                {!devPhotoError ? (
+                  <img
+                    src="/images/sandeep-tripathi.jpg"
+                    alt="Sandeep K. Tripathi — Vastu & Astrology Researcher & App Developer"
+                    width={128}
+                    height={128}
+                    loading="lazy"
+                    decoding="async"
+                    onError={() => setDevPhotoError(true)}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="font-serif text-2xl font-bold text-[#E8C872]">SKT</span>
+                )}
+              </div>
+              <span className="px-3 py-1 rounded-full bg-[#D4AF37]/20 border border-[#D4AF37]/50 text-xs font-bold tracking-wider uppercase text-[#E8C872]">
+                {isHi ? 'विकसित कर्ता' : 'Developed By'}
+              </span>
+            </div>
+
+            {/* Short Bio-Data (Bilingual: 100% Hindi & 100% English) */}
+            <div className="flex-1 text-center sm:text-left space-y-2.5">
+              <div>
+                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#F9F5EE]">
+                  {isHi ? 'संदीप के. त्रिपाठी' : 'Sandeep K. Tripathi'}
+                </h2>
+                <p className="text-[16px] sm:text-[17px] font-bold text-[#E8C872] mt-0.5">
+                  {isHi
+                    ? 'वास्तु एवं ज्योतिष शोधकर्ता तथा ऐप डेवलपर'
+                    : 'Vastu & Astrology Researcher & App Developer'}
+                </p>
+              </div>
+
+              <p className="text-[15px] sm:text-[16px] leading-[1.6] text-[#F9F5EE]/95">
+                <strong className="text-[#E8C872]">
+                  {isHi ? 'शैक्षणिक एवं शोध योग्यता: ' : 'Academic & Research Credentials: '}
+                </strong>
+                {isHi
+                  ? 'एम.एससी. (गणित), एम.ए. (इतिहास एवं समाजशास्त्र), बी.एड. — 2018 से पारंपरिक वास्तु शास्त्र, पंचतत्व स्थान-संतुलन और शास्त्रीय भविष्य-कथन प्रणालियों के वरिष्ठ शिक्षक एवं स्वतंत्र शोधकर्ता।'
+                  : 'M.Sc. (Mathematics), M.A. (History & Sociology), B.Ed. — Senior Educator & Independent Researcher in Traditional Vastu Shastra, Panchtatva Spatial Harmony, and Classical Predictive Systems since 2018.'}
+              </p>
+
+              <p className="text-[15px] sm:text-[16px] leading-[1.6] text-[#F9F5EE]/90">
+                <strong className="text-[#E8C872]">
+                  {isHi ? 'लेखक एवं सृजनकर्ता: ' : 'Author & Creator: '}
+                </strong>
+                {isHi
+                  ? '4 प्रकाशित पुस्तकों (मैं मेरी दुनिया और मेरे अनुभव, सफलता की सोच, छोटे अनुभव बड़ी जीत, Digital Marketing Hacks) के लेखक तथा वैदिक विज़डम (www.vedicwisdom.world) के सृजनकर्ता — एक शैक्षिक डिजिटल मंच जो पारंपरिक वास्तु अध्ययन को सभी के लिए सरल, व्यवस्थित और सुलभ बनाता है।'
+                  : 'Author of 4 published books (Mai Meri Duniya Aur Mere Anubhav, Safalta Ki Soch, Chhote Anubhav Badi Jeet, Digital Marketing Hacks) and creator of Vedic Wisdom (www.vedicwisdom.world), an educational digital platform designed to make traditional Vastu spatial study accessible, scientific-structured, and easy to understand for everyone.'}
+              </p>
+            </div>
+          </div>
+        </section>
         
         {/* Main 3-Column Structured Architecture Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-12 border-b border-[#D4AF37]/30">

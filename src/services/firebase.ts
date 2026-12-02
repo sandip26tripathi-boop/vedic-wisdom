@@ -54,16 +54,23 @@ googleProvider.setCustomParameters({
   prompt: 'select_account'
 });
 
-// Initialize Analytics if supported in the browser
+// Initialize Analytics after first interactive paint (non-blocking for mobile LCP)
 export let analytics: any = null;
 if (typeof window !== 'undefined') {
-  isSupported().then((supported) => {
-    if (supported) {
-      analytics = getAnalytics(firebaseApp);
-    }
-  }).catch(() => {
-    // Analytics initialization failed or not supported in this environment
-  });
+  const initAnalyticsDeferred = () => {
+    isSupported()
+      .then((supported) => {
+        if (supported) {
+          analytics = getAnalytics(firebaseApp);
+        }
+      })
+      .catch(() => {});
+  };
+  if ('requestIdleCallback' in window) {
+    (window as any).requestIdleCallback(initAnalyticsDeferred, { timeout: 3000 });
+  } else {
+    globalThis.setTimeout(initAnalyticsDeferred, 2500);
+  }
 }
 
 /**

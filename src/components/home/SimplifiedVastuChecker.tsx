@@ -95,7 +95,6 @@ import {
   ComprehensiveReportResult,
   EvaluatedItem
 } from '../../data/comprehensiveVastuEngine';
-import { downloadComprehensiveVastuPdf } from '../../utils/generateComprehensivePdf';
 import { useAuth } from '../../context/AuthContext';
 import {
   saveVastuReportToFirestore,
@@ -104,10 +103,6 @@ import {
 } from '../../services/firebase';
 import { SelfHealingBoundary } from '../common/SelfHealingBoundary';
 
-const SatelliteCompassOverlay = lazy(() =>
-  import('./SatelliteCompassOverlay').then((m) => ({ default: m.SatelliteCompassOverlay }))
-);
-
 const VastuEnergyAuraScanner = lazy(() =>
   import('./VastuEnergyAuraScanner').then((m) => ({ default: m.VastuEnergyAuraScanner }))
 );
@@ -115,7 +110,10 @@ const VastuEnergyAuraScanner = lazy(() =>
 const FloorPlanVastuAnalyzer = lazy(() =>
   import('./FloorPlanVastuAnalyzer').then((m) => ({ default: m.FloorPlanVastuAnalyzer }))
 );
-import { DailyVastuTipCard } from './DailyVastuTipCard.tsx';
+
+const DailyVastuTipCard = lazy(() =>
+  import('./DailyVastuTipCard.tsx').then((m) => ({ default: m.DailyVastuTipCard }))
+);
 
 const UNLOCKED_MODES = new Set<VastuPropertyMode>(['home', 'office']);
 
@@ -619,6 +617,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
     if (!reportResult) return;
     try {
       setIsPdfGenerating(true);
+      const { downloadComprehensiveVastuPdf } = await import('../../utils/generateComprehensivePdf');
       await downloadComprehensiveVastuPdf(reportResult, currentLang);
     } catch (err) {
       console.error('PDF generation failed:', err);
@@ -1046,8 +1045,10 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
               </button>
             </div>
 
-            {/* Daily Morning Vastu Wisdom & Auspicious Tip Engine */}
-            <DailyVastuTipCard currentLang={currentLang} />
+            {/* Daily Morning Vastu Wisdom & Auspicious Tip Engine (Lazy Loaded Post-Hero) */}
+            <Suspense fallback={<div className="max-w-4xl mx-auto mt-8 h-48 rounded-3xl bg-white/60 dark:bg-[#1A1816]/60 animate-pulse" />}>
+              <DailyVastuTipCard currentLang={currentLang} />
+            </Suspense>
           </div>
         )}
 

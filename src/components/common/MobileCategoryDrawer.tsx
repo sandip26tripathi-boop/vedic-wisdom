@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { SriYantraMotif } from '../SriYantraMotif.tsx';
 import { Language, Theme } from '../../types/index.ts';
 import { navLinks, NavLinkItem } from '../../data/navLinks.ts';
@@ -363,7 +363,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
         <button
           type="button"
           onClick={handleOpen}
-          className="group relative min-h-[46px] min-w-[46px] px-3.5 py-2 rounded-full bg-slate-950/95 dark:bg-[#111827]/95 text-[#F3E5AB] font-extrabold shadow-xl shadow-amber-950/30 border border-[#D4AF37]/60 hover:border-[#D4AF37] hover:scale-105 active:scale-95 transition-all flex items-center space-x-2 cursor-pointer focus:outline-hidden backdrop-blur-md"
+          className="group relative min-h-[46px] min-w-[46px] px-3.5 py-2 rounded-full bg-slate-950/95 dark:bg-[#111827]/95 text-[#F3E5AB] font-extrabold shadow-xl shadow-slate-900/30 border border-[#D4AF37]/60 hover:border-[#D4AF37] hover:scale-105 active:scale-95 transition-all flex items-center space-x-2 cursor-pointer focus:outline-hidden backdrop-blur-md"
           aria-label={isHi ? "वेबसाइट मेनू खोलें" : "Open Website Menu"}
           aria-expanded={isOpen}
         >

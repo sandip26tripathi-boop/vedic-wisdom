@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { X, ShieldCheck, FileText, Lock, AlertCircle, RefreshCw, Mail, Phone, MapPin, Cookie } from 'lucide-react';
 import { Language } from '../../types/index.ts';
 
@@ -86,7 +86,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
           {/* 1. DISCLAIMER */}
           {activeDoc === 'disclaimer' && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-950 dark:text-[#F3E5AB]">
+              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-slate-900 dark:text-[#F3E5AB]">
                 <h3 className="font-bold text-sm mb-1.5 flex items-center space-x-1.5">
                   <AlertCircle className="w-4 h-4 text-amber-600" />
                   <span>Mandatory Statutory Positioning</span>
@@ -205,9 +205,9 @@ export const LegalModal: React.FC<LegalModalProps> = ({
           {/* 6. COOKIE POLICY */}
           {activeDoc === 'cookies' && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-500/30 flex items-start space-x-3">
+              <div className="p-4 rounded-2xl bg-amber-50 dark:bg-slate-900/30 border border-amber-500/30 flex items-start space-x-3">
                 <Cookie className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                <p className="text-xs sm:text-sm text-amber-950 dark:text-amber-200 font-medium">
+                <p className="text-xs sm:text-sm text-slate-900 dark:text-amber-200 font-medium">
                   {isHi
                     ? 'वैदिक विज़डम (www.vedicwisdom.world) भारत के DPDP अधिनियम एवं EU/UK GDPR के अनुरूप केवल आवश्यक कुकीज़ व स्थानीय स्टोरेज का उपयोग करता है।'
                     : 'Vedic Wisdom (www.vedicwisdom.world) complies with India’s DPDP Act and EU/UK GDPR, using minimal essential cookies and local storage.'}

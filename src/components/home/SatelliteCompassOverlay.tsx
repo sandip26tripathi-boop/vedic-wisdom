@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Crosshair, Layers, Lock, RotateCw, Search } from 'lucide-react';
@@ -127,11 +127,11 @@ export const SatelliteCompassOverlay: React.FC<SatelliteCompassOverlayProps> = (
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={isHi ? 'अपना शहर, कॉलोनी या पता लिखें...' : 'Search city, colony or address...'}
-            className="flex-1 px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs text-[#1E1B18] dark:text-white focus:outline-none focus:border-[#4A0E17]"
+            className="flex-1 px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-slate-800 text-xs text-[#14213D] dark:text-white focus:outline-none focus:border-[#14213D]"
           />
           <button
             type="submit"
-            className="px-3 py-2 rounded-xl bg-[#4A0E17] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+            className="px-3 py-2 rounded-xl bg-[#14213D] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
           >
             <Search className="w-3.5 h-3.5" />
             <span>{isHi ? 'खोजें' : 'Find'}</span>
@@ -152,9 +152,9 @@ export const SatelliteCompassOverlay: React.FC<SatelliteCompassOverlayProps> = (
           <button
             type="button"
             onClick={() => setMapLayerType((prev) => (prev === 'satellite' ? 'street' : 'satellite'))}
-            className="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-slate-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
           >
-            <Layers className="w-3.5 h-3.5 text-[#4A0E17] dark:text-amber-300" />
+            <Layers className="w-3.5 h-3.5 text-[#14213D] dark:text-amber-300" />
             <span>{mapLayerType === 'satellite' ? (isHi ? 'स्ट्रीट मैप' : 'Street') : isHi ? 'सैटेलाइट' : 'Satellite'}</span>
           </button>
         </div>
@@ -163,7 +163,7 @@ export const SatelliteCompassOverlay: React.FC<SatelliteCompassOverlayProps> = (
       {statusMsg && <p className="text-xs text-amber-700 dark:text-amber-300 font-medium">{statusMsg}</p>}
 
       {/* Map Viewport + Rotatable 16-Zone Vastu Overlay */}
-      <div className="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden border-2 border-[#4A0E17] dark:border-amber-500/60 shadow-inner">
+      <div className="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden border-2 border-[#14213D] dark:border-amber-500/60 shadow-inner">
         <div ref={mapContainerRef} className="w-full h-full z-0" />
 
         {/* Centered Non-Blocking Rotatable 16-Zone Vastu Grid */}
@@ -213,13 +213,13 @@ export const SatelliteCompassOverlay: React.FC<SatelliteCompassOverlayProps> = (
       </div>
 
       {/* Rotation Slider & Lock True North Button */}
-      <div className="p-3.5 rounded-2xl bg-[#FAF6F0] dark:bg-stone-900 border border-[#EAE0D2] dark:border-stone-800 space-y-3">
+      <div className="p-3.5 rounded-2xl bg-[#FDFBF7] dark:bg-slate-800 border border-[#DFC48C] dark:border-stone-800 space-y-3">
         <div className="flex items-center justify-between text-xs font-bold">
-          <span className="flex items-center gap-1.5 text-[#4A0E17] dark:text-amber-300">
+          <span className="flex items-center gap-1.5 text-[#14213D] dark:text-amber-300">
             <RotateCw className="w-4 h-4" />
             <span>{isHi ? 'ग्रिड को छत की दीवारों से मिलाएं' : 'Rotate Grid to Align Rooftop Walls'}</span>
           </span>
-          <span className="font-mono text-sm text-[#4A0E17] dark:text-amber-300">{gridRotation}°</span>
+          <span className="font-mono text-sm text-[#14213D] dark:text-amber-300">{gridRotation}°</span>
         </div>
 
         <input
@@ -228,13 +228,13 @@ export const SatelliteCompassOverlay: React.FC<SatelliteCompassOverlayProps> = (
           max="359"
           value={gridRotation}
           onChange={(e) => setGridRotation(Number(e.target.value))}
-          className="w-full accent-[#4A0E17] dark:accent-amber-400 cursor-pointer"
+          className="w-full accent-[#14213D] dark:accent-amber-400 cursor-pointer"
         />
 
         <button
           type="button"
           onClick={() => onLockTrueNorth(gridRotation)}
-          className="w-full py-3 rounded-xl bg-gradient-to-r from-[#4A0E17] to-[#781827] text-white font-bold text-sm shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2"
+          className="w-full py-3 rounded-xl bg-gradient-to-r from-[#14213D] to-[#1E293B] text-white font-bold text-sm shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2"
         >
           <Lock className="w-4 h-4 text-amber-300" />
           <span>{isHi ? `सही उत्तर लॉक करें (${gridRotation}°)` : `Lock True North (${gridRotation}°)`}</span>

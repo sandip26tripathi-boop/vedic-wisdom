@@ -98,16 +98,16 @@ export class SelfHealingBoundary extends Component<
     if (this.state.hasError) {
       const { isHi, moduleName } = this.props;
       return (
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#1A1816] border-2 border-amber-400/60 text-center space-y-3 shadow-md my-4">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 flex items-center justify-center">
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#1E293B] border-2 border-[#DFC48C] dark:border-[#D4AF37]/35 text-center space-y-3 shadow-md my-4">
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-[#F7F1E3] dark:bg-[#0F172A] text-[#C59B27] dark:text-[#D4AF37] flex items-center justify-center">
             <AlertTriangle className="w-6 h-6" />
           </div>
-          <h3 className="font-serif text-base sm:text-lg font-bold text-[#1A1715] dark:text-[#F7F2EA]">
+          <h3 className="font-serif text-base sm:text-lg font-bold text-[#14213D] dark:text-[#F8FAFC]">
             {isHi
               ? `${moduleName} को सुरक्षित रूप से रीसेट किया जा रहा है`
               : `Auto-Recovering ${moduleName}`}
           </h3>
-          <p className="text-sm text-stone-600 dark:text-stone-400 max-w-md mx-auto">
+          <p className="text-sm text-[#1F2937] dark:text-slate-300 max-w-md mx-auto">
             {isHi
               ? 'एक अस्थायी ब्राउज़र त्रुटि को रोक दिया गया है। नीचे टैप करके तुरंत पुनः प्रारंभ करें।'
               : 'A temporary browser anomaly was isolated safely. Tap below to restore this module immediately.'}
@@ -115,7 +115,7 @@ export class SelfHealingBoundary extends Component<
           <button
             type="button"
             onClick={this.handleRecover}
-            className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A0E17] text-amber-200 text-sm font-bold shadow-md cursor-pointer hover:bg-[#5f131f]"
+            className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#C59B27] to-[#D4AF37] text-[#0F172A] text-sm font-extrabold shadow-md cursor-pointer hover:opacity-95"
           >
             <RefreshCw className="w-4 h-4" />
             <span>{isHi ? 'पुनः प्रारंभ करें (Recover)' : 'Restore Module'}</span>

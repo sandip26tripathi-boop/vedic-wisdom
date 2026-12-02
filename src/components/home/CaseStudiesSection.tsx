@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { 
   Building, 
   MapPin, 
@@ -113,7 +113,7 @@ export const CaseStudiesSection: React.FC<CaseStudiesSectionProps> = ({
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-950 dark:text-[#F3E5AB] border border-amber-500/20 mb-3">
+          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-slate-900 dark:text-[#F3E5AB] border border-amber-500/20 mb-3">
             <EyeOff className="w-3.5 h-3.5 text-amber-600" />
             <span>{isHi ? "पहचान-गोपनीय वास्तविक उदाहरण" : "Redacted Real-World Case Studies"}</span>
           </span>
@@ -167,7 +167,7 @@ export const CaseStudiesSection: React.FC<CaseStudiesSectionProps> = ({
                 </div>
 
                 {/* Remedy */}
-                <div className="mb-4 p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/20 border border-amber-500/20 text-xs">
+                <div className="mb-4 p-3 rounded-2xl bg-amber-50 dark:bg-slate-900/20 border border-amber-500/20 text-xs">
                   <div className="flex items-center space-x-1.5 text-amber-900 dark:text-[#F3E5AB] font-bold mb-1">
                     <Wrench className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                     <span>{isHi ? "गैर-तोड़फोड़ समाधान:" : "Non-Demolition Protocol:"}</span>

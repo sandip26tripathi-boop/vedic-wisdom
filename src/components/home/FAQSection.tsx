@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Language } from '../../types/index.ts';
 import { 
   HelpCircle, 
@@ -99,7 +99,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
         
         {/* Section Header */}
         <div className="text-center space-y-3 mb-10">
-          <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-amber-500/10 text-amber-950 dark:text-[#F3E5AB] border border-amber-500/20 text-xs font-bold">
+          <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-amber-500/10 text-slate-900 dark:text-[#F3E5AB] border border-amber-500/20 text-xs font-bold">
             <HelpCircle className="w-4 h-4 text-amber-600" />
             <span>{isHi ? "तार्किक शंका समाधान" : "Consumer Hesitation & Clarity FAQ"}</span>
           </div>

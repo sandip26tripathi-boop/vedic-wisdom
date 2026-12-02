@@ -6,20 +6,17 @@
   :root {
     --gold: #D4AF37;
     --gold-light: #F3E5AB;
-    --gold-dark: #AA820A;
-    --amber-bronze: #B45309;
-    --slate-night: #0B0F19;
-    --slate-surface: #111827;
-    --ivory-warm: #FAF9F6;
-    --sandalwood: #FAF6F0;
-    --sandalwood-cream: #FAF6F0;
+    --gold-dark: #C59B27;
+    --silk-ivory: #FDFBF7;
+    --sandalwood: #F7F1E3;
+    --sandalwood-cream: #F7F1E3;
     --sandalwood-surface: #FFFFFF;
-    --sandalwood-card: #FDFBF8;
-    --sandalwood-border: #EFE7DC;
-    --maroon: #4A0E17;
-    --maroon-dark: #350810;
-    --maroon-light: #6E1B27;
-    --maroon-accent: #872332;
+    --sandalwood-card: #FFFFFF;
+    --sandalwood-border: #DFC48C;
+    --royal-navy: #14213D;
+    --royal-midnight: #0F172A;
+    --sapphire-slate: #1E293B;
+    --sacred-emerald: #1B6B50;
   }
 
   *, *::before, *::after {
@@ -113,13 +110,13 @@
 }
 
 .sandalwood-card {
-  background-color: #FAF6F0;
-  border: 1px solid #EAE0D2;
+  background-color: #FFFFFF;
+  border: 1px solid #DFC48C;
 }
 
 .dark .sandalwood-card {
-  background-color: #1A0E12;
-  border: 1px solid rgba(212, 175, 55, 0.18);
+  background-color: #1E293B;
+  border: 1px solid rgba(212, 175, 55, 0.35);
 }
 
 .gold-gradient-bg {

@@ -72,7 +72,7 @@ export const Header: React.FC<HeaderProps> = ({
   const isHi = currentLang === 'hi';
 
   return (
-    <header className="sticky top-0 z-50 w-full backdrop-blur-xl bg-[#FAF6F0]/95 dark:bg-[#121110]/95 border-b border-[#EAE0D2] dark:border-[#2A2421] shadow-xs transition-colors duration-300">
+    <header className="sticky top-0 z-50 w-full backdrop-blur-xl bg-[#FDFBF7]/95 dark:bg-[#0F172A]/95 border-b border-[#DFC48C] dark:border-[#D4AF37]/35 shadow-xs transition-colors duration-300">
       {/* Main Clean Navigation Bar */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20">
@@ -83,14 +83,14 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
             className="flex items-center space-x-3 group cursor-pointer"
           >
-            <div className="relative p-1 rounded-xl bg-gradient-to-br from-[#D4AF37]/30 via-[#B45309]/20 to-transparent border border-[#D4AF37]/50 shadow-sm group-hover:border-[#D4AF37] transition-all">
+            <div className="relative p-1 rounded-xl bg-gradient-to-br from-[#D4AF37]/30 via-[#C59B27]/20 to-transparent border border-[#DFC48C] shadow-sm group-hover:border-[#D4AF37] transition-all">
               <SriYantraMotif className="w-8 h-8 sm:w-9 sm:h-9" animate={false} />
             </div>
             <div className="flex flex-col">
-              <span className="font-serif text-lg sm:text-xl font-bold tracking-wider text-[#1E1B18] dark:text-[#F5F3EF] flex items-center gap-1.5">
-                VEDIC <span className="text-[#B45309] dark:text-[#D4AF37]">WISDOM</span>
+              <span className="font-serif text-lg sm:text-xl font-bold tracking-wider text-[#14213D] dark:text-[#F8FAFC] flex items-center gap-1.5">
+                VEDIC <span className="text-[#C59B27] dark:text-[#D4AF37]">WISDOM</span>
               </span>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-[#8B4513] dark:text-stone-400 tracking-wide uppercase">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-[#1B6B50] dark:text-[#F3E5AB] tracking-wide uppercase">
                 AI Vastu Pro
               </span>
             </div>
@@ -100,14 +100,14 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex items-center space-x-2 sm:space-x-3">
             
             {/* Quick Language Toggle */}
-            <div className="flex items-center bg-stone-200/80 dark:bg-stone-800/80 rounded-full p-0.5 border border-stone-300 dark:border-stone-700">
+            <div className="flex items-center bg-[#F7F1E3] dark:bg-[#1E293B] rounded-full p-0.5 border border-[#DFC48C] dark:border-[#D4AF37]/35">
               <button
                 type="button"
                 onClick={() => onLanguageChange('en')}
                 className={`px-2.5 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${
                   currentLang === 'en'
-                    ? 'bg-[#4A0E17] text-white shadow-xs'
-                    : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+                    ? 'bg-gradient-to-r from-[#C59B27] to-[#D4AF37] text-[#0F172A] shadow-xs'
+                    : 'text-[#14213D] dark:text-[#F8FAFC] hover:text-[#0F172A] dark:hover:text-white'
                 }`}
               >
                 EN
@@ -117,8 +117,8 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={() => onLanguageChange('hi')}
                 className={`px-2.5 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${
                   currentLang === 'hi'
-                    ? 'bg-[#4A0E17] text-white shadow-xs'
-                    : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+                    ? 'bg-gradient-to-r from-[#C59B27] to-[#D4AF37] text-[#0F172A] shadow-xs'
+                    : 'text-[#14213D] dark:text-[#F8FAFC] hover:text-[#0F172A] dark:hover:text-white'
                 }`}
               >
                 हिन्दी
@@ -129,7 +129,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onThemeToggle}
-              className="p-2 rounded-full border border-stone-300 dark:border-stone-700 bg-white/80 dark:bg-stone-800/80 text-stone-700 dark:text-amber-300 hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors cursor-pointer"
+              className="p-2 rounded-full border border-[#DFC48C] dark:border-[#D4AF37]/35 bg-white dark:bg-[#1E293B] text-[#14213D] dark:text-[#F3E5AB] hover:bg-[#F7F1E3] dark:hover:bg-slate-700 transition-colors cursor-pointer"
               aria-label={currentTheme === 'dark' ? 'Switch to Day Mode' : 'Switch to Night Mode'}
               title={currentTheme === 'dark' ? 'Day Mode' : 'Night Mode'}
             >
@@ -146,31 +146,31 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   type="button"
                   onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                  className="flex items-center space-x-2 p-1.5 sm:px-3 sm:py-1.5 rounded-full border border-[#D4AF37]/50 bg-stone-100 dark:bg-stone-800/90 hover:border-[#D4AF37] transition-all cursor-pointer"
+                  className="flex items-center space-x-2 p-1.5 sm:px-3 sm:py-1.5 rounded-full border border-[#DFC48C] dark:border-[#D4AF37]/40 bg-[#F7F1E3] dark:bg-[#1E293B] hover:border-[#D4AF37] transition-all cursor-pointer"
                 >
                   {user.avatar ? (
                     <img 
                       src={user.avatar} 
                       alt={user.name || 'User'} 
-                      className="w-6 h-6 rounded-full object-cover border border-amber-500" 
+                      className="w-6 h-6 rounded-full object-cover border border-[#D4AF37]" 
                     />
                   ) : (
-                    <div className="w-6 h-6 rounded-full bg-[#4A0E17] text-amber-300 flex items-center justify-center font-bold text-xs">
+                    <div className="w-6 h-6 rounded-full bg-[#14213D] text-[#F3E5AB] flex items-center justify-center font-bold text-xs">
                       {(user.name || user.email || 'U')[0].toUpperCase()}
                     </div>
                   )}
-                  <span className="hidden sm:inline text-xs font-semibold text-stone-800 dark:text-stone-200 max-w-[100px] truncate">
+                  <span className="hidden sm:inline text-xs font-semibold text-[#14213D] dark:text-[#F8FAFC] max-w-[100px] truncate">
                     {user.name || 'Account'}
                   </span>
                 </button>
 
                 {profileDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-[#1A1816] border border-amber-500/30 shadow-2xl p-2 z-50 text-xs">
-                    <div className="p-2 border-b border-stone-200 dark:border-stone-800">
-                      <div className="font-bold text-stone-900 dark:text-white truncate">
+                  <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-[#1E293B] border border-[#DFC48C] dark:border-[#D4AF37]/35 shadow-2xl p-2 z-50 text-xs">
+                    <div className="p-2 border-b border-[#DFC48C]/40 dark:border-slate-700">
+                      <div className="font-bold text-[#14213D] dark:text-[#F8FAFC] truncate">
                         {user.name || 'User'}
                       </div>
-                      <div className="text-[11px] text-stone-500 truncate">
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                         {user.email}
                       </div>
                     </div>
@@ -193,9 +193,9 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={isSigningIn}
-                className="flex items-center space-x-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-[#4A0E17] to-[#781827] text-white text-xs font-semibold shadow-md hover:from-[#5c121d] hover:to-[#8c1c2e] transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                className="flex items-center space-x-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-[#C59B27] to-[#D4AF37] text-[#0F172A] text-xs font-extrabold shadow-md hover:opacity-95 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
               >
-                <LogIn className="w-3.5 h-3.5 text-amber-300" />
+                <LogIn className="w-3.5 h-3.5 text-[#0F172A]" />
                 <span>{isSigningIn ? (isHi ? 'लॉगिन...' : 'Signing in...') : (isHi ? 'गूगल लॉगिन' : 'Sign in')}</span>
               </button>
             )}

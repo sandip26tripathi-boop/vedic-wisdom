@@ -26,6 +26,7 @@ interface FooterProps {
   onScrollTo?: (elementId: string) => void;
   onOpenLegalDoc?: (doc: LegalDocType) => void;
   onOpenCompassModal?: () => void;
+  onOpenCookieSettings?: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
@@ -34,6 +35,7 @@ export const Footer: React.FC<FooterProps> = ({
   currentTheme,
   onThemeToggle,
   onOpenLegalDoc,
+  onOpenCookieSettings,
 }) => {
   const isHi = currentLang === 'hi';
   const [internalLegalDoc, setInternalLegalDoc] = useState<LegalDocType | null>(null);
@@ -167,6 +169,26 @@ export const Footer: React.FC<FooterProps> = ({
                   📄 {isHi ? "सेवा की शर्तें (Terms of Service)" : "Terms of Service"}
                 </button>
               </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => handleLegalClick('cookies')}
+                  className="min-h-[48px] w-full flex items-center hover:text-[#E8C872] transition-colors text-left cursor-pointer text-[#F9F5EE]"
+                >
+                  🍪 {isHi ? "कुकी नीति (Cookie Policy)" : "Cookie Policy"}
+                </button>
+              </li>
+              {onOpenCookieSettings && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenCookieSettings}
+                    className="min-h-[48px] w-full flex items-center hover:text-[#E8C872] transition-colors text-left cursor-pointer text-[#E8C872]/90 font-medium"
+                  >
+                    ⚙️ {isHi ? "कुकी सेटिंग्स (Cookie Settings)" : "Cookie Settings"}
+                  </button>
+                </li>
+              )}
             </ul>
 
             {/* Language & Theme Controls */}

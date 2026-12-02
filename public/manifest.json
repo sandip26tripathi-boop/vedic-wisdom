@@ -1,8 +1,10 @@
 {
+  "id": "https://www.vedicwisdom.world/",
   "name": "Vedic Wisdom – AI Vastu Pro",
   "short_name": "Vedic Vastu",
-  "description": "Check Home, Office, Shop, Factory & Plot Vastu in 2 minutes with 3-mode zero-deflection direction lock and zero-demolition Panchtatva remedies.",
+  "description": "Check Home & Office Vastu in 2 minutes with 3-mode zero-deflection direction lock, Energy Scanner, Floor Plan analyzer & zero-demolition Panchtatva remedies.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#FAF6F0",
   "theme_color": "#4A0E17",

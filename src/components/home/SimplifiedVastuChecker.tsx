@@ -76,7 +76,9 @@ import {
   Satellite,
   Navigation,
   MessageCircle,
-  ClipboardCheck
+  ClipboardCheck,
+  Mail,
+  LogIn
 } from 'lucide-react';
 import { Language } from '../../types';
 import {
@@ -95,7 +97,11 @@ import {
 } from '../../data/comprehensiveVastuEngine';
 import { downloadComprehensiveVastuPdf } from '../../utils/generateComprehensivePdf';
 import { useAuth } from '../../context/AuthContext';
-import { saveVastuReportToFirestore, flushPendingReports } from '../../services/firebase';
+import {
+  saveVastuReportToFirestore,
+  flushPendingReports,
+  saveClientLeadToFirestore
+} from '../../services/firebase';
 import { SelfHealingBoundary } from '../common/SelfHealingBoundary';
 
 const SatelliteCompassOverlay = lazy(() =>
@@ -192,7 +198,36 @@ const QUICK_FACING_OPTIONS = [
 
 export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ currentLang }) => {
   const isHi = currentLang === 'hi';
-  const { user } = useAuth();
+  const { user, isAuthenticated, loginWithFirebaseGoogle } = useAuth();
+
+  // Gmail Sign-In Gate & Client WhatsApp Lead Capture State
+  const [isGmailGateOpen, setIsGmailGateOpen] = useState(false);
+  const [isSigningInWithGmail, setIsSigningInWithGmail] = useState(false);
+  const [gmailGateError, setGmailGateError] = useState<string | null>(null);
+  const pendingReportArgsRef = useRef<{
+    overrideRecords?: Partial<Record<TagItemId, number>>;
+    floorPlanImageUrl?: string;
+  } | null>(null);
+
+  const [isLeadCaptureOpen, setIsLeadCaptureOpen] = useState(false);
+  const [pendingPostCaptureAction, setPendingPostCaptureAction] = useState<'pdf' | 'whatsapp-self' | null>(null);
+  const [capturedClientLead, setCapturedClientLead] = useState<{
+    fullName: string;
+    whatsappNumber: string;
+    countryCode: string;
+  } | null>(null);
+  const [leadFullName, setLeadFullName] = useState('');
+  const [leadCountryCode, setLeadCountryCode] = useState('+91');
+  const [leadWhatsapp, setLeadWhatsapp] = useState('');
+  const [leadConsent, setLeadConsent] = useState(true);
+  const [leadError, setLeadError] = useState<string | null>(null);
+  const [isSavingLead, setIsSavingLead] = useState(false);
+
+  const isInsecureHttpOrigin =
+    typeof window !== 'undefined' &&
+    window.location.protocol === 'http:' &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1';
 
   // Property Mode across 12 Categories & Primary Analysis Mode (Mode A: Compass vs Mode B: Floor Plan)
   const [propertyMode, setPropertyMode] = useState<VastuPropertyMode>('home');
@@ -495,6 +530,13 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
     overrideRecords?: Partial<Record<TagItemId, number>>,
     floorPlanImageUrl?: string
   ) => {
+    if (!isAuthenticated || !user?.id) {
+      pendingReportArgsRef.current = { overrideRecords, floorPlanImageUrl };
+      setGmailGateError(null);
+      setIsGmailGateOpen(true);
+      return;
+    }
+
     const recordsToUse = overrideRecords || taggedRecords;
     if (overrideRecords) {
       setTaggedRecords(overrideRecords);
@@ -558,7 +600,20 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
     setTimeout(scrollToChecker, 60);
   };
 
-  const handleDownloadPdf = async () => {
+  // Auto-unlock and generate pending report once user completes Gmail Sign-In
+  useEffect(() => {
+    if (isAuthenticated && user?.id && isGmailGateOpen) {
+      setIsGmailGateOpen(false);
+      const pending = pendingReportArgsRef.current;
+      pendingReportArgsRef.current = null;
+      if (user.name && !leadFullName) {
+        setLeadFullName(user.name);
+      }
+      handleGenerateReport(pending?.overrideRecords, pending?.floorPlanImageUrl);
+    }
+  }, [isAuthenticated, user?.id, isGmailGateOpen]);
+
+  const executePdfDownload = async () => {
     if (!reportResult) return;
     try {
       setIsPdfGenerating(true);
@@ -567,6 +622,133 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
       console.error('PDF generation failed:', err);
     } finally {
       setIsPdfGenerating(false);
+    }
+  };
+
+  const executeSendReportToMyWhatsApp = (leadOverride?: {
+    fullName: string;
+    whatsappNumber: string;
+    countryCode: string;
+  }) => {
+    if (!reportResult) return;
+    const lead = leadOverride || capturedClientLead;
+    const cat = PROPERTY_CATEGORIES.find((c) => c.id === reportResult.mode);
+    const label = cat ? (isHi ? cat.nameHi : cat.nameEn) : reportResult.mode;
+    const balancedNames = reportResult.balancedItems
+      .slice(0, 4)
+      .map((i) => (isHi ? i.nameHi : i.nameEn))
+      .join(', ');
+    const defectNames = reportResult.defectItems
+      .slice(0, 4)
+      .map((i) => (isHi ? i.nameHi : i.nameEn))
+      .join(', ');
+
+    const text = isHi
+      ? `🙏 *वैदिक विज़डम – AI वास्तु प्रो रिपोर्ट*\n👤 *नाम:* ${lead?.fullName || 'Client'}\n🆔 *रिपोर्ट ID:* ${reportResult.reportId}\n🏠 *श्रेणी:* ${label}\n📊 *वास्तु स्कोर:* ${reportResult.overallScore}/100 (${reportResult.gradeHi})\n✅ *संतुलित क्षेत्र:* ${balancedNames || 'N/A'}\n⚠️ *सुधार योग्य क्षेत्र:* ${defectNames || 'कोई गंभीर दोष नहीं'}\n\n🌐 https://www.vedicwisdom.world\n📞 विशेषज्ञ सलाह: +91 9039757766`
+      : `🙏 *Vedic Wisdom – AI Vastu Pro Report*\n👤 *Client:* ${lead?.fullName || 'Client'}\n🆔 *Report ID:* ${reportResult.reportId}\n🏠 *Property:* ${label}\n📊 *Vastu Score:* ${reportResult.overallScore}/100 (${reportResult.gradeEn})\n✅ *Auspicious Zones:* ${balancedNames || 'N/A'}\n⚠️ *Needs Attention / Remedy:* ${defectNames || 'None'}\n\n🌐 https://www.vedicwisdom.world\n📞 Expert Consultation: +91 9039757766`;
+
+    const phoneDigits = lead?.whatsappNumber?.replace(/\D/g, '') || '';
+    const targetUrl =
+      phoneDigits.length >= 10
+        ? `https://wa.me/${phoneDigits}?text=${encodeURIComponent(text)}`
+        : `https://wa.me/?text=${encodeURIComponent(text)}`;
+
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleDownloadPdf = async () => {
+    if (!reportResult) return;
+    if (!capturedClientLead) {
+      setPendingPostCaptureAction('pdf');
+      setLeadError(null);
+      if (user?.name && !leadFullName) setLeadFullName(user.name);
+      setIsLeadCaptureOpen(true);
+      return;
+    }
+    await executePdfDownload();
+  };
+
+  const handleSendReportToMyWhatsApp = () => {
+    if (!reportResult) return;
+    if (!capturedClientLead) {
+      setPendingPostCaptureAction('whatsapp-self');
+      setLeadError(null);
+      if (user?.name && !leadFullName) setLeadFullName(user.name);
+      setIsLeadCaptureOpen(true);
+      return;
+    }
+    executeSendReportToMyWhatsApp();
+  };
+
+  const handleLeadCaptureSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLeadError(null);
+
+    const trimmedName = leadFullName.trim();
+    const rawDigits = leadWhatsapp.replace(/\D/g, '');
+    if (trimmedName.length < 2) {
+      setLeadError(isHi ? 'कृपया अपना पूरा नाम दर्ज करें।' : 'Please enter your full name.');
+      return;
+    }
+    if (rawDigits.length < 7 || rawDigits.length > 15) {
+      setLeadError(
+        isHi
+          ? 'कृपया सही व्हाट्सएप मोबाइल नंबर दर्ज करें।'
+          : 'Please enter a valid WhatsApp mobile number.'
+      );
+      return;
+    }
+    if (!leadConsent) {
+      setLeadError(
+        isHi
+          ? 'कृपया रिपोर्ट प्राप्त करने हेतु सहमति चुनें।'
+          : 'Please tick the consent checkbox to proceed.'
+      );
+      return;
+    }
+
+    const fullWhatsapp = `${leadCountryCode}${rawDigits}`;
+    const leadData = {
+      fullName: trimmedName,
+      whatsappNumber: fullWhatsapp,
+      countryCode: leadCountryCode
+    };
+
+    try {
+      setIsSavingLead(true);
+      if (user?.id && reportResult) {
+        await saveClientLeadToFirestore({
+          ...leadData,
+          uid: user.id,
+          reportId: reportResult.reportId,
+          mode: reportResult.mode,
+          overallScore: reportResult.overallScore,
+          consent: true
+        });
+      }
+      setCapturedClientLead(leadData);
+      setIsLeadCaptureOpen(false);
+      const nextAction = pendingPostCaptureAction;
+      setPendingPostCaptureAction(null);
+      if (nextAction === 'pdf') {
+        await executePdfDownload();
+      } else if (nextAction === 'whatsapp-self') {
+        executeSendReportToMyWhatsApp(leadData);
+      }
+    } catch (err) {
+      console.warn('Lead capture save fallback:', err);
+      // Still allow user to download/send their report seamlessly
+      setCapturedClientLead(leadData);
+      setIsLeadCaptureOpen(false);
+      const nextAction = pendingPostCaptureAction;
+      setPendingPostCaptureAction(null);
+      if (nextAction === 'pdf') {
+        await executePdfDownload();
+      } else if (nextAction === 'whatsapp-self') {
+        executeSendReportToMyWhatsApp(leadData);
+      }
+    } finally {
+      setIsSavingLead(false);
     }
   };
 
@@ -756,6 +938,28 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
       className="w-full py-6 sm:py-10 px-3 sm:px-6 lg:px-8 pb-24 sm:pb-16 bg-[#FAF6F0] dark:bg-[#121110] text-[#1E1B18] dark:text-[#F5F3EF] transition-colors"
     >
       <div className="max-w-5xl mx-auto space-y-6">
+        {/* Polite HTTPS Notice when accessed over insecure http:// non-localhost origin */}
+        {isInsecureHttpOrigin && (
+          <div
+            role="alert"
+            className="p-4 rounded-2xl bg-amber-100/90 dark:bg-amber-950/60 border-2 border-[#D4AF37] text-[#1A1715] dark:text-[#F7F2EA] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm"
+          >
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="w-5 h-5 text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" />
+              <span>
+                {isHi
+                  ? 'मोबाइल कंपास और कैमरा सेंसर के लिए सुरक्षित HTTPS आवश्यक है। कृपया आधिकारिक लिंक खोलें: '
+                  : 'Mobile Compass & Camera sensors require a secure HTTPS origin. Please open the official site: '}
+                <a
+                  href="https://www.vedicwisdom.world/"
+                  className="font-bold underline text-[#4A0E17] dark:text-[#E8C872]"
+                >
+                  https://www.vedicwisdom.world
+                </a>
+              </span>
+            </div>
+          </div>
+        )}
         {/* =================================================================
             HERO & 12-CATEGORY REQUIREMENT SELECTOR
         ================================================================== */}
@@ -1733,8 +1937,19 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
 
                 <button
                   type="button"
+                  onClick={handleSendReportToMyWhatsApp}
+                  className="min-h-[48px] py-3 px-4 rounded-xl bg-emerald-600 text-white font-extrabold text-xs sm:text-sm hover:bg-emerald-500 transition-colors cursor-pointer flex items-center justify-center space-x-2 shadow-md"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>
+                    {isHi ? 'मेरी रिपोर्ट WhatsApp पर पाएं' : 'Send Report Summary to My WhatsApp'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={handleShareWhatsApp}
-                  className="py-3 px-4 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs sm:text-sm hover:bg-emerald-400 transition-colors cursor-pointer flex items-center justify-center space-x-2 shadow-md"
+                  className="min-h-[48px] py-3 px-4 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs sm:text-sm hover:bg-emerald-400 transition-colors cursor-pointer flex items-center justify-center space-x-2 shadow-md"
                 >
                   <Share2 className="w-4 h-4" />
                   <span>{isHi ? 'WhatsApp पर शेयर करें' : 'Share WhatsApp'}</span>
@@ -1896,11 +2111,11 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 <div className="pt-3 flex flex-wrap gap-2.5">
                   <a
                     href={`https://wa.me/919039757766?text=${encodeURIComponent(
-                      `Namaste Sandeep Sir, for Report ${reportResult.reportId} (Score: ${reportResult.overallScore}/100), I want to order these Authentic Energized Vastu Items:\n- ${reportResult.expertAdvice.materialsChecklistEn.join('\n- ')}`
+                      `Namaste Sandeep Sir, I am ${capturedClientLead?.fullName || user?.name || 'a client'}. For Report ${reportResult.reportId} (Score: ${reportResult.overallScore}/100), I want to order these Authentic Energized Vastu Items:\n- ${reportResult.expertAdvice.materialsChecklistEn.join('\n- ')}`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A0E17] hover:bg-[#5e121e] text-amber-200 text-xs font-bold shadow-md transition-colors"
+                    className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A0E17] hover:bg-[#5e121e] text-amber-200 text-xs sm:text-sm font-bold shadow-md transition-colors"
                   >
                     <MessageCircle className="w-4 h-4 text-emerald-400" />
                     <span>
@@ -1912,11 +2127,11 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
 
                   <a
                     href={`https://wa.me/919039757766?text=${encodeURIComponent(
-                      `Namaste Sandeep Sir, I generated Report ${reportResult.reportId} (Score: ${reportResult.overallScore}/100) on Vedic Wisdom AI Vastu Pro and would like your personal Astro-Vastu guidance.`
+                      `Namaste Sandeep Sir, I am ${capturedClientLead?.fullName || user?.name || 'a client'}. I generated Report ${reportResult.reportId} (Score: ${reportResult.overallScore}/100) on Vedic Wisdom AI Vastu Pro and would like your personal Astro-Vastu guidance.`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md transition-colors"
+                    className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-md transition-colors"
                   >
                     <MessageCircle className="w-4 h-4" />
                     <span>
@@ -1924,6 +2139,16 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                         ? 'संदीप के. त्रिपाठी से WhatsApp पर परामर्श लें'
                         : 'Consult Sandeep K. Tripathi on WhatsApp'}
                     </span>
+                  </a>
+
+                  <a
+                    href={`mailto:ask.sandeepktripathi@gmail.com?subject=${encodeURIComponent(
+                      `Vastu Report Consultation - ${reportResult.reportId} (Score ${reportResult.overallScore}/100)`
+                    )}`}
+                    className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#D4AF37]/60 bg-white dark:bg-stone-900 hover:bg-amber-50 dark:hover:bg-stone-800 text-[#4A0E17] dark:text-[#E8C872] text-xs sm:text-sm font-bold shadow-xs transition-colors"
+                  >
+                    <Mail className="w-4 h-4" />
+                    <span>ask.sandeepktripathi@gmail.com</span>
                   </a>
                 </div>
               </div>
@@ -1980,6 +2205,227 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
           </button>
         </div>
       </nav>
+
+      {/* =================================================================
+          MODAL 1: SECURE GMAIL (GOOGLE SIGN-IN) GATE FOR REPORT UNLOCK
+      ================================================================== */}
+      {isGmailGateOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isHi ? 'रिपोर्ट खोलने के लिए Gmail साइन-इन' : 'Sign in with Gmail to Unlock Report'}
+          className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="w-full max-w-md rounded-3xl bg-[#FAF6F0] dark:bg-[#1A1816] border-2 border-[#D4AF37] shadow-2xl p-6 space-y-5 text-[#1A1715] dark:text-[#F7F2EA]">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-2xl bg-[#4A0E17] text-[#E8C872]">
+                  <Lock className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="font-serif text-xl font-bold text-[#4A0E17] dark:text-[#E8C872]">
+                    {isHi ? 'अपनी निजी वास्तु रिपोर्ट अनलॉक करें' : 'Unlock Your Private Vastu Report'}
+                  </h3>
+                  <p className="text-xs font-semibold text-stone-600 dark:text-stone-400">
+                    Vedic Wisdom • Protected Client Dossier
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsGmailGateOpen(false)}
+                aria-label="Close"
+                className="p-1.5 rounded-xl text-stone-500 hover:text-stone-900 dark:hover:text-white cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p className="text-[16px] leading-[1.6]">
+              {isHi
+                ? 'आपकी प्रॉपर्टी की निजी वास्तु रिपोर्ट और उपाय सुरक्षित रखने के लिए कृपया अपने Gmail (Google) खाते से साइन-इन करें। इससे आपकी रिपोर्ट आपके निजी डैशबोर्ड में स्वतः सेव हो जाएगी।'
+                : 'Signing in with Gmail protects your private property report and saves it securely to your personal dashboard so you can re-open it anytime.'}
+            </p>
+
+            {gmailGateError && (
+              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200 text-sm font-medium">
+                {gmailGateError}
+              </div>
+            )}
+
+            <div className="space-y-3">
+              <button
+                type="button"
+                disabled={isSigningInWithGmail}
+                onClick={async () => {
+                  try {
+                    setIsSigningInWithGmail(true);
+                    setGmailGateError(null);
+                    await loginWithFirebaseGoogle();
+                  } catch (err: any) {
+                    if (err?.message !== 'REDIRECT_INITIATED') {
+                      setGmailGateError(
+                        isHi
+                          ? 'Google साइन-इन पूरा नहीं हो सका। कृपया पुनः प्रयास करें।'
+                          : 'Google Sign-In could not be completed. Please try again.'
+                      );
+                    }
+                  } finally {
+                    setIsSigningInWithGmail(false);
+                  }
+                }}
+                className="w-full min-h-[50px] px-5 py-3 rounded-2xl bg-gradient-to-r from-[#4A0E17] to-[#6E1B27] hover:from-[#5E131E] hover:to-[#872332] text-[#F9F5EE] font-bold text-[17px] shadow-md flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60"
+              >
+                <LogIn className="w-5 h-5 text-[#E8C872]" />
+                <span>
+                  {isSigningInWithGmail
+                    ? isHi
+                      ? 'साइन-इन हो रहा है...'
+                      : 'Signing in...'
+                    : isHi
+                    ? 'Gmail (Google) से साइन-इन करें व रिपोर्ट देखें'
+                    : 'Sign in with Gmail & Open Report'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsGmailGateOpen(false)}
+                className="w-full min-h-[44px] py-2 rounded-xl text-sm font-semibold text-stone-600 dark:text-stone-400 hover:bg-stone-200/60 dark:hover:bg-stone-800 cursor-pointer"
+              >
+                {isHi ? 'वापस जाएं' : 'Go Back'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =================================================================
+          MODAL 2: CLIENT WHATSAPP NUMBER CAPTURE BEFORE DOWNLOAD / SEND
+      ================================================================== */}
+      {isLeadCaptureOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isHi ? 'रिपोर्ट भेजने हेतु व्हाट्सएप विवरण' : 'WhatsApp Details to Send or Download Report'}
+          className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <form
+            onSubmit={handleLeadCaptureSubmit}
+            className="w-full max-w-md rounded-3xl bg-[#FAF6F0] dark:bg-[#1A1816] border-2 border-[#D4AF37] shadow-2xl p-6 space-y-4 text-[#1A1715] dark:text-[#F7F2EA]"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-2xl bg-emerald-700 text-white">
+                  <MessageCircle className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="font-serif text-xl font-bold text-[#4A0E17] dark:text-[#E8C872]">
+                    {isHi ? 'रिपोर्ट प्राप्त करने हेतु विवरण' : 'Enter Details to Receive Your Report'}
+                  </h3>
+                  <p className="text-xs font-semibold text-stone-600 dark:text-stone-400">
+                    {isHi ? 'PDF डाउनलोड एवं WhatsApp सारांश के लिए' : 'For Branded PDF & WhatsApp Summary'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsLeadCaptureOpen(false)}
+                aria-label="Close"
+                className="p-1.5 rounded-xl text-stone-500 hover:text-stone-900 dark:hover:text-white cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-sm font-bold mb-1">
+                  {isHi ? 'पूरा नाम (Full Name)' : 'Full Name'}
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={leadFullName}
+                  onChange={(e) => setLeadFullName(e.target.value)}
+                  placeholder={isHi ? 'उदा. राजेश शर्मा' : 'e.g. Rajesh Sharma'}
+                  className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-[#D4AF37]/40 bg-white dark:bg-stone-900 text-[16px] focus:outline-none focus:border-[#4A0E17]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-bold mb-1">
+                  {isHi ? 'व्हाट्सएप नंबर (WhatsApp Number)' : 'WhatsApp Number'}
+                </label>
+                <div className="flex gap-2">
+                  <select
+                    value={leadCountryCode}
+                    onChange={(e) => setLeadCountryCode(e.target.value)}
+                    aria-label="Country Code"
+                    className="min-h-[48px] px-3 py-2.5 rounded-xl border-2 border-[#D4AF37]/40 bg-white dark:bg-stone-900 text-[15px] font-bold"
+                  >
+                    <option value="+91">🇮🇳 +91 (IN)</option>
+                    <option value="+1">🇺🇸 +1 (US/CA)</option>
+                    <option value="+44">🇬🇧 +44 (UK)</option>
+                    <option value="+971">🇦🇪 +971 (UAE)</option>
+                    <option value="+61">🇦🇺 +61 (AU)</option>
+                    <option value="+65">🇸🇬 +65 (SG)</option>
+                    <option value="+49">🇩🇪 +49 (DE)</option>
+                    <option value="+977">🇳🇵 +977 (NP)</option>
+                  </select>
+                  <input
+                    type="tel"
+                    inputMode="tel"
+                    required
+                    value={leadWhatsapp}
+                    onChange={(e) => setLeadWhatsapp(e.target.value)}
+                    placeholder="98XXXXXXXX"
+                    className="flex-1 min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-[#D4AF37]/40 bg-white dark:bg-stone-900 text-[16px] focus:outline-none focus:border-[#4A0E17]"
+                  />
+                </div>
+              </div>
+
+              <label className="flex items-start gap-2.5 cursor-pointer py-1">
+                <input
+                  type="checkbox"
+                  checked={leadConsent}
+                  onChange={(e) => setLeadConsent(e.target.checked)}
+                  className="mt-1 w-5 h-5 accent-[#4A0E17] rounded shrink-0 cursor-pointer"
+                />
+                <span className="text-xs sm:text-sm leading-[1.5] text-stone-700 dark:text-stone-300">
+                  {isHi
+                    ? 'मैं वैदिक विज़डम को अपनी वास्तु रिपोर्ट एवं परामर्श विवरण व्हाट्सएप पर भेजने की सहमति देता/देती हूं।'
+                    : 'I consent to Vedic Wisdom sending my Vastu report summary and advisory details via WhatsApp.'}
+                </span>
+              </label>
+            </div>
+
+            {leadError && (
+              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200 text-sm font-medium">
+                {leadError}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSavingLead}
+              className="w-full min-h-[50px] px-5 py-3 rounded-2xl bg-gradient-to-r from-[#4A0E17] to-[#6E1B27] hover:from-[#5E131E] hover:to-[#872332] text-[#F9F5EE] font-bold text-[17px] shadow-md cursor-pointer disabled:opacity-60"
+            >
+              {isSavingLead
+                ? isHi
+                  ? 'सहेजा जा रहा है...'
+                  : 'Saving...'
+                : pendingPostCaptureAction === 'whatsapp-self'
+                ? isHi
+                  ? 'WhatsApp पर रिपोर्ट भेजें'
+                  : 'Send Report Summary to WhatsApp'
+                : isHi
+                ? 'सहेजें व PDF डाउनलोड करें'
+                : 'Save & Download Branded PDF'}
+            </button>
+          </form>
+        </div>
+      )}
     </section>
   );
 };

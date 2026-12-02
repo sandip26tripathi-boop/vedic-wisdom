@@ -19,6 +19,11 @@ import { Sparkles, ArrowLeft, ShieldCheck, AlertTriangle, X } from 'lucide-react
 import { SriYantraMotif } from './components/SriYantraMotif.tsx';
 import { StatutoryDisclaimerBanner } from './components/common/StatutoryDisclaimerBanner.tsx';
 import type { LegalDocType } from './components/legal/LegalModal.tsx';
+import {
+  CookieConsentBanner,
+  COOKIE_CONSENT_STORAGE_KEY,
+  type CookieConsentRecord
+} from './components/legal/CookieConsentBanner.tsx';
 
 // Code-split heavy below-the-fold sections for instant initial render (95+ Mobile PageSpeed)
 const ExpertProfile = lazy(() => import('./components/trust/ExpertProfile.tsx').then(m => ({ default: m.ExpertProfile })));
@@ -123,6 +128,28 @@ function MainApp() {
   const [isSampleReportOpen, setIsSampleReportOpen] = useState(false);
   const [isCompassModalOpen, setIsCompassModalOpen] = useState(false);
   const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocType | null>(null);
+  const [isCookieConsentOpen, setIsCookieConsentOpen] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY);
+      return !saved;
+    } catch {
+      return true;
+    }
+  });
+
+  const handleSaveCookieConsent = (level: 'all' | 'essential') => {
+    try {
+      const record: CookieConsentRecord = {
+        level,
+        timestamp: new Date().toISOString(),
+        language: currentLang
+      };
+      localStorage.setItem(COOKIE_CONSENT_STORAGE_KEY, JSON.stringify(record));
+    } catch {
+      // ignore storage errors
+    }
+    setIsCookieConsentOpen(false);
+  };
 
   // Dynamic Bilingual SEO Meta Title, Description & html[lang]
   useEffect(() => {
@@ -437,6 +464,7 @@ function MainApp() {
             onScrollTo={handleScrollTo}
             onOpenLegalDoc={(doc) => setActiveLegalDoc(doc)}
             onOpenCompassModal={() => setIsCompassModalOpen(true)}
+            onOpenCookieSettings={() => setIsCookieConsentOpen(true)}
           />
         </>
       )}
@@ -577,6 +605,26 @@ function MainApp() {
           />
         )}
       </Suspense>
+
+      {/* International Cookie, Privacy & Traditional Knowledge Consent Pop-Up */}
+      <CookieConsentBanner
+        isOpen={isCookieConsentOpen}
+        currentLang={currentLang}
+        onAcceptAll={() => handleSaveCookieConsent('all')}
+        onEssentialOnly={() => handleSaveCookieConsent('essential')}
+        onOpenLegalDoc={(doc) => setActiveLegalDoc(doc)}
+        onClose={() => {
+          try {
+            if (localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY)) {
+              setIsCookieConsentOpen(false);
+            } else {
+              handleSaveCookieConsent('essential');
+            }
+          } catch {
+            setIsCookieConsentOpen(false);
+          }
+        }}
+      />
 
     </div>
   );

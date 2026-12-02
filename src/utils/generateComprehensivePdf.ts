@@ -37,6 +37,41 @@ function stampDiagonalWatermarkOnPdfPage(doc: any): void {
     }
   }
   doc.restoreGraphicsState();
+
+  // Stamp per-page Legal & Compliance Footer (Cookie Policy, Privacy, Terms & Traditional Knowledge Disclaimer)
+  doc.saveGraphicsState();
+  doc.setFillColor(244, 237, 226);
+  doc.rect(0, 281, 210, 16, 'F');
+  doc.setDrawColor(212, 175, 55);
+  doc.setLineWidth(0.3);
+  doc.line(0, 281, 210, 281);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(6.2);
+  doc.setTextColor(74, 14, 23);
+  doc.text(
+    'Vedic Wisdom (www.vedicwisdom.world)  |  Cookie Policy • Privacy Policy (DPDP/GDPR) • Terms of Service  |  +91 9039757766  |  ask.sandeepktripathi@gmail.com',
+    105,
+    285.5,
+    { align: 'center' }
+  );
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(5.7);
+  doc.setTextColor(60, 50, 45);
+  doc.text(
+    'Traditional Knowledge Disclaimer: Vastu Shastra is a traditional cultural knowledge system; not scientifically proven or a substitute for architectural, structural, medical, or legal advice.',
+    105,
+    289.5,
+    { align: 'center' }
+  );
+  doc.text(
+    'Office: 121, Maple Heights, Hoshangabad Road, Bhopal, Madhya Pradesh, India',
+    105,
+    293.5,
+    { align: 'center' }
+  );
+  doc.restoreGraphicsState();
 }
 
 function escapeHtml(str: string): string {

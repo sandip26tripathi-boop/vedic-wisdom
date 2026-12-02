@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { X, ShieldCheck, FileText, Lock, AlertCircle, RefreshCw, Mail, Phone, MapPin } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, ShieldCheck, FileText, Lock, AlertCircle, RefreshCw, Mail, Phone, MapPin, Cookie } from 'lucide-react';
 import { Language } from '../../types/index.ts';
 
-export type LegalDocType = 'privacy' | 'terms' | 'refund' | 'disclaimer' | 'contact';
+export type LegalDocType = 'cookies' | 'privacy' | 'terms' | 'refund' | 'disclaimer' | 'contact';
 
 interface LegalModalProps {
   isOpen: boolean;
@@ -20,10 +20,17 @@ export const LegalModal: React.FC<LegalModalProps> = ({
   const isHi = currentLang === 'hi';
   const [activeDoc, setActiveDoc] = useState<LegalDocType>(initialDoc);
 
+  useEffect(() => {
+    if (isOpen) {
+      setActiveDoc(initialDoc);
+    }
+  }, [initialDoc, isOpen]);
+
   if (!isOpen) return null;
 
   const docs = [
     { id: 'disclaimer' as LegalDocType, titleEn: 'Statutory Disclaimer', titleHi: 'सांविधिक अस्वीकरण' },
+    { id: 'cookies' as LegalDocType, titleEn: 'Cookie Policy', titleHi: 'कुकी नीति' },
     { id: 'privacy' as LegalDocType, titleEn: 'Privacy & DPDP Policy', titleHi: 'गोपनीयता नीति (DPDP)' },
     { id: 'terms' as LegalDocType, titleEn: 'Terms of Service', titleHi: 'सेवा की शर्तें' },
     { id: 'refund' as LegalDocType, titleEn: 'Rescheduling & Refund', titleHi: 'रिशेड्यूलिंग व रिफंड' },
@@ -182,21 +189,51 @@ export const LegalModal: React.FC<LegalModalProps> = ({
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-3">
                 <div className="flex items-center space-x-2.5">
                   <Mail className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span><strong>Official Email:</strong> ask.vedicwisdom@gmail.com</span>
+                  <span><strong>Official Email:</strong> ask.sandeepktripathi@gmail.com</span>
                 </div>
                 <div className="flex items-center space-x-2.5">
                   <Phone className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span><strong>Direct WhatsApp / Helpline:</strong> +91 90094 48601</span>
+                  <span><strong>Direct WhatsApp / Helpline:</strong> +91 9039757766</span>
                 </div>
                 <div className="flex items-center space-x-2.5">
                   <MapPin className="w-4 h-4 text-cyan-600 shrink-0" />
-                  <span><strong>Central Research Desk:</strong> Bhopal, Madhya Pradesh 462001, India</span>
+                  <span><strong>Central Research Desk:</strong> 121, Maple Heights, Hoshangabad Road, Bhopal, Madhya Pradesh, India</span>
                 </div>
                 <div className="flex items-center space-x-2.5">
                   <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span><strong>Grievance Officer:</strong> Compliance Lead, Vedic Wisdom Advisory</span>
+                  <span><strong>Grievance Officer:</strong> Sandeep K. Tripathi, Vedic Wisdom Advisory</span>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* 6. COOKIE POLICY */}
+          {activeDoc === 'cookies' && (
+            <div className="space-y-4 animate-in fade-in duration-150">
+              <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-500/30 flex items-start space-x-3">
+                <Cookie className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                <p className="text-xs sm:text-sm text-amber-950 dark:text-amber-200 font-medium">
+                  {isHi
+                    ? 'वैदिक विज़डम (www.vedicwisdom.world) भारत के DPDP अधिनियम एवं EU/UK GDPR के अनुरूप केवल आवश्यक कुकीज़ व स्थानीय स्टोरेज का उपयोग करता है।'
+                    : 'Vedic Wisdom (www.vedicwisdom.world) complies with India’s DPDP Act and EU/UK GDPR, using minimal essential cookies and local storage.'}
+                </p>
+              </div>
+              <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">
+                {isHi ? '1. आवश्यक कुकीज़ एवं स्थानीय स्टोरेज (Essential)' : '1. Essential Cookies & Local Storage'}
+              </h4>
+              <p>
+                {isHi
+                  ? 'हम केवल आपकी थीम (Day/Night), भाषा (EN/हिन्दी), कंपास सेंसर कैलिब्रेशन और सुरक्षित Firebase Google Sign-In सत्र को बनाए रखने के लिए आवश्यक स्टोरेज का उपयोग करते हैं।'
+                  : 'We use essential storage strictly for your theme preference (Day/Night), language (EN/HI), compass calibration offset, cookie consent record, and secure Firebase Google Sign-In session.'}
+              </p>
+              <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">
+                {isHi ? '2. कोई तृतीय-पक्ष विज्ञापन ट्रैकिंग नहीं' : '2. Zero Third-Party Ad Tracking'}
+              </h4>
+              <p>
+                {isHi
+                  ? 'हम आपका व्यक्तिगत डेटा या प्रॉपर्टी रिपोर्ट किसी भी विज्ञापन नेटवर्क को नहीं बेचते या साझा नहीं करते। आप फ़ुटर में "Cookie Settings" द्वारा कभी भी अपनी सहमति बदल सकते हैं।'
+                  : 'We never sell or share your personal data or property floor plans with third-party advertising networks. You may update your consent preferences anytime via "Cookie Settings" in the footer.'}
+              </p>
             </div>
           )}
 

@@ -31,6 +31,20 @@ service cloud.firestore {
     //   - savedAtClient: string (optional, 0..64 chars)
     //   - syncedFromOfflineQueue: bool (optional)
     //
+    // Collection: /leads/{leadId}
+    // Document ID: Auto-generated Firestore ID
+    // Fields:
+    //   - fullName: string (required, 2..120 chars)
+    //   - whatsappNumber: string (required, 7..22 chars)
+    //   - countryCode: string (required, 2..8 chars)
+    //   - uid: string (required, must match request.auth.uid)
+    //   - reportId: string (required, 1..128 chars)
+    //   - consent: bool (required, must be true)
+    //   - mode: string (optional, 0..64 chars)
+    //   - overallScore: number (optional, 0..100)
+    //   - createdAt: timestamp or string <= 64 chars (optional)
+    //   - createdAtIso: string (optional, 0..64 chars)
+    //
     // Collection: /daily_vastu_subscribers/{subscriberId}
     // Document ID: Normalized WhatsApp number or auto-generated ID
     // Fields:
@@ -172,6 +186,41 @@ service cloud.firestore {
         isValidOptionalBool(data, 'syncedFromOfflineQueue');
     }
 
+    function isValidClientLead(data) {
+      return hasRequiredFields([
+          'fullName',
+          'whatsappNumber',
+          'countryCode',
+          'uid',
+          'reportId',
+          'consent'
+        ]) &&
+        hasOnlyAllowedFields([
+          'fullName',
+          'whatsappNumber',
+          'countryCode',
+          'uid',
+          'reportId',
+          'mode',
+          'overallScore',
+          'consent',
+          'createdAt',
+          'createdAtIso'
+        ]) &&
+        data.uid is string &&
+        data.uid == request.auth.uid &&
+        validStringLength(data, 'fullName', 2, 120) &&
+        validStringLength(data, 'whatsappNumber', 7, 22) &&
+        validStringLength(data, 'countryCode', 2, 8) &&
+        validStringLength(data, 'reportId', 1, 128) &&
+        data.consent is bool &&
+        data.consent == true &&
+        isValidOptionalString(data, 'mode', 0, 64) &&
+        isValidOptionalNumber(data, 'overallScore', 0, 100) &&
+        isValidOptionalTimestampOrString(data, 'createdAt', 64) &&
+        isValidOptionalString(data, 'createdAtIso', 0, 64);
+    }
+
     function isValidDailyVastuSubscriber(data) {
       return hasRequiredFields(['phone', 'language', 'consent']) &&
         hasOnlyAllowedFields([
@@ -204,6 +253,12 @@ service cloud.firestore {
         isValidReport(request.resource.data) &&
         areImmutableFieldsUnchanged(['reportId', 'createdAt']);
       allow delete: if isOwner(userId);
+    }
+
+    // Client consultation / report leads (authenticated create-only, strictly private reads/updates/deletes)
+    match /leads/{leadId} {
+      allow read, update, delete: if false;
+      allow create: if isAuthenticated() && isValidClientLead(request.resource.data);
     }
 
     // Daily Vastu WhatsApp subscribers (public opt-in write-only, strictly private reads)

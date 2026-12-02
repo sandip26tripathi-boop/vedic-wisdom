@@ -3,6 +3,8 @@ import {
   getAuth, 
   GoogleAuthProvider, 
   signInWithPopup, 
+  signInWithRedirect,
+  getRedirectResult,
   signOut, 
   onAuthStateChanged,
   User as FirebaseUser
@@ -10,7 +12,9 @@ import {
 import { 
   getFirestore, 
   collection, 
+  doc,
   addDoc, 
+  setDoc,
   getDocs, 
   query, 
   orderBy, 
@@ -64,14 +68,35 @@ if (typeof window !== 'undefined') {
  */
 export async function signInWithGoogleFirebase(): Promise<FirebaseUser> {
   const provider = new GoogleAuthProvider();
-  // Har baar 'Choose an account' pop-up screen aayegi:
   provider.setCustomParameters({
     prompt: 'select_account'
   });
   provider.addScope('email');
   provider.addScope('profile');
-  const result = await signInWithPopup(auth, provider);
-  return result.user;
+  try {
+    const result = await signInWithPopup(auth, provider);
+    return result.user;
+  } catch (err: any) {
+    const code = err?.code || '';
+    if (
+      code === 'auth/popup-blocked' ||
+      code === 'auth/operation-not-supported-in-this-environment' ||
+      code === 'auth/cancelled-popup-request'
+    ) {
+      await signInWithRedirect(auth, provider);
+      throw new Error('REDIRECT_INITIATED');
+    }
+    throw err;
+  }
+}
+
+export async function checkGoogleRedirectResult(): Promise<FirebaseUser | null> {
+  try {
+    const result = await getRedirectResult(auth);
+    return result?.user || null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -146,17 +171,21 @@ export async function flushPendingReports(uid: string): Promise<void> {
  */
 export async function saveVastuReportToFirestore(uid: string, reportData: any): Promise<string> {
   try {
-    const docRef = await withExponentialBackoff(async () => {
-      const userReportsRef = collection(db, 'users', uid, 'reports');
-      return addDoc(userReportsRef, {
+    const reportId = typeof reportData?.reportId === 'string' && reportData.reportId.length > 0
+      ? reportData.reportId
+      : `vw_${Date.now()}`;
+    await withExponentialBackoff(async () => {
+      const reportDocRef = doc(db, 'users', uid, 'reports', reportId);
+      return setDoc(reportDocRef, {
         ...reportData,
+        reportId,
         createdAt: serverTimestamp(),
         savedAtClient: new Date().toISOString()
       });
     });
     // Also flush any older queued reports opportunistically
     flushPendingReports(uid).catch(() => {});
-    return docRef.id;
+    return reportId;
   } catch (err) {
     console.warn('Firestore report save failed after retries, queuing offline:', err);
     try {
@@ -202,6 +231,36 @@ export async function getUserSavedReports(uid: string): Promise<any[]> {
   } catch {
     return [];
   }
+}
+
+export interface ClientLeadPayload {
+  fullName: string;
+  whatsappNumber: string;
+  countryCode: string;
+  uid: string;
+  reportId: string;
+  mode?: string;
+  overallScore?: number;
+  consent: boolean;
+}
+
+/**
+ * Save verified client WhatsApp lead to Firestore /leads/{leadId}
+ */
+export async function saveClientLeadToFirestore(payload: ClientLeadPayload): Promise<string> {
+  const docRef = await addDoc(collection(db, 'leads'), {
+    fullName: payload.fullName.trim().slice(0, 120),
+    whatsappNumber: payload.whatsappNumber.trim().slice(0, 22),
+    countryCode: payload.countryCode.trim().slice(0, 8),
+    uid: payload.uid,
+    reportId: payload.reportId,
+    mode: payload.mode || 'home',
+    overallScore: typeof payload.overallScore === 'number' ? payload.overallScore : 0,
+    consent: true,
+    createdAt: serverTimestamp(),
+    createdAtIso: new Date().toISOString()
+  });
+  return docRef.id;
 }
 
 export type { FirebaseUser };

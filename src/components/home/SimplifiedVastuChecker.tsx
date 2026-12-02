@@ -238,8 +238,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
   const [currentStep, setCurrentStep] = useState<'hero' | 'more-sections' | 'step1-lock' | 'step2-walk' | 'step3-report'>('hero');
   const [lockedModuleNotice, setLockedModuleNotice] = useState<{ nameEn: string; nameHi: string } | null>(null);
 
-  // 3 Reliable Direction Lock Modes: 'quick' | 'compass' | 'satellite'
-  const [lockMode, setLockMode] = useState<'quick' | 'compass' | 'satellite'>('quick');
+  // Direction Lock Mode: Slow Compass Only
+  const [lockMode, setLockMode] = useState<'quick' | 'compass' | 'satellite'>('compass');
 
   // Smoothed & Throttled Sensor Readings (900ms interval + 3° dead-band + circular sin/cos alpha=0.03)
   const [liveHeading, setLiveHeading] = useState<number>(0);
@@ -421,8 +421,10 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
     }
     setLockedModuleNotice(null);
     if (mode) setPropertyMode(mode);
+    setLockMode('compass');
     setSubSectionTab('part1');
     setCurrentStep('step1-lock');
+    initCompassSensor();
     setTimeout(scrollToChecker, 60);
   };
 
@@ -1267,268 +1269,92 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
         )}
 
         {/* =================================================================
-            STEP 1: 3-MODE ZERO-DEFLECTION DIRECTION LOCK
+            STEP 1: ONLY SLOW COMPASS (CLEAN & DISTRACTION-FREE)
         ================================================================== */}
         {currentStep === 'step1-lock' && analysisMode === 'walk' && (
           <div className="p-5 sm:p-8 rounded-3xl bg-white dark:bg-[#1A1816] border border-[#EAE0D2] dark:border-stone-800 shadow-xl space-y-6">
             <div className="text-center space-y-2">
               <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-xs font-bold text-[#4A0E17] dark:text-amber-300">
-                <span>{isHi ? 'चरण 1: सटीक दिशा लॉक करें (3 विश्वसनीय मोड)' : 'Step 1: Lock True North (3 Reliable Modes)'}</span>
+                <Compass className="w-3.5 h-3.5" />
+                <span>{isHi ? 'चरण 1: धीमा एवं स्थिर वास्तु कंपास' : 'Step 1: Ultra-Stable Slow Compass'}</span>
               </div>
               <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#1E1B18] dark:text-white">
-                {isHi ? 'अपनी दिशा तय करने का तरीका चुनें' : 'Choose Your Zero-Deflection Direction Mode'}
+                {isHi ? 'दिशा देखने के लिए फोन को सीधा पकड़ें' : 'Hold Your Phone Upright to Read Direction'}
               </h2>
             </div>
 
-            {/* 3 Mode Tabs */}
-            <div className="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-              <button
-                type="button"
-                onClick={() => setLockMode('quick')}
-                className={`py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 cursor-pointer transition-all ${
-                  lockMode === 'quick'
-                    ? 'bg-[#4A0E17] text-white shadow-md'
-                    : 'text-stone-700 dark:text-stone-300'
-                }`}
-              >
-                <Navigation className="w-4 h-4" />
-                <span>{isHi ? 'क्विक फेसिंग' : 'Quick Facing'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setLockMode('compass');
-                  initCompassSensor();
-                }}
-                className={`py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 cursor-pointer transition-all ${
-                  lockMode === 'compass'
-                    ? 'bg-[#4A0E17] text-white shadow-md'
-                    : 'text-stone-700 dark:text-stone-300'
-                }`}
-              >
-                <Compass className="w-4 h-4" />
-                <span>{isHi ? 'लाइव कंपास' : 'Slow Compass'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setLockMode('satellite')}
-                className={`py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 cursor-pointer transition-all ${
-                  lockMode === 'satellite'
-                    ? 'bg-[#4A0E17] text-white shadow-md'
-                    : 'text-stone-700 dark:text-stone-300'
-                }`}
-              >
-                <Satellite className="w-4 h-4" />
-                <span>{isHi ? 'सैटेलाइट मैप' : 'Satellite Roof'}</span>
-              </button>
-            </div>
-
-            {/* MODE 1: QUICK-SELECT FACING */}
-            {lockMode === 'quick' && (
-              <div className="space-y-5 text-center">
-                <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400">
-                  {isHi
-                    ? 'क्या आप अपनी प्रॉपर्टी की मुख्य दिशा (Facing) जानते हैं? नीचे 1-टैप में चुनें — कोई सेंसर त्रुटि नहीं!'
-                    : "Do you know your property's main facing? Tap below for instant, zero-deflection setup:"}
-                </p>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl mx-auto">
-                  {QUICK_FACING_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.deg}
-                      type="button"
-                      onClick={() => setManualHeading(opt.deg)}
-                      className={`p-3 rounded-2xl border-2 text-xs font-bold transition-all cursor-pointer ${
-                        Math.abs(manualHeading - opt.deg) <= 10
-                          ? 'bg-[#4A0E17] text-amber-300 border-[#4A0E17] shadow-md'
-                          : 'bg-[#FAF6F0] dark:bg-stone-900 border-stone-200 dark:border-stone-800 hover:border-[#4A0E17]/50'
-                      }`}
-                    >
-                      <div>{isHi ? opt.labelHi : opt.labelEn}</div>
-                      <div className="text-[10px] opacity-75 font-mono mt-0.5">{opt.deg}°</div>
-                    </button>
-                  ))}
-                </div>
-
-                <div className="max-w-md mx-auto space-y-2 pt-2">
-                  <div className="flex justify-between text-xs font-bold">
-                    <span>{isHi ? 'सटीक डिग्री समायोजन:' : 'Fine-Tune Degree:'}</span>
-                    <span className="font-mono text-[#4A0E17] dark:text-amber-300">
-                      {manualHeading}° ({currentDir.code})
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="359"
-                    value={manualHeading}
-                    onChange={(e) => setManualHeading(Number(e.target.value))}
-                    className="w-full accent-[#4A0E17] dark:accent-amber-400 cursor-pointer"
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleLockCenterAndProceed(manualHeading)}
-                  className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-[#4A0E17] to-[#781827] text-white font-bold text-base shadow-lg cursor-pointer inline-flex items-center justify-center gap-2"
-                >
-                  <Lock className="w-5 h-5 text-amber-300" />
-                  <span>{isHi ? `दिशा लॉक करें (${manualHeading}°) और आगे बढ़ें` : `Lock Facing (${manualHeading}°) & Continue`}</span>
-                </button>
-              </div>
-            )}
-
-            {/* MODE 2: ULTRA-STABLE SLOW COMPASS */}
-            {lockMode === 'compass' && (
-              <div className="space-y-5 text-center">
-                <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 max-w-md mx-auto">
-                  {isHi
-                    ? 'प्रॉपर्टी के बीच में खड़े हों और फोन को सीधा पकड़ें। 900ms अल्ट्रा-स्लो मैग्नेटिक सेंसर बिना झटके के सटीक दिशा दिखाएगा।'
-                    : 'Hold your phone upright/flat facing any wall. Our 900ms True-North absolute sensor moves slowly without jitter.'}
-                </p>
-
-                <div className="flex flex-col items-center space-y-4">
-                  {/* Fixed 12-o'clock Top Lubber-Line Needle + Smoothly Rotating 1.2s Dial */}
-                  <div className="relative w-48 h-48 rounded-full border-4 border-[#4A0E17] dark:border-amber-500/70 bg-[#FAF6F0] dark:bg-[#121110] flex items-center justify-center shadow-inner overflow-hidden">
-                    {/* Fixed Top 12-o'clock Golden Pointer */}
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none">
-                      <div className="w-0 h-0 border-l-[7px] border-r-[7px] border-t-[14px] border-l-transparent border-r-transparent border-t-[#D4AF37] drop-shadow" />
-                      <div className="w-0.5 h-4 bg-rose-600 rounded-full" />
-                    </div>
-
-                    {/* Smoothly Rotating 360° Background Compass Dial */}
-                    <div
-                      className="absolute inset-2 rounded-full border border-dashed border-[#4A0E17]/30 dark:border-amber-400/30 pointer-events-none"
-                      style={{
-                        transform: `rotate(-${activeHeading}deg)`,
-                        transition: 'transform 1.2s cubic-bezier(0.22, 1, 0.36, 1)'
-                      }}
-                    >
-                      <span className="absolute top-1 left-1/2 -translate-x-1/2 text-[10px] font-black text-rose-600 dark:text-amber-300">N</span>
-                      <span className="absolute top-4 right-5 text-[8px] font-bold text-stone-500">NE</span>
-                      <span className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#4A0E17] dark:text-stone-300">E</span>
-                      <span className="absolute bottom-4 right-5 text-[8px] font-bold text-stone-500">SE</span>
-                      <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[10px] font-bold text-[#4A0E17] dark:text-stone-300">S</span>
-                      <span className="absolute bottom-4 left-5 text-[8px] font-bold text-stone-500">SW</span>
-                      <span className="absolute left-1.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#4A0E17] dark:text-stone-300">W</span>
-                      <span className="absolute top-4 left-5 text-[8px] font-bold text-stone-500">NW</span>
-                    </div>
-
-                    <div className="z-10 text-center bg-[#FAF6F0]/85 dark:bg-[#121110]/85 px-3 py-1.5 rounded-2xl">
-                      <div className="text-3xl font-black text-[#4A0E17] dark:text-amber-300 tabular-nums">
-                        {Math.round(activeHeading)}°
-                      </div>
-                      <div className="text-[11px] font-bold text-stone-700 dark:text-stone-300">
-                        {currentDir.code} • {isHi ? currentDir.nameHi : currentDir.nameEn}
-                      </div>
-                    </div>
+            <div className="space-y-5 text-center">
+              <div className="flex flex-col items-center space-y-4">
+                {/* Fixed 12-o'clock Top Lubber-Line Needle + Smoothly Rotating 1.2s Dial */}
+                <div className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-full border-4 border-[#4A0E17] dark:border-amber-500/70 bg-[#FAF6F0] dark:bg-[#121110] flex items-center justify-center shadow-inner overflow-hidden">
+                  {/* Fixed Top 12-o'clock Golden Pointer */}
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none">
+                    <div className="w-0 h-0 border-l-[8px] border-r-[8px] border-t-[16px] border-l-transparent border-r-transparent border-t-[#D4AF37] drop-shadow" />
+                    <div className="w-0.5 h-5 bg-rose-600 rounded-full" />
                   </div>
 
-                  {sensorPermissionError && (
-                    <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">{sensorPermissionError}</p>
-                  )}
+                  {/* Smoothly Rotating 360° Background Compass Dial */}
+                  <div
+                    className="absolute inset-2.5 rounded-full border border-dashed border-[#4A0E17]/30 dark:border-amber-400/30 pointer-events-none"
+                    style={{
+                      transform: `rotate(-${activeHeading}deg)`,
+                      transition: 'transform 1.2s cubic-bezier(0.22, 1, 0.36, 1)'
+                    }}
+                  >
+                    <span className="absolute top-1 left-1/2 -translate-x-1/2 text-xs font-black text-rose-600 dark:text-amber-300">N</span>
+                    <span className="absolute top-5 right-6 text-[9px] font-bold text-stone-500">NE</span>
+                    <span className="absolute right-1.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#4A0E17] dark:text-stone-300">E</span>
+                    <span className="absolute bottom-5 right-6 text-[9px] font-bold text-stone-500">SE</span>
+                    <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-xs font-bold text-[#4A0E17] dark:text-stone-300">S</span>
+                    <span className="absolute bottom-5 left-6 text-[9px] font-bold text-stone-500">SW</span>
+                    <span className="absolute left-1.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#4A0E17] dark:text-stone-300">W</span>
+                    <span className="absolute top-5 left-6 text-[9px] font-bold text-stone-500">NW</span>
+                  </div>
 
-                  {/* Fine-Tune / Calibrate Offset (±180°) */}
-                  <div className="w-full max-w-xs p-3 rounded-2xl bg-[#FAF6F0] dark:bg-stone-900 border border-[#EAE0D2] dark:border-stone-800 space-y-2 text-left">
-                    <div className="flex items-center justify-between text-xs font-bold">
-                      <span className="text-[#4A0E17] dark:text-amber-300">
-                        {isHi ? 'फाइन-ट्यून / कैलिब्रेट (±°)' : 'Fine-Tune / Calibrate Offset (±°)'}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-stone-600 dark:text-stone-300">
-                          {calibrationOffset > 0 ? `+${calibrationOffset}°` : `${calibrationOffset}°`}
-                        </span>
-                        {calibrationOffset !== 0 && (
-                          <button
-                            type="button"
-                            onClick={() => setCalibrationOffset(0)}
-                            className="text-[10px] underline text-rose-600 dark:text-rose-400 cursor-pointer"
-                          >
-                            Reset
-                          </button>
-                        )}
-                      </div>
+                  <div className="z-10 text-center bg-[#FAF6F0]/90 dark:bg-[#121110]/90 px-4 py-2 rounded-2xl">
+                    <div className="text-4xl font-black text-[#4A0E17] dark:text-amber-300 tabular-nums">
+                      {Math.round(activeHeading)}°
                     </div>
+                    <div className="text-xs font-bold text-stone-700 dark:text-stone-300 mt-0.5">
+                      {currentDir.code} • {isHi ? currentDir.nameHi : currentDir.nameEn}
+                    </div>
+                  </div>
+                </div>
+
+                {!isSensorActive && !useManualCompass && (
+                  <button
+                    type="button"
+                    onClick={initCompassSensor}
+                    className="min-h-[44px] px-5 py-2 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-[#4A0E17] dark:text-amber-300 text-xs font-bold cursor-pointer border border-[#D4AF37]/50"
+                  >
+                    {isHi ? 'कंपास सेंसर चालू करें' : 'Enable Compass Sensor'}
+                  </button>
+                )}
+
+                {useManualCompass && (
+                  <div className="w-full max-w-xs space-y-1.5 pt-1">
                     <input
                       type="range"
-                      min="-180"
-                      max="180"
-                      value={calibrationOffset}
-                      onChange={(e) => setCalibrationOffset(Number(e.target.value))}
+                      min="0"
+                      max="359"
+                      value={manualHeading}
+                      onChange={(e) => setManualHeading(Number(e.target.value))}
+                      aria-label={isHi ? 'कंपास दिशा घुमाएं' : 'Rotate Compass Dial'}
                       className="w-full accent-[#4A0E17] dark:accent-amber-500 cursor-pointer"
                     />
                   </div>
-
-                  <div className="w-full max-w-xs space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <button
-                        type="button"
-                        onClick={() => setUseManualCompass(!useManualCompass)}
-                        className="flex items-center space-x-1 text-[#4A0E17] dark:text-amber-400 font-bold underline cursor-pointer"
-                      >
-                        <Sliders className="w-3.5 h-3.5" />
-                        <span>
-                          {useManualCompass
-                            ? isHi
-                              ? 'ऑटो सेंसर चालू करें'
-                              : 'Use Auto Sensor'
-                            : isHi
-                            ? 'मैन्युअल डायल चुनें'
-                            : 'Manual Touch Dial'}
-                        </span>
-                      </button>
-                      <span className="font-mono text-stone-500">{Math.round(activeHeading)}°</span>
-                    </div>
-
-                    {useManualCompass && (
-                      <input
-                        type="range"
-                        min="0"
-                        max="359"
-                        value={manualHeading}
-                        onChange={(e) => setManualHeading(Number(e.target.value))}
-                        className="w-full accent-[#4A0E17] dark:accent-amber-500 cursor-pointer"
-                      />
-                    )}
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleLockCenterAndProceed(activeHeading)}
-                  className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-[#4A0E17] to-[#781827] text-white font-bold text-base shadow-lg cursor-pointer inline-flex items-center justify-center gap-2"
-                >
-                  <Lock className="w-5 h-5 text-amber-300" />
-                  <span>{isHi ? 'केंद्र लॉक करें और ज़ोन चुनें' : 'Lock Center & Start Walk'}</span>
-                </button>
+                )}
               </div>
-            )}
 
-            {/* MODE 3: FREE SATELLITE ROOFTOP ALIGNMENT */}
-            {lockMode === 'satellite' && (
-              <SelfHealingBoundary
-                moduleName={isHi ? 'सैटेलाइट मैप' : 'Satellite Overlay'}
-                isHi={isHi}
-                onAutoReset={() => setLockMode('quick')}
+              <button
+                type="button"
+                onClick={() => handleLockCenterAndProceed(activeHeading)}
+                className="w-full sm:w-auto min-h-[50px] px-8 py-4 rounded-2xl bg-gradient-to-r from-[#4A0E17] to-[#781827] text-white font-bold text-base shadow-lg cursor-pointer inline-flex items-center justify-center gap-2"
               >
-                <Suspense
-                  fallback={
-                    <div className="py-16 flex flex-col items-center justify-center space-y-2">
-                      <div className="w-8 h-8 rounded-full border-2 border-[#4A0E17] border-t-transparent animate-spin" />
-                      <span className="text-xs text-stone-500">{isHi ? 'सैटेलाइट मैप लोड हो रहा है...' : 'Loading Free Satellite Map...'}</span>
-                    </div>
-                  }
-                >
-                  <SatelliteCompassOverlay
-                    currentLang={currentLang}
-                    initialAngle={manualHeading}
-                    onLockTrueNorth={(deg) => handleLockCenterAndProceed(deg)}
-                  />
-                </Suspense>
-              </SelfHealingBoundary>
-            )}
+                <Lock className="w-5 h-5 text-amber-300" />
+                <span>{isHi ? 'केंद्र लॉक करें और ज़ोन चुनें' : 'Lock Center & Start Walk'}</span>
+              </button>
+            </div>
           </div>
         )}
 

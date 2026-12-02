@@ -218,7 +218,7 @@ export function getTodayVastuTip(date: Date = new Date()): ComputedDailyVastuTip
     `✅ *Quick Action:* ${base.remedyActionEn}`,
     ``,
     `— *Sandeep K. Tripathi*`,
-    `Astro-Vastu Researcher & Business Consultant`,
+    `Vastu & Astrology Researcher & App Developer`,
     `🌐 www.vedicwisdom.world`
   ].join('\n');
 
@@ -234,7 +234,7 @@ export function getTodayVastuTip(date: Date = new Date()): ComputedDailyVastuTip
     `✅ *आज का सरल उपाय:* ${base.remedyActionHi}`,
     ``,
     `— *संदीप के. त्रिपाठी*`,
-    `एस्ट्रो-वास्तु शोधकर्ता एवं बिज़नेस कंसल्टेंट`,
+    `वास्तु एवं ज्योतिष शोधकर्ता तथा ऐप डेवलपर`,
     `🌐 www.vedicwisdom.world`
   ].join('\n');
 

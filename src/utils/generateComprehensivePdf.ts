@@ -176,7 +176,7 @@ async function generateHindiPdfWithDevanagari(
       <div>
         <div style="font-size:20px;font-weight:800;letter-spacing:0.5px;">वैदिक विजडम — AI वास्तु प्रो</div>
         <div style="font-size:12px;color:#F3E5AB;font-weight:700;margin-top:3px;">${escapeHtml(catTitleHi)} • पंचतत्व निदान एवं बिना-तोड़फोड़ उपाय रिपोर्ट</div>
-        <div style="font-size:10.5px;color:#F5EBE0;margin-top:2px;">विकासकर्ता: संदीप के. त्रिपाठी — एस्ट्रो-वास्तु शोधकर्ता एवं बिज़नेस कंसल्टेंट</div>
+        <div style="font-size:10.5px;color:#F5EBE0;margin-top:2px;">विकासकर्ता: संदीप के. त्रिपाठी — वास्तु एवं ज्योतिष शोधकर्ता तथा ऐप डेवलपर</div>
       </div>
       <div style="text-align:right;font-size:11px;">
         <div style="color:#D4AF37;font-weight:700;">रिपोर्ट आईडी: ${escapeHtml(report.reportId)}</div>
@@ -247,7 +247,7 @@ async function generateHindiPdfWithDevanagari(
       </div>
 
       <div style="background:#4A0E17;color:#FAF6F0;border-radius:10px;padding:12px;text-align:center;margin-top:14px;font-size:9.5px;">
-        <div style="font-weight:700;font-size:10.5px;">हस्ताक्षर: संदीप के. त्रिपाठी — एस्ट्रो-वास्तु शोधकर्ता एवं बिज़नेस कंसल्टेंट</div>
+        <div style="font-weight:700;font-size:10.5px;">हस्ताक्षर: संदीप के. त्रिपाठी — वास्तु एवं ज्योतिष शोधकर्ता तथा ऐप डेवलपर</div>
         <div style="color:#F3E5AB;margin-top:3px;">कार्यालय: 121, मेपल हाइट्स, होशंगाबाद रोड, भोपाल (म.प्र.) | WhatsApp: +91 9039757766 | ईमेल: ask.sandeepktripathi@gmail.com</div>
         <div style="color:#E5E7EB;margin-top:3px;">अस्वीकरण: वास्तु शास्त्र एक पारंपरिक भारतीय ज्ञान प्रणाली है, यह वैज्ञानिक रूप से सिद्ध नहीं है और न ही चिकित्सा, कानूनी या सिविल इंजीनियरिंग सलाह का विकल्प है।</div>
       </div>
@@ -356,7 +356,7 @@ export async function downloadComprehensiveVastuPdf(
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(240, 230, 215);
-  doc.text('Developed by Sandeep K. Tripathi — Astro-Vastu Researcher & Business Consultant', margin, 26);
+  doc.text('Developed by Sandeep K. Tripathi — Vastu & Astrology Researcher & App Developer', margin, 26);
 
   const dateStr = new Date().toLocaleDateString('en-IN', {
     day: 'numeric',
@@ -628,7 +628,7 @@ export async function downloadComprehensiveVastuPdf(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(7.5);
   doc.text(
-    'Developed by Sandeep K. Tripathi — Astro-Vastu Researcher & Business Consultant',
+    'Developed by Sandeep K. Tripathi — Vastu & Astrology Researcher & App Developer',
     pageWidth / 2,
     footerY + 5.5,
     { align: 'center' }

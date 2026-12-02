@@ -13,16 +13,19 @@ interface SelfHealingBoundaryState {
   retryCount: number;
 }
 
+const CORRUPTED_STORAGE_KEYS = ['vw_pending_sync_reports', 'vw_theme'];
+
 /**
- * Self-Healing React Error Boundary
- * Isolates runtime anomalies inside individual modules (Compass, Scanner,
- * Floor Plan Uploader, Report View), logs telemetry silently, and provides
- * automatic / one-tap state recovery so the app never white-screens.
+ * ErrorBoundaryWatchdog — Autonomous Runtime UI Self-Healing Agent
+ * Isolates runtime faults, purges corrupted localStorage state, logs telemetry,
+ * and auto-recovers within <200ms on first anomaly so the app never white-screens.
  */
 export class SelfHealingBoundary extends Component<
   SelfHealingBoundaryProps,
   SelfHealingBoundaryState
 > {
+  private autoRecoverTimer: number | null = null;
+
   constructor(props: SelfHealingBoundaryProps) {
     super(props);
     this.state = { hasError: false, retryCount: 0 };
@@ -33,6 +36,23 @@ export class SelfHealingBoundary extends Component<
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
+    // 1. Quarantine & purge potentially corrupted localStorage keys
+    try {
+      for (const key of CORRUPTED_STORAGE_KEYS) {
+        const val = localStorage.getItem(key);
+        if (val && key === 'vw_pending_sync_reports') {
+          try {
+            JSON.parse(val);
+          } catch {
+            localStorage.removeItem(key);
+          }
+        }
+      }
+    } catch {
+      // ignore storage access errors
+    }
+
+    // 2. Record silent telemetry
     try {
       const telemetryKey = 'vw_watchdog_telemetry';
       const existing = JSON.parse(sessionStorage.getItem(telemetryKey) || '[]');
@@ -46,6 +66,19 @@ export class SelfHealingBoundary extends Component<
       sessionStorage.setItem(telemetryKey, JSON.stringify(existing));
     } catch {
       // silent telemetry fallback
+    }
+
+    // 3. Autonomous <200ms recovery on first transient fault
+    if (this.state.retryCount === 0 && typeof window !== 'undefined') {
+      this.autoRecoverTimer = window.setTimeout(() => {
+        this.handleRecover();
+      }, 120);
+    }
+  }
+
+  componentWillUnmount(): void {
+    if (this.autoRecoverTimer !== null && typeof window !== 'undefined') {
+      window.clearTimeout(this.autoRecoverTimer);
     }
   }
 
@@ -69,12 +102,12 @@ export class SelfHealingBoundary extends Component<
           <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 flex items-center justify-center">
             <AlertTriangle className="w-6 h-6" />
           </div>
-          <h3 className="font-serif text-base sm:text-lg font-bold text-[#1E1B18] dark:text-white">
+          <h3 className="font-serif text-base sm:text-lg font-bold text-[#1A1715] dark:text-[#F7F2EA]">
             {isHi
               ? `${moduleName} को सुरक्षित रूप से रीसेट किया जा रहा है`
               : `Auto-Recovering ${moduleName}`}
           </h3>
-          <p className="text-xs text-stone-600 dark:text-stone-400 max-w-md mx-auto">
+          <p className="text-sm text-stone-600 dark:text-stone-400 max-w-md mx-auto">
             {isHi
               ? 'एक अस्थायी ब्राउज़र त्रुटि को रोक दिया गया है। नीचे टैप करके तुरंत पुनः प्रारंभ करें।'
               : 'A temporary browser anomaly was isolated safely. Tap below to restore this module immediately.'}
@@ -82,7 +115,7 @@ export class SelfHealingBoundary extends Component<
           <button
             type="button"
             onClick={this.handleRecover}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A0E17] text-amber-200 text-xs font-bold shadow-md cursor-pointer hover:bg-[#5f131f]"
+            className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A0E17] text-amber-200 text-sm font-bold shadow-md cursor-pointer hover:bg-[#5f131f]"
           >
             <RefreshCw className="w-4 h-4" />
             <span>{isHi ? 'पुनः प्रारंभ करें (Recover)' : 'Restore Module'}</span>

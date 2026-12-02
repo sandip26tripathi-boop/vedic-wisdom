@@ -21,6 +21,11 @@ import {
   serverTimestamp 
 } from "firebase/firestore";
 import { getAnalytics, isSupported } from "firebase/analytics";
+import {
+  enqueueOfflineOperation,
+  getQueuedOfflineOperations,
+  removeQueuedOfflineOperation
+} from "../utils/resilientSyncAgent.ts";
 
 // Official Vedic Wisdom Firebase configuration provided by client
 export const firebaseConfig = {
@@ -246,9 +251,10 @@ export interface ClientLeadPayload {
 
 /**
  * Save verified client WhatsApp lead to Firestore /leads/{leadId}
+ * Falls back to IndexedDB ResilientSyncAgent queue on temporary offline drops.
  */
 export async function saveClientLeadToFirestore(payload: ClientLeadPayload): Promise<string> {
-  const docRef = await addDoc(collection(db, 'leads'), {
+  const leadRecord = {
     fullName: payload.fullName.trim().slice(0, 120),
     whatsappNumber: payload.whatsappNumber.trim().slice(0, 22),
     countryCode: payload.countryCode.trim().slice(0, 8),
@@ -257,10 +263,49 @@ export async function saveClientLeadToFirestore(payload: ClientLeadPayload): Pro
     mode: payload.mode || 'home',
     overallScore: typeof payload.overallScore === 'number' ? payload.overallScore : 0,
     consent: true,
-    createdAt: serverTimestamp(),
     createdAtIso: new Date().toISOString()
+  };
+
+  try {
+    const docRef = await withExponentialBackoff(() =>
+      addDoc(collection(db, 'leads'), {
+        ...leadRecord,
+        createdAt: serverTimestamp()
+      })
+    );
+    return docRef.id;
+  } catch {
+    const fallbackId = `lead_offline_${Date.now()}`;
+    await enqueueOfflineOperation({
+      id: fallbackId,
+      collectionPath: 'leads',
+      payload: leadRecord,
+      createdAt: leadRecord.createdAtIso
+    });
+    return fallbackId;
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', () => {
+    getQueuedOfflineOperations()
+      .then(async (ops) => {
+        for (const op of ops) {
+          if (op.collectionPath === 'leads') {
+            try {
+              await addDoc(collection(db, 'leads'), {
+                ...op.payload,
+                createdAt: serverTimestamp()
+              });
+              await removeQueuedOfflineOperation(op.id);
+            } catch {
+              // keep queued for next online event
+            }
+          }
+        }
+      })
+      .catch(() => {});
   });
-  return docRef.id;
 }
 
 export type { FirebaseUser };

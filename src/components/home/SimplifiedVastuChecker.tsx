@@ -646,8 +646,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
       .join(', ');
 
     const text = isHi
-      ? `🙏 *वैदिक विज़डम – AI वास्तु प्रो रिपोर्ट*\n👤 *नाम:* ${lead?.fullName || 'Client'}\n🆔 *रिपोर्ट ID:* ${reportResult.reportId}\n🏠 *श्रेणी:* ${label}\n📊 *वास्तु स्कोर:* ${reportResult.overallScore}/100 (${reportResult.gradeHi})\n✅ *संतुलित क्षेत्र:* ${balancedNames || 'N/A'}\n⚠️ *सुधार योग्य क्षेत्र:* ${defectNames || 'कोई गंभीर दोष नहीं'}\n\n🌐 https://www.vedicwisdom.world\n📞 विशेषज्ञ सलाह: +91 9039757766`
-      : `🙏 *Vedic Wisdom – AI Vastu Pro Report*\n👤 *Client:* ${lead?.fullName || 'Client'}\n🆔 *Report ID:* ${reportResult.reportId}\n🏠 *Property:* ${label}\n📊 *Vastu Score:* ${reportResult.overallScore}/100 (${reportResult.gradeEn})\n✅ *Auspicious Zones:* ${balancedNames || 'N/A'}\n⚠️ *Needs Attention / Remedy:* ${defectNames || 'None'}\n\n🌐 https://www.vedicwisdom.world\n📞 Expert Consultation: +91 9039757766`;
+      ? `🙏 *वैदिक विज़डम – AI वास्तु प्रो रिपोर्ट*\n👤 *नाम:* ${lead?.fullName || 'Learner'}\n🆔 *रिपोर्ट ID:* ${reportResult.reportId}\n🏠 *श्रेणी:* ${label}\n📊 *वास्तु स्कोर:* ${reportResult.overallScore}/100 (${reportResult.gradeHi})\n✅ *संतुलित क्षेत्र:* ${balancedNames || 'N/A'}\n⚠️ *सुधार योग्य क्षेत्र:* ${defectNames || 'कोई गंभीर दोष नहीं'}\n\n🌐 https://www.vedicwisdom.world\n📞 निःशुल्क शैक्षिक शोध मार्गदर्शन: +91 9039757766`
+      : `🙏 *Vedic Wisdom – AI Vastu Pro Report*\n👤 *Name:* ${lead?.fullName || 'Learner'}\n🆔 *Report ID:* ${reportResult.reportId}\n🏠 *Property:* ${label}\n📊 *Vastu Score:* ${reportResult.overallScore}/100 (${reportResult.gradeEn})\n✅ *Auspicious Zones:* ${balancedNames || 'N/A'}\n⚠️ *Needs Attention / Remedy:* ${defectNames || 'None'}\n\n🌐 https://www.vedicwisdom.world\n📞 Free Educational Research Guidance: +91 9039757766`;
 
     const phoneDigits = lead?.whatsappNumber?.replace(/\D/g, '') || '';
     const targetUrl =
@@ -887,7 +887,9 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
         {item.curatedArticleNameEn && (
           <div className="p-3.5 rounded-xl bg-[#FAF6F0] dark:bg-stone-900 border border-[#D4AF37]/50 space-y-2">
             <div className="text-xs font-extrabold text-[#4A0E17] dark:text-amber-300">
-              {isHi ? 'अनुशंसित वास्तु सामग्री / मूर्ति / पेंटिंग:' : 'Recommended Vastu Article / Sculpture / Art:'}{' '}
+              {isHi
+                ? 'पारंपरिक वास्तु अध्ययन सामग्री (केवल जानकारी हेतु):'
+                : 'Reference Traditional Vastu Study Item (Informational):'}{' '}
               <span className="text-[#1E1B18] dark:text-white">
                 {isHi ? item.curatedArticleNameHi : item.curatedArticleNameEn}
               </span>
@@ -897,7 +899,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             </p>
             <a
               href={`https://wa.me/919039757766?text=${encodeURIComponent(
-                `Namaste Sandeep Sir, for Report ${reportResult?.reportId || ''}, I want to order: ${item.curatedArticleNameEn} (for ${item.nameEn} in ${item.directionCode}).`
+                `Namaste Sandeep Ji, for Educational Report ${reportResult?.reportId || ''}, I would like research insights on the traditional study item: ${item.curatedArticleNameEn} (for ${item.nameEn} in ${item.directionCode}).`
               )}`}
               target="_blank"
               rel="noopener noreferrer"
@@ -905,7 +907,9 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             >
               <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
               <span>
-                {isHi ? 'विशेषज्ञ से मँगवाएं (Order Energized Item)' : 'Order Authentic Energized Item'}
+                {isHi
+                  ? 'WhatsApp पर शोध जानकारी पूछें (केवल शैक्षिक)'
+                  : 'Discuss Traditional Study Item on WhatsApp'}
               </span>
             </a>
           </div>
@@ -1272,6 +1276,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             STEP 1: ONLY SLOW COMPASS (CLEAN & DISTRACTION-FREE)
         ================================================================== */}
         {currentStep === 'step1-lock' && analysisMode === 'walk' && (
+          <SelfHealingBoundary moduleName={isHi ? 'धीमा वास्तु कंपास' : 'Slow Compass'} isHi={isHi}>
           <div className="p-5 sm:p-8 rounded-3xl bg-white dark:bg-[#1A1816] border border-[#EAE0D2] dark:border-stone-800 shadow-xl space-y-6">
             <div className="text-center space-y-2">
               <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-xs font-bold text-[#4A0E17] dark:text-amber-300">
@@ -1356,6 +1361,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
               </button>
             </div>
           </div>
+          </SelfHealingBoundary>
         )}
 
         {/* =================================================================
@@ -1865,8 +1871,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                     </h3>
                     <p className="text-xs text-stone-500">
                       {isHi
-                        ? 'हस्ताक्षर: संदीप के. त्रिपाठी — एस्ट्रो-वास्तु शोधकर्ता एवं बिज़नेस कंसल्टेंट'
-                        : 'Signed by Sandeep K. Tripathi — Astro-Vastu Researcher & Business Consultant'}
+                        ? 'हस्ताक्षर: संदीप के. त्रिपाठी — वास्तु एवं ज्योतिष शोधकर्ता तथा ऐप डेवलपर'
+                        : 'Signed by Sandeep K. Tripathi — Vastu & Astrology Researcher & App Developer'}
                     </p>
                   </div>
                 </div>
@@ -1934,10 +1940,16 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   </p>
                 )}
 
-                <div className="pt-3 flex flex-wrap gap-2.5">
+                <p className="text-xs font-semibold text-[#4A0E17] dark:text-[#E8C872] pt-2">
+                  {isHi
+                    ? 'सूचना: यह मंच केवल निःशुल्क शैक्षिक एवं सांस्कृतिक स्थान-संतुलन शोध मार्गदर्शन प्रदान करता है — कोई व्यावसायिक शुल्क नहीं लिया जाता।'
+                    : 'Note: This platform provides free educational & cultural spatial harmony research guidance only — no commercial fees.'}
+                </p>
+
+                <div className="pt-2 flex flex-wrap gap-2.5">
                   <a
                     href={`https://wa.me/919039757766?text=${encodeURIComponent(
-                      `Namaste Sandeep Sir, I am ${capturedClientLead?.fullName || user?.name || 'a client'}. For Report ${reportResult.reportId} (Score: ${reportResult.overallScore}/100), I want to order these Authentic Energized Vastu Items:\n- ${reportResult.expertAdvice.materialsChecklistEn.join('\n- ')}`
+                      `Namaste Sandeep Ji, I am ${capturedClientLead?.fullName || user?.name || 'a learner'}. For Educational Report ${reportResult.reportId} (Score: ${reportResult.overallScore}/100), I would like informational research insights on these Traditional Vastu Study Items:\n- ${reportResult.expertAdvice.materialsChecklistEn.join('\n- ')}`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -1946,14 +1958,14 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                     <MessageCircle className="w-4 h-4 text-emerald-400" />
                     <span>
                       {isHi
-                        ? 'सभी सिद्ध सामग्री विशेषज्ञ से मँगवाएं (Order Now)'
-                        : 'Order Authentic Energized Items'}
+                        ? 'पारंपरिक वास्तु अध्ययन सामग्री (केवल जानकारी हेतु)'
+                        : 'Reference Traditional Vastu Study Items (Informational)'}
                     </span>
                   </a>
 
                   <a
                     href={`https://wa.me/919039757766?text=${encodeURIComponent(
-                      `Namaste Sandeep Sir, I am ${capturedClientLead?.fullName || user?.name || 'a client'}. I generated Report ${reportResult.reportId} (Score: ${reportResult.overallScore}/100) on Vedic Wisdom AI Vastu Pro and would like your personal Astro-Vastu guidance.`
+                      `Namaste Sandeep Ji, I am ${capturedClientLead?.fullName || user?.name || 'a learner'}. I generated Educational Report ${reportResult.reportId} (Score: ${reportResult.overallScore}/100) on Vedic Wisdom AI Vastu Pro and would like to request free educational guidance / discuss research insights.`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -1962,14 +1974,14 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                     <MessageCircle className="w-4 h-4" />
                     <span>
                       {isHi
-                        ? 'संदीप के. त्रिपाठी से WhatsApp पर परामर्श लें'
-                        : 'Consult Sandeep K. Tripathi on WhatsApp'}
+                        ? 'WhatsApp पर निःशुल्क शैक्षिक मार्गदर्शन एवं शोध चर्चा करें'
+                        : 'Request Educational Guidance / Discuss Research Insights on WhatsApp'}
                     </span>
                   </a>
 
                   <a
                     href={`mailto:ask.sandeepktripathi@gmail.com?subject=${encodeURIComponent(
-                      `Vastu Report Consultation - ${reportResult.reportId} (Score ${reportResult.overallScore}/100)`
+                      `Vastu Educational Research Inquiry - ${reportResult.reportId} (Score ${reportResult.overallScore}/100)`
                     )}`}
                     className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#D4AF37]/60 bg-white dark:bg-stone-900 hover:bg-amber-50 dark:hover:bg-stone-800 text-[#4A0E17] dark:text-[#E8C872] text-xs sm:text-sm font-bold shadow-xs transition-colors"
                   >
@@ -2220,8 +2232,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 />
                 <span className="text-xs sm:text-sm leading-[1.5] text-stone-700 dark:text-stone-300">
                   {isHi
-                    ? 'मैं वैदिक विज़डम को अपनी वास्तु रिपोर्ट एवं परामर्श विवरण व्हाट्सएप पर भेजने की सहमति देता/देती हूं।'
-                    : 'I consent to Vedic Wisdom sending my Vastu report summary and advisory details via WhatsApp.'}
+                    ? 'मैं वैदिक विज़डम को अपनी वास्तु रिपोर्ट एवं शैक्षिक शोध मार्गदर्शन विवरण व्हाट्सएप पर भेजने की सहमति देता/देती हूं।'
+                    : 'I consent to Vedic Wisdom sending my Vastu report summary and educational research guidance via WhatsApp.'}
                 </span>
               </label>
             </div>

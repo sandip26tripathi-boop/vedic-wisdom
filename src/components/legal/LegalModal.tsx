@@ -92,18 +92,18 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                   <span>Mandatory Statutory Positioning</span>
                 </h3>
                 <p className="leading-relaxed">
-                  "Disclaimer: Consultations and spatial reports are traditional advisory practices rooted in classical Indian observational sciences. They are intended solely for personal, directional, and architectural planning. They do not substitute for certified medical, psychological, legal, financial, or licensed structural engineering advice. Individual perspectives and experiences may vary."
+                  "Disclaimer: Spatial reports and educational guides are traditional cultural research practices rooted in classical Indian observational sciences. They are provided free of charge for personal, directional, and educational study purposes only. They do not substitute for certified medical, psychological, legal, financial, or licensed structural engineering advice."
                 </p>
               </div>
 
-              <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">1. Observational Advisory Scope</h4>
+              <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">1. Educational Research Scope</h4>
               <p>
-                All spatial energy balancing (Vastu) and astrological reviews (Krishnamurti Padhdhati / KP Cuspal Interlinks) provided by Vedic Wisdom and Sandeep K. Tripathi are classical interpretive consultations. They do not make promises regarding future events, fixed financial yields, employment assurances, or medical treatments.
+                All spatial energy balancing (Vastu) and astrological studies provided by Vedic Wisdom and Sandeep K. Tripathi (Vastu & Astrology Researcher & App Developer) are free educational and cultural research guides. They do not make promises regarding future events, fixed financial yields, employment assurances, or medical treatments.
               </p>
 
               <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">2. Non-Structural & Architectural Clarification</h4>
               <p>
-                Recommendations regarding elemental placements (metallic strips, colors, room orientations) are intended as non-invasive spatial harmony suggestions. They do not constitute certified civil engineering, structural stability certifications, or municipal building code authorisations. Clients must consult licensed architects and civil engineers before any physical alteration.
+                Recommendations regarding elemental placements (metallic strips, colors, room orientations) are intended as non-invasive spatial harmony study notes. They do not constitute certified civil engineering, structural stability certifications, or municipal building code authorisations. Users must consult licensed architects and civil engineers before any physical alteration.
               </p>
             </div>
           )}
@@ -123,17 +123,17 @@ export const LegalModal: React.FC<LegalModalProps> = ({
 
               <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">1. Data Minimization & Usage</h4>
               <p>
-                We only collect data strictly necessary to prepare your consultation: (a) Architectural floor plans and sketches, (b) Date, time, and geographic place of birth for astrological calculations, (c) Contact WhatsApp/Phone and email address for report dispatch.
+                We only collect data strictly necessary to generate and save your educational spatial report: (a) Floor plan sketches (processed locally in browser), (b) Signed-in Gmail identity for saving your report, and (c) WhatsApp number for sending your report summary upon your explicit request.
               </p>
 
               <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">2. Permanent Anonymization in Case Studies</h4>
               <p>
-                Any educational references, before-and-after studies, or anonymized testimonials used on our website have client names, apartment numbers, street addresses, and identifiable CAD markers completely redacted.
+                Any educational references, before-and-after studies, or anonymized examples used on our website have user names, apartment numbers, street addresses, and identifiable CAD markers completely redacted.
               </p>
 
               <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">3. Right to Erasure</h4>
               <p>
-                Clients may request the permanent deletion of their uploaded floor plans and natal details at any time by emailing us at <span className="font-mono text-amber-600">ask.vedicwisdom@gmail.com</span>.
+                Users may request the permanent deletion of their saved reports and contact details at any time by emailing us at <span className="font-mono text-amber-600">ask.sandeepktripathi@gmail.com</span>.
               </p>
             </div>
           )}
@@ -141,39 +141,34 @@ export const LegalModal: React.FC<LegalModalProps> = ({
           {/* 3. TERMS OF SERVICE */}
           {activeDoc === 'terms' && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">1. Advisory Agreement</h4>
+              <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">1. Educational Platform Agreement</h4>
               <p>
-                By booking a session or downloading a digital report from Vedic Wisdom, you acknowledge that you are commissioning a classical observational study based on Vedic literature and KP astrology methodologies.
+                By using Vedic Wisdom – AI Vastu Pro or downloading a spatial report, you acknowledge that you are accessing a free educational and cultural research tool based on traditional Indian Vastu literature.
               </p>
 
               <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">2. Intellectual Property</h4>
               <p>
-                All custom blueprints, calculation matrices, and written reports generated by Vedic Wisdom are copyrighted works provided for personal and internal business planning. Commercial redistribution or republishing of our blueprints without written consent is strictly prohibited.
+                All custom blueprints, calculation matrices, and written reports generated by Vedic Wisdom are copyrighted works provided for personal educational study. Commercial redistribution or republishing without written consent is strictly prohibited.
               </p>
 
               <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">3. Limitation of Liability</h4>
               <p>
-                In no event shall Vedic Wisdom or its principal consultants be liable for business decisions, personal investments, emotional outcomes, or architectural actions undertaken independently by the client.
+                In no event shall Vedic Wisdom or Sandeep K. Tripathi (Vastu & Astrology Researcher & App Developer) be liable for business decisions, personal investments, emotional outcomes, or architectural actions undertaken independently by the user.
               </p>
             </div>
           )}
 
-          {/* 4. REFUND & RESCHEDULING */}
+          {/* 4. FREE EDUCATIONAL ACCESS */}
           {activeDoc === 'refund' && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">1. Complimentary Rescheduling</h4>
+              <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">1. 100% Free Educational Platform</h4>
               <p>
-                We understand enterprise schedules can shift. Clients may reschedule their consultation session up to 24 hours prior to the booked time slot at zero penalty. Simply notify us via WhatsApp or email.
+                Vedic Wisdom – AI Vastu Pro provides free educational spatial harmony diagnostics, daily Vastu tips, and downloadable PDF reports with zero commercial charges.
               </p>
 
-              <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">2. Digital Report Deliverables</h4>
+              <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">2. No Commercial Charges</h4>
               <p>
-                Because each floor plan analysis and KP astrological chart is manually calculated and drafted by our senior research desk, fees paid for digital reports that have already entered review or been dispatched to the client's email are non-refundable.
-              </p>
-
-              <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">3. Cancellation Before Analysis</h4>
-              <p>
-                If a cancellation is requested within 2 hours of booking and prior to the initiation of architectural drawing review, a full refund (minus payment processing gateway fees) will be processed to the original payment source within 5-7 business days.
+                No payment is collected on this educational research platform. Any informational study materials referenced in reports are strictly for traditional cultural learning.
               </p>
             </div>
           )}

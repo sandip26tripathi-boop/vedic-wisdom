@@ -54,7 +54,7 @@ export const Footer: React.FC<FooterProps> = ({
 
   const statutoryDisclaimerText = isHi
     ? "अस्वीकरण: वास्तु शास्त्र प्राचीन भारतीय प्रेक्षणात्मक स्थापत्य एवं दिशा-विज्ञान पर आधारित एक पारंपरिक ज्ञान प्रणाली है और यह वैज्ञानिक रूप से सिद्ध नहीं है। यह केवल व्यक्तिगत, दिशात्मक और गृह-सज्जा योजना हेतु पारंपरिक मार्गदर्शक पद्धति है। यह किसी भी प्रकार से प्रमाणित सिविल इंजीनियरिंग, आर्किटेक्चरल, चिकित्सा अथवा कानूनी सलाह का विकल्प नहीं है।"
-    : "Disclaimer: Vastu Shastra is a traditional knowledge system and cultural advisory practice rooted in ancient Indian spatial geometry; it is not scientifically proven or a substitute for licensed architectural, structural engineering, medical, or legal advice. Consultations and spatial reports are intended solely for personal, directional, and traditional planning purposes.";
+    : "Disclaimer: Vastu Shastra is a traditional knowledge system and cultural research practice rooted in ancient Indian spatial geometry; it is not scientifically proven or a substitute for licensed architectural, structural engineering, medical, or legal advice. Spatial reports and educational guides are provided free of charge for personal, directional, and traditional cultural study purposes only.";
 
   return (
     <footer 
@@ -91,8 +91,8 @@ export const Footer: React.FC<FooterProps> = ({
 
             <p className="text-[16px] sm:text-[17px] text-[#F9F5EE]/95 leading-[1.65]">
               {isHi
-                ? "संदीप के. त्रिपाठी (Astro-Vastu Researcher & Business Consultant) द्वारा विकसित। आवासीय व व्यावसायिक संपत्तियों के लिए बिना किसी दीवार या निर्माण को तोड़े, रंगों, धातुओं व दिशा संतुलन द्वारा शांति व समृद्धि लाने की प्रामाणिक पद्धति।"
-                : "Developed by Sandeep K. Tripathi — Astro-Vastu Researcher & Business Consultant. Providing authentic, non-invasive spatial alignment, element balancing, and practical zero-demolition guidance for residential and commercial spaces globally."}
+                ? "संदीप के. त्रिपाठी — वास्तु एवं ज्योतिष शोधकर्ता तथा ऐप डेवलपर द्वारा विकसित। आवासीय व व्यावसायिक स्थानों के लिए बिना तोड़फोड़ रंगों, धातुओं व दिशा संतुलन पर आधारित निःशुल्क शैक्षिक एवं सांस्कृतिक शोध मार्गदर्शन।"
+                : "Developed by Sandeep K. Tripathi — Vastu & Astrology Researcher & App Developer. Providing free educational and cultural spatial harmony research guidance, element balancing, and practical zero-demolition study insights."}
             </p>
 
             <div className="pt-2 flex items-center space-x-2.5 text-[16px] font-semibold text-emerald-300">
@@ -104,7 +104,7 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Column 2: Contact Us Block (Col span 4) */}
           <div className="lg:col-span-4 space-y-4">
             <h3 className="font-serif text-lg font-bold text-[#E8C872] tracking-wider uppercase border-b border-[#D4AF37]/30 pb-2.5">
-              {isHi ? "संपर्क केंद्र (Contact Us)" : "Contact Us & Advisory Desk"}
+              {isHi ? "संपर्क एवं शैक्षिक शोध केंद्र" : "Contact & Educational Research Desk"}
             </h3>
             
             <div className="space-y-3 text-[16px] sm:text-[17px] leading-[1.6] text-[#F9F5EE]">
@@ -281,7 +281,7 @@ export const Footer: React.FC<FooterProps> = ({
             © 2026 <span className="text-[#E8C872] font-bold">Vedic Wisdom – AI Vastu Pro</span>. {isHi ? "सर्वाधिकार सुरक्षित।" : "All rights reserved."}
           </div>
           <div className="text-[15px] text-[#E8C872] font-semibold text-center sm:text-right">
-            Developed by Sandeep K. Tripathi — Astro-Vastu Researcher & Business Consultant
+            Developed by Sandeep K. Tripathi — Vastu & Astrology Researcher & App Developer
           </div>
         </div>
 

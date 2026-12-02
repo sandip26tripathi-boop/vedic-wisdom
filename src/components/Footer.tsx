@@ -65,9 +65,9 @@ export const Footer: React.FC<FooterProps> = ({
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
 
-        {/* DEVELOPED BY / विकसित कर्ता — Developer Photo & Short Bio-Data Card */}
+        {/* FOUNDER & RESEARCHER / संस्थापक एवं शोधकर्ता — Photo & Short Bio-Data Card */}
         <section
-          aria-label={isHi ? 'विकसित कर्ता परिचय' : 'Developed By Profile'}
+          aria-label={isHi ? 'संस्थापक एवं शोधकर्ता परिचय' : 'Founder and Researcher Profile'}
           className="mb-12 p-5 sm:p-7 rounded-3xl bg-[#161210]/85 border-2 border-[#D4AF37]/55 shadow-2xl"
         >
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
@@ -90,7 +90,7 @@ export const Footer: React.FC<FooterProps> = ({
                 )}
               </div>
               <span className="px-3 py-1 rounded-full bg-[#D4AF37]/20 border border-[#D4AF37]/50 text-xs font-bold tracking-wider uppercase text-[#E8C872]">
-                {isHi ? 'विकसित कर्ता' : 'Developed By'}
+                {isHi ? 'संस्थापक एवं शोधकर्ता' : 'Founder & Researcher'}
               </span>
             </div>
 
@@ -156,7 +156,7 @@ export const Footer: React.FC<FooterProps> = ({
             <p className="text-[16px] sm:text-[17px] text-[#F9F5EE]/95 leading-[1.65]">
               {isHi
                 ? "संदीप के. त्रिपाठी — वास्तु एवं ज्योतिष शोधकर्ता तथा ऐप डेवलपर द्वारा विकसित। आवासीय व व्यावसायिक स्थानों के लिए बिना तोड़फोड़ रंगों, धातुओं व दिशा संतुलन पर आधारित निःशुल्क शैक्षिक एवं सांस्कृतिक शोध मार्गदर्शन।"
-                : "Developed by Sandeep K. Tripathi — Vastu & Astrology Researcher & App Developer. Providing free educational and cultural spatial harmony research guidance, element balancing, and practical zero-demolition study insights."}
+                : "Founder & Researcher: Sandeep K. Tripathi — Vastu & Astrology Researcher & App Developer. Providing free educational and cultural spatial harmony research guidance, element balancing, and practical zero-demolition study insights."}
             </p>
 
             <div className="pt-2 flex items-center space-x-2.5 text-[16px] font-semibold text-emerald-300">
@@ -345,7 +345,7 @@ export const Footer: React.FC<FooterProps> = ({
             © 2026 <span className="text-[#E8C872] font-bold">Vedic Wisdom – AI Vastu Pro</span>. {isHi ? "सर्वाधिकार सुरक्षित।" : "All rights reserved."}
           </div>
           <div className="text-[15px] text-[#E8C872] font-semibold text-center sm:text-right">
-            Developed by Sandeep K. Tripathi — Vastu & Astrology Researcher & App Developer
+            Founder &amp; Researcher: Sandeep K. Tripathi — Vastu &amp; Astrology Researcher &amp; App Developer
           </div>
         </div>
 

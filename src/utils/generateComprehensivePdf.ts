@@ -356,7 +356,7 @@ export async function downloadComprehensiveVastuPdf(
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(240, 230, 215);
-  doc.text('Developed by Sandeep K. Tripathi — Vastu & Astrology Researcher & App Developer', margin, 26);
+  doc.text('Founder & Researcher: Sandeep K. Tripathi — Vastu & Astrology Researcher & App Developer', margin, 26);
 
   const dateStr = new Date().toLocaleDateString('en-IN', {
     day: 'numeric',
@@ -628,7 +628,7 @@ export async function downloadComprehensiveVastuPdf(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(7.5);
   doc.text(
-    'Developed by Sandeep K. Tripathi — Vastu & Astrology Researcher & App Developer',
+    'Founder & Researcher: Sandeep K. Tripathi — Vastu & Astrology Researcher & App Developer',
     pageWidth / 2,
     footerY + 5.5,
     { align: 'center' }

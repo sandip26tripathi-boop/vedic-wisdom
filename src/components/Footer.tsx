@@ -61,19 +61,19 @@ export const Footer: React.FC<FooterProps> = ({
     <footer 
       id="contact" 
       aria-label="Site Footer and Legal Disclaimers"
-      className="bg-gradient-to-br from-[#0D2B2A] via-[#0F3236] to-[#123842] text-[#F8FAFC] border-t-2 border-[#D4AF37] pt-16 pb-12 transition-colors relative"
+      className="bg-gradient-to-br from-[#16221C] via-[#1B2D24] to-[#1E2E26] text-[#FBF8F1] border-t-2 border-[#C9A654] pt-16 pb-12 transition-colors relative"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
 
         {/* FOUNDER & RESEARCHER / संस्थापक एवं शोधकर्ता — Photo & Short Bio-Data Card */}
         <section
           aria-label={isHi ? 'संस्थापक एवं शोधकर्ता परिचय' : 'Founder and Researcher Profile'}
-          className="mb-12 p-5 sm:p-7 rounded-3xl bg-[#0A2224]/85 border-2 border-[#D4AF37]/55 shadow-2xl"
+          className="mb-12 p-5 sm:p-7 rounded-3xl bg-[#1E2E26]/90 border border-[#C9A654]/80 shadow-xl"
         >
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
             {/* Developer Portrait with Graceful Fallback */}
             <div className="shrink-0 flex flex-col items-center space-y-2">
-              <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border-2 border-[#D4AF37] shadow-lg bg-[#123842] flex items-center justify-center">
+              <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border-2 border-[#C9A654] shadow-lg bg-[#25382E] flex items-center justify-center">
                 {!devPhotoError ? (
                   <img
                     src="/images/sandeep-tripathi.jpg"
@@ -257,12 +257,12 @@ export const Footer: React.FC<FooterProps> = ({
 
             {/* Language & Theme Controls */}
             <div className="pt-2 flex flex-wrap items-center gap-2.5">
-              <div className="flex items-center bg-[#0A2224] rounded-xl p-1 border border-[#D4AF37]/40">
+              <div className="flex items-center bg-[#25382E] rounded-xl p-1 border border-[#C9A654]/60">
                 <button
                   type="button"
                   onClick={() => onLanguageChange('en')}
                   className={`min-h-[40px] px-3 py-1.5 text-sm font-bold rounded-lg cursor-pointer transition-colors ${
-                    currentLang === 'en' ? 'bg-[#D4AF37] text-[#0F172A]' : 'text-[#F8FAFC]/80 hover:text-[#F8FAFC]'
+                    currentLang === 'en' ? 'bg-[#D4AF5A] text-[#16221C]' : 'text-[#FBF8F1]/85 hover:text-[#FBF8F1]'
                   }`}
                 >
                   EN
@@ -271,7 +271,7 @@ export const Footer: React.FC<FooterProps> = ({
                   type="button"
                   onClick={() => onLanguageChange('hi')}
                   className={`min-h-[40px] px-3 py-1.5 text-sm font-bold rounded-lg cursor-pointer transition-colors ${
-                    currentLang === 'hi' ? 'bg-[#D4AF37] text-[#0F172A]' : 'text-[#F8FAFC]/80 hover:text-[#F8FAFC]'
+                    currentLang === 'hi' ? 'bg-[#D4AF5A] text-[#16221C]' : 'text-[#FBF8F1]/85 hover:text-[#FBF8F1]'
                   }`}
                 >
                   हिन्दी
@@ -281,16 +281,16 @@ export const Footer: React.FC<FooterProps> = ({
               <button
                 type="button"
                 onClick={onThemeToggle}
-                className="min-h-[48px] px-3.5 py-2 text-sm font-bold rounded-xl bg-[#0A2224] border border-[#D4AF37]/40 flex items-center space-x-1.5 cursor-pointer text-[#F8FAFC] hover:border-[#D4AF37]"
+                className="min-h-[48px] px-3.5 py-2 text-sm font-bold rounded-xl bg-[#25382E] border-[1.5px] border-[#C9A654] flex items-center space-x-1.5 cursor-pointer text-[#FBF8F1] hover:bg-[#1E2E26]"
               >
                 {currentTheme === 'dark' ? (
                   <>
-                    <Sun className="w-4 h-4 text-[#E8C872]" />
+                    <Sun className="w-4 h-4 text-[#D4AF5A]" />
                     <span>{isHi ? 'दिन' : 'Day'}</span>
                   </>
                 ) : (
                   <>
-                    <Moon className="w-4 h-4 text-[#E8C872]" />
+                    <Moon className="w-4 h-4 text-[#D4AF5A]" />
                     <span>{isHi ? 'रात' : 'Night'}</span>
                   </>
                 )}
@@ -299,7 +299,7 @@ export const Footer: React.FC<FooterProps> = ({
               <button
                 type="button"
                 onClick={scrollToTop}
-                className="min-h-[48px] min-w-[48px] p-2.5 rounded-xl bg-[#0A2224] hover:bg-[#123842] text-[#E8C872] border border-[#D4AF37]/40 transition-colors ml-auto cursor-pointer flex items-center justify-center"
+                className="min-h-[48px] min-w-[48px] p-2.5 rounded-xl bg-[#25382E] hover:bg-[#1E2E26] text-[#D4AF5A] border-[1.5px] border-[#C9A654] transition-colors ml-auto cursor-pointer flex items-center justify-center"
                 title="Back to Top"
                 aria-label="Scroll back to top of page"
               >
@@ -311,23 +311,23 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
 
         {/* TRUST BADGES STRIP */}
-        <div className="py-6 border-b border-[#D4AF37]/25 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-[16px] font-semibold text-[#F8FAFC]">
-          <div className="flex items-center space-x-2 text-emerald-300">
+        <div className="py-6 border-b border-[#C9A654]/30 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-[16px] font-semibold text-[#FBF8F1]">
+          <div className="flex items-center space-x-2 text-[#B7D7B4]">
             <Lock className="w-4 h-4 shrink-0" />
             <span>{isHi ? "गोपनीय डेटा (DPDP अनुपालन)" : "Confidential Client Data"}</span>
           </div>
-          <div className="flex items-center space-x-2 text-[#E8C872]">
+          <div className="flex items-center space-x-2 text-[#D4AF5A]">
             <Compass className="w-4 h-4 shrink-0" />
             <span>{isHi ? "गैर-तोड़फोड़ स्थान संतुलन" : "Zero-Demolition Spatial Vastu"}</span>
           </div>
-          <div className="flex items-center space-x-2 text-[#F8FAFC]">
-            <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
+          <div className="flex items-center space-x-2 text-[#FBF8F1]">
+            <CheckCircle2 className="w-4 h-4 text-[#B7D7B4] shrink-0" />
             <span>{isHi ? "१००% सुरक्षित व विश्वसनीय" : "100% Safe & Logical"}</span>
           </div>
         </div>
 
         {/* MANDATORY STATUTORY / TRADITIONAL KNOWLEDGE DISCLAIMER BOX */}
-        <div className="my-8 p-5 sm:p-6 rounded-2xl bg-[#0A2224]/85 border border-[#D4AF37]/40 text-[#F8FAFC] space-y-2">
+        <div className="my-8 p-5 sm:p-6 rounded-2xl bg-[#1E2E26]/90 border border-[#C9A654]/60 text-[#FBF8F1] space-y-2">
           <div className="flex items-center space-x-2 text-[#E8C872] font-bold text-[16px] tracking-wide uppercase">
             <ShieldCheck className="w-5 h-5 text-[#E8C872] shrink-0" />
             <span>

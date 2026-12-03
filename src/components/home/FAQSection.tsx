@@ -93,18 +93,18 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
     <section 
       id="faq" 
       aria-label={isHi ? "अक्सर पूछे जाने वाले प्रश्न" : "Frequently Asked Questions"}
-      className="py-16 lg:py-20 bg-white dark:bg-[#0B0F19] border-t border-slate-200 dark:border-slate-800 transition-colors"
+      className="py-16 lg:py-20 bg-white dark:bg-[#0B0F19] border-t border-slate-200 dark:border-[#25382E] transition-colors"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
         
         {/* Section Header */}
         <div className="text-center space-y-3 mb-10">
-          <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-amber-500/10 text-slate-900 dark:text-[#F3E5AB] border border-amber-500/20 text-xs font-bold">
+          <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-amber-500/10 text-[#16221C] dark:text-[#F3E5AB] border border-amber-500/20 text-xs font-bold">
             <HelpCircle className="w-4 h-4 text-amber-600" />
             <span>{isHi ? "तार्किक शंका समाधान" : "Consumer Hesitation & Clarity FAQ"}</span>
           </div>
 
-          <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+          <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#16221C] dark:text-slate-100 tracking-tight">
             {isHi ? "अक्सर पूछे जाने वाले व्यावहारिक प्रश्न" : "Clear Answers to Common Hesitations"}
           </h2>
 
@@ -123,7 +123,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={isHi ? "प्रश्न अथवा विषय खोजें..." : "Search common questions..."}
-                className="w-full pl-10 pr-4 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full pl-10 pr-4 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-[#16221C] border border-slate-300 dark:border-[#25382E] text-[#16221C] dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500"
                 aria-label="Search FAQs"
               />
             </div>
@@ -139,8 +139,8 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
                 key={faq.id}
                 className={`rounded-2xl border transition-all ${
                   isOpen
-                    ? 'bg-amber-50/30 dark:bg-slate-900/90 border-amber-500/40 shadow-md ring-1 ring-amber-500/20'
-                    : 'bg-slate-50/70 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                    ? 'bg-amber-50/30 dark:bg-[#16221C]/90 border-amber-500/40 shadow-md ring-1 ring-amber-500/20'
+                    : 'bg-slate-50/70 dark:bg-[#16221C]/40 border-slate-200 dark:border-[#25382E] hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
                 <button
@@ -149,11 +149,11 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
                   aria-expanded={isOpen}
                   className="w-full p-4 sm:p-5 flex items-center justify-between text-left cursor-pointer space-x-3"
                 >
-                  <h3 className="text-xs sm:text-sm font-serif font-bold text-slate-900 dark:text-slate-100 leading-snug">
+                  <h3 className="text-xs sm:text-sm font-serif font-bold text-[#16221C] dark:text-slate-100 leading-snug">
                     {isHi ? faq.qHi : faq.qEn}
                   </h3>
                   <div className={`p-1.5 rounded-full shrink-0 transition-transform ${
-                    isOpen ? 'bg-amber-600 text-white rotate-180' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    isOpen ? 'bg-amber-600 text-white rotate-180' : 'bg-slate-200 dark:bg-[#25382E] text-slate-600 dark:text-slate-300'
                   }`}>
                     <ChevronDown className="w-4 h-4" />
                   </div>
@@ -172,13 +172,13 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
         </div>
 
         {/* Support Helpline Strip */}
-        <div className="mt-10 p-5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-white to-emerald-500/10 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 border border-amber-500/20 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mt-10 p-5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-white to-emerald-500/10 dark:from-[#16221C] dark:via-[#16221C] dark:to-slate-950 border border-amber-500/20 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center space-x-3">
             <div className="p-2.5 rounded-xl bg-amber-600 text-white shrink-0">
               <MessageCircle className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-xs sm:text-sm font-serif font-bold text-slate-900 dark:text-slate-100">
+              <h4 className="text-xs sm:text-sm font-serif font-bold text-[#16221C] dark:text-slate-100">
                 {isHi ? "क्या आपका कोई अन्य विशिष्ट प्रश्न है?" : "Have a Specific Property Layout Question?"}
               </h4>
               <p className="text-[11px] text-slate-600 dark:text-slate-400">

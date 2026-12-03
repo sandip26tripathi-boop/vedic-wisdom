@@ -122,7 +122,7 @@ export const CaseStudiesSection: React.FC<CaseStudiesSectionProps> = ({
               ? "व्यावहारिक चुनौतियां एवं उनके गैर-तोड़फोड़ समाधान" 
               : "Practical Spatial Challenges & Systematic Non-Structural Solutions"}
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2.5 max-w-2xl mx-auto">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-[#3B2410] mt-2.5 max-w-2xl mx-auto">
             {isHi
               ? "ग्राहक गोपनीयता अनुबंध के तहत नाम व सटीक पते गोपनीय रखे गए हैं। ये उदाहरण हमारी तर्कसंगत व गैर-तोड़फोड़ पद्धति को दर्शाते हैं।"
               : "All client identities and precise layout plans are strictly anonymized under our confidentiality framework. These cases illustrate rational, non-demolition space alignment."}
@@ -134,16 +134,16 @@ export const CaseStudiesSection: React.FC<CaseStudiesSectionProps> = ({
           {cases.map((item) => (
             <div
               key={item.id}
-              className="bg-slate-50 dark:bg-[#16221C] rounded-3xl border border-slate-200 dark:border-[#25382E] p-6 flex flex-col justify-between hover:border-amber-500/40 hover:shadow-lg transition-all"
+              className="bg-slate-50 dark:bg-[#F3E6CE] rounded-3xl border border-slate-200 dark:border-[#25382E] p-6 flex flex-col justify-between hover:border-amber-500/40 hover:shadow-lg transition-all"
             >
               <div>
                 {/* Location & Impact Pill */}
                 <div className="flex items-center justify-between gap-2 text-xs mb-3">
-                  <span className="flex items-center space-x-1 text-slate-500 dark:text-slate-400 text-[11px] font-medium">
+                  <span className="flex items-center space-x-1 text-slate-500 dark:text-[#3B2410] text-[11px] font-medium">
                     <MapPin className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                     <span className="truncate">{isHi ? item.categoryHi : item.categoryEn}</span>
                   </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 shrink-0">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-800 dark:text-[#1B6B50] shrink-0">
                     {isHi ? item.impactHi : item.impactEn}
                   </span>
                 </div>
@@ -156,23 +156,23 @@ export const CaseStudiesSection: React.FC<CaseStudiesSectionProps> = ({
                 </p>
 
                 {/* Challenge */}
-                <div className="mb-3.5 p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/30 text-xs">
+                <div className="mb-3.5 p-3 rounded-2xl bg-rose-50 dark:bg-[#FAF0D7] border border-rose-200 dark:border-rose-900/30 text-xs">
                   <div className="flex items-center space-x-1.5 text-rose-800 dark:text-rose-400 font-bold mb-1">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                     <span>{isHi ? "प्राथमिक चुनौती:" : "Identified Challenge:"}</span>
                   </div>
-                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-[11px]">
+                  <p className="text-slate-700 dark:text-[#3B2410] leading-relaxed text-[11px]">
                     {isHi ? item.challengeHi : item.challengeEn}
                   </p>
                 </div>
 
                 {/* Remedy */}
-                <div className="mb-4 p-3 rounded-2xl bg-amber-50 dark:bg-[#16221C]/20 border border-amber-500/20 text-xs">
+                <div className="mb-4 p-3 rounded-2xl bg-amber-50 dark:bg-[#F3E6CE]/20 border border-amber-500/20 text-xs">
                   <div className="flex items-center space-x-1.5 text-amber-900 dark:text-[#F3E5AB] font-bold mb-1">
                     <Wrench className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                     <span>{isHi ? "गैर-तोड़फोड़ समाधान:" : "Non-Demolition Protocol:"}</span>
                   </div>
-                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-[11px]">
+                  <p className="text-slate-700 dark:text-[#3B2410] leading-relaxed text-[11px]">
                     {isHi ? item.remedyHi : item.remedyEn}
                   </p>
                 </div>
@@ -183,7 +183,7 @@ export const CaseStudiesSection: React.FC<CaseStudiesSectionProps> = ({
                     {isHi ? "प्रेक्षित परिणाम (Observed Impact):" : "Observed Perspectives:"}
                   </span>
                   {(isHi ? item.resultsHi : item.resultsEn).map((res, rIdx) => (
-                    <div key={rIdx} className="flex items-start space-x-2 text-[11px] text-slate-700 dark:text-slate-300">
+                    <div key={rIdx} className="flex items-start space-x-2 text-[11px] text-slate-700 dark:text-[#3B2410]">
                       <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
                       <span className="leading-snug">{res}</span>
                     </div>
@@ -196,7 +196,7 @@ export const CaseStudiesSection: React.FC<CaseStudiesSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenBooking ? onOpenBooking(item.id) : window.location.assign('#pricing')}
-                  className="w-full py-2 rounded-xl text-xs font-bold text-[#25382E] dark:text-slate-200 bg-white dark:bg-[#25382E] border border-slate-300 dark:border-slate-700 hover:border-amber-500 transition-colors flex items-center justify-center space-x-1.5 cursor-pointer"
+                  className="w-full py-2 rounded-xl text-xs font-bold text-[#25382E] dark:text-[#3B2410] bg-white dark:bg-[#F3E3C3] border border-slate-300 dark:border-slate-700 hover:border-amber-500 transition-colors flex items-center justify-center space-x-1.5 cursor-pointer"
                 >
                   <span>{isHi ? "समान परिस्थिति हेतु परामर्श लें" : "Consult for Similar Layout"}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-amber-600" />

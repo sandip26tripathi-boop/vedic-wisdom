@@ -363,22 +363,22 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
         <button
           type="button"
           onClick={handleOpen}
-          className="group relative min-h-[46px] min-w-[46px] px-3.5 py-2 rounded-full bg-slate-950/95 dark:bg-[#111827]/95 text-[#F3E5AB] font-extrabold shadow-xl shadow-[#16221C]/30 border border-[#C9A654]/60 hover:border-[#C9A654] hover:scale-105 active:scale-95 transition-all flex items-center space-x-2 cursor-pointer focus:outline-hidden backdrop-blur-md"
+          className="group relative min-h-[46px] min-w-[46px] px-3.5 py-2 rounded-full bg-[#FAF0D7]/95 dark:bg-[#111827]/95 text-[#F3E5AB] font-extrabold shadow-xl shadow-[#16221C]/30 border border-[#DEC07C]/60 hover:border-[#DEC07C] hover:scale-105 active:scale-95 transition-all flex items-center space-x-2 cursor-pointer focus:outline-hidden backdrop-blur-md"
           aria-label={isHi ? "वेबसाइट मेनू खोलें" : "Open Website Menu"}
           aria-expanded={isOpen}
         >
           {/* Subtle Ambient Gold Glow Ring */}
-          <span className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-amber-500/20 to-[#C9A654]/30 blur-xs group-hover:opacity-100 pointer-events-none" />
+          <span className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-amber-500/20 to-[#DEC07C]/30 blur-xs group-hover:opacity-100 pointer-events-none" />
 
           <div className="relative flex items-center space-x-2">
-            <Menu className="w-4 h-4 text-[#C9A654] shrink-0" />
+            <Menu className="w-4 h-4 text-[#DEC07C] shrink-0" />
             <span className="text-xs font-black tracking-wider uppercase text-white dark:text-[#F3E5AB]">
               {isHi ? "मेनू" : "Menu"}
             </span>
           </div>
 
           {/* Desktop Hover Tooltip */}
-          <span className="hidden md:group-hover:block absolute right-full mr-3 px-2.5 py-1 rounded-lg bg-[#16221C] text-[#F3E5AB] text-[11px] font-bold whitespace-nowrap shadow-xl border border-[#C9A654]/40 pointer-events-none">
+          <span className="hidden md:group-hover:block absolute right-full mr-3 px-2.5 py-1 rounded-lg bg-[#F3E6CE] text-[#F3E5AB] text-[11px] font-bold whitespace-nowrap shadow-xl border border-[#DEC07C]/40 pointer-events-none">
             {isHi ? "वेबसाइट मेनू खोलें" : "Open Website Menu"}
           </span>
         </button>
@@ -394,7 +394,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
         >
           {/* Backdrop Tap-to-Dismiss */}
           <div 
-            className="fixed inset-0 bg-slate-950/75 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+            className="fixed inset-0 bg-[#FAF0D7]/75 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
             onClick={handleClose}
             aria-hidden="true"
           />
@@ -403,24 +403,24 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
           <div 
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="relative w-[88vw] sm:w-[410px] max-w-[430px] h-full bg-[#FAF9F6] dark:bg-[#0B0F19] text-[#16221C] dark:text-slate-100 z-10 shadow-2xl flex flex-col border-l-2 border-[#C9A654]/40 animate-in slide-in-from-right duration-300 ease-out"
+            className="relative w-[88vw] sm:w-[410px] max-w-[430px] h-full bg-[#FAF9F6] dark:bg-[#0B0F19] text-[#16221C] dark:text-slate-100 z-10 shadow-2xl flex flex-col border-l-2 border-[#DEC07C]/40 animate-in slide-in-from-right duration-300 ease-out"
           >
             {/* Top Gold Gradient Bar */}
-            <div className="h-1.5 w-full bg-gradient-to-r from-[#F3E5AB] via-[#C9A654] to-[#B45309] shrink-0" />
+            <div className="h-1.5 w-full bg-gradient-to-r from-[#F3E5AB] via-[#DEC07C] to-[#B45309] shrink-0" />
 
             {/* Drawer Header */}
             <div className="p-4 border-b border-slate-200 dark:border-[#25382E] bg-white/80 dark:bg-[#111827]/80 backdrop-blur-sm flex items-center justify-between shrink-0">
               <div className="flex items-center space-x-2.5">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#F3E5AB] via-[#C9A654] to-[#B45309] p-0.5 shadow-sm">
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#F3E5AB] via-[#DEC07C] to-[#B45309] p-0.5 shadow-sm">
                   <div className="w-full h-full bg-[#0B0F19] rounded-[10px] flex items-center justify-center">
                     <span className="font-cinzel text-xs font-black text-[#F3E5AB]">ॐ</span>
                   </div>
                 </div>
                 <div>
-                  <h3 className="font-cinzel text-sm font-extrabold text-[#16221C] dark:text-white tracking-wide flex items-center gap-1.5">
+                  <h3 className="font-cinzel text-sm font-extrabold text-[#16221C] dark:text-[#4A2E16] tracking-wide flex items-center gap-1.5">
                     VEDIC <span className="gold-gradient-text">WISDOM</span>
                   </h3>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[10px] text-slate-500 dark:text-[#3B2410]">
                     {isHi ? "वेबसाइट एवं कोर्स नेविगेशन" : "Site & Courses Navigation"}
                   </p>
                 </div>
@@ -430,7 +430,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
               <button
                 type="button"
                 onClick={handleClose}
-                className="min-h-[44px] min-w-[44px] p-2 rounded-xl text-slate-500 hover:text-[#16221C] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#25382E] transition-colors cursor-pointer flex items-center justify-center focus:outline-hidden"
+                className="min-h-[44px] min-w-[44px] p-2 rounded-xl text-slate-500 hover:text-[#16221C] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#FAF0D7] transition-colors cursor-pointer flex items-center justify-center focus:outline-hidden"
                 aria-label={isHi ? "मेनू बंद करें" : "Close menu"}
               >
                 <X className="w-5 h-5" />
@@ -438,7 +438,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
             </div>
 
             {/* Quick Search Filter Input */}
-            <div className="p-3 border-b border-slate-200 dark:border-[#25382E]/80 bg-slate-50/70 dark:bg-[#16221C]/50 shrink-0">
+            <div className="p-3 border-b border-slate-200 dark:border-[#25382E]/80 bg-slate-50/70 dark:bg-[#F3E6CE]/50 shrink-0">
               <div className="relative flex items-center">
                 <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 pointer-events-none" />
                 <input
@@ -446,7 +446,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={isHi ? "कोर्स या सेक्शन खोजें..." : "Quick search courses or pages..."}
-                  className="w-full min-h-[40px] pl-9 pr-8 text-xs rounded-xl bg-white dark:bg-[#25382E] border border-slate-200 dark:border-slate-700 text-[#16221C] dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:border-[#C9A654] focus:ring-1 focus:ring-[#C9A654]/50 transition-all"
+                  className="w-full min-h-[40px] pl-9 pr-8 text-xs rounded-xl bg-white dark:bg-[#F3E3C3] border border-slate-200 dark:border-slate-700 text-[#16221C] dark:text-[#4A2E16] placeholder:text-slate-400 focus:outline-hidden focus:border-[#DEC07C] focus:ring-1 focus:ring-[#DEC07C]/50 transition-all"
                 />
                 {searchQuery && (
                   <button
@@ -462,23 +462,23 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
             </div>
 
             {/* Quick Action Pills: AI Copilot & Free Kundli Calculator */}
-            <div className="p-2.5 bg-amber-500/10 border-b border-[#C9A654]/20 flex items-center gap-2 shrink-0">
+            <div className="p-2.5 bg-amber-500/10 border-b border-[#DEC07C]/20 flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   handleClose();
                   if (onOpenCopilot) onOpenCopilot();
                 }}
-                className="flex-1 min-h-[40px] px-2 py-1.5 rounded-xl bg-white dark:bg-[#25382E] border border-[#C9A654]/40 shadow-xs flex items-center justify-center space-x-1.5 text-xs font-bold text-[#B45309] dark:text-[#F3E5AB] cursor-pointer"
+                className="flex-1 min-h-[40px] px-2 py-1.5 rounded-xl bg-white dark:bg-[#F3E3C3] border border-[#DEC07C]/40 shadow-xs flex items-center justify-center space-x-1.5 text-xs font-bold text-[#B45309] dark:text-[#F3E5AB] cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#C9A654]" />
+                <Sparkles className="w-3.5 h-3.5 text-[#DEC07C]" />
                 <span>{isHi ? "एआई कोपायलट" : "AI Copilot"}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleNavigate('free-calculators')}
-                className="flex-1 min-h-[40px] px-2 py-1.5 rounded-xl bg-gradient-to-r from-[#F3E5AB] via-[#C9A654] to-[#B45309] text-slate-950 font-bold text-xs shadow-xs flex items-center justify-center space-x-1.5 cursor-pointer"
+                className="flex-1 min-h-[40px] px-2 py-1.5 rounded-xl bg-gradient-to-r from-[#F3E5AB] via-[#DEC07C] to-[#B45309] text-slate-950 font-bold text-xs shadow-xs flex items-center justify-center space-x-1.5 cursor-pointer"
               >
                 <Compass className="w-3.5 h-3.5 text-slate-950" />
                 <span>{isHi ? "कुंडली कैलकुलेटर" : "Free Kundli"}</span>
@@ -493,7 +493,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                 <div className="space-y-1.5">
                   <div className="px-2 text-[11px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center justify-between">
                     <span>{isHi ? "प्रमुख विषय एवं सेवाएं" : "Core Disciplines & Services"}</span>
-                    <span className="text-[10px] text-[#C9A654] font-semibold">Featured</span>
+                    <span className="text-[10px] text-[#DEC07C] font-semibold">Featured</span>
                   </div>
 
                   <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#25382E]/80 shadow-xs p-1 space-y-0.5 overflow-hidden">
@@ -504,8 +504,8 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                       onClick={() => handleNavigate('astrology')}
                       className={`w-full min-h-[46px] p-2.5 rounded-xl text-left transition-all flex items-center justify-between gap-2.5 cursor-pointer ${
                         activeSectionId === 'astrology' || activeSectionId === 'consultations'
-                          ? 'bg-amber-500/15 text-[#B45309] dark:text-[#F3E5AB] font-black border-l-4 border-[#C9A654]'
-                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#25382E]/60 font-semibold'
+                          ? 'bg-amber-500/15 text-[#B45309] dark:text-[#F3E5AB] font-black border-l-4 border-[#DEC07C]'
+                          : 'text-slate-700 dark:text-[#3B2410] hover:bg-slate-100 dark:hover:bg-[#FAF0D7]/60 font-semibold'
                       }`}
                     >
                       <div className="flex items-center space-x-2.5 min-w-0">
@@ -516,12 +516,12 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                           <div className="text-xs font-bold truncate">
                             {isHi ? "ज्योतिष परामर्श" : "Astrology"}
                           </div>
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                          <div className="text-[10px] text-slate-500 dark:text-[#3B2410] truncate">
                             {isHi ? "केपी कस्पल एवं प्रामाणिक वैदिक विश्लेषण" : "KP Cuspal Interlink & Vedic Chart Reading"}
                           </div>
                         </div>
                       </div>
-                      <span className="px-2 py-0.5 rounded-md bg-[#C9A654]/15 text-[#B45309] dark:text-[#F3E5AB] text-[9px] font-bold border border-[#C9A654]/30 shrink-0">
+                      <span className="px-2 py-0.5 rounded-md bg-[#DEC07C]/15 text-[#B45309] dark:text-[#F3E5AB] text-[9px] font-bold border border-[#DEC07C]/30 shrink-0">
                         {isHi ? "परामर्श" : "Consult"}
                       </span>
                     </button>
@@ -532,8 +532,8 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                       onClick={() => handleNavigate('astro-vastu')}
                       className={`w-full min-h-[46px] p-2.5 rounded-xl text-left transition-all flex items-center justify-between gap-2.5 cursor-pointer ${
                         activeSectionId === 'astro-vastu' || activeSectionId === 'services'
-                          ? 'bg-amber-500/15 text-[#B45309] dark:text-[#F3E5AB] font-black border-l-4 border-[#C9A654]'
-                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#25382E]/60 font-semibold'
+                          ? 'bg-amber-500/15 text-[#B45309] dark:text-[#F3E5AB] font-black border-l-4 border-[#DEC07C]'
+                          : 'text-slate-700 dark:text-[#3B2410] hover:bg-slate-100 dark:hover:bg-[#FAF0D7]/60 font-semibold'
                       }`}
                     >
                       <div className="flex items-center space-x-2.5 min-w-0">
@@ -544,12 +544,12 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                           <div className="text-xs font-bold truncate">
                             {isHi ? "एस्ट्रो-वास्तु समाधान" : "Astro-Vastu"}
                           </div>
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                          <div className="text-[10px] text-slate-500 dark:text-[#3B2410] truncate">
                             {isHi ? "शून्य तोड़-फोड़ ऊर्जा वास्तु उपचार" : "0% Non-Demolition Spatial Energy Alignment"}
                           </div>
                         </div>
                       </div>
-                      <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold border border-emerald-500/30 shrink-0">
+                      <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-[#1B6B50] text-[9px] font-bold border border-emerald-500/30 shrink-0">
                         {isHi ? "बिना तोड़-फोड़" : "0% Demolition"}
                       </span>
                     </button>
@@ -560,8 +560,8 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                       onClick={() => handleNavigate('digital-reports')}
                       className={`w-full min-h-[46px] p-2.5 rounded-xl text-left transition-all flex items-center justify-between gap-2.5 cursor-pointer ${
                         activeSectionId === 'digital-reports'
-                          ? 'bg-amber-500/15 text-[#B45309] dark:text-[#F3E5AB] font-black border-l-4 border-[#C9A654]'
-                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#25382E]/60 font-semibold'
+                          ? 'bg-amber-500/15 text-[#B45309] dark:text-[#F3E5AB] font-black border-l-4 border-[#DEC07C]'
+                          : 'text-slate-700 dark:text-[#3B2410] hover:bg-slate-100 dark:hover:bg-[#FAF0D7]/60 font-semibold'
                       }`}
                     >
                       <div className="flex items-center space-x-2.5 min-w-0">
@@ -572,7 +572,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                           <div className="text-xs font-bold truncate">
                             {isHi ? "डिजिटल जन्मपत्री रिपोर्ट्स" : "Digital Reports"}
                           </div>
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                          <div className="text-[10px] text-slate-500 dark:text-[#3B2410] truncate">
                             {isHi ? "24-पृष्ठ की विस्तृत डिजिटल रिपोर्ट" : "Instant 24-page analytical natal dossier"}
                           </div>
                         </div>
@@ -588,8 +588,8 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                       onClick={() => handleNavigate('academy')}
                       className={`w-full min-h-[46px] p-2.5 rounded-xl text-left transition-all flex items-center justify-between gap-2.5 cursor-pointer ${
                         activeSectionId === 'academy' || activeSectionId === 'courses'
-                          ? 'bg-amber-500/15 text-[#B45309] dark:text-[#F3E5AB] font-black border-l-4 border-[#C9A654]'
-                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#25382E]/60 font-semibold'
+                          ? 'bg-amber-500/15 text-[#B45309] dark:text-[#F3E5AB] font-black border-l-4 border-[#DEC07C]'
+                          : 'text-slate-700 dark:text-[#3B2410] hover:bg-slate-100 dark:hover:bg-[#FAF0D7]/60 font-semibold'
                       }`}
                     >
                       <div className="flex items-center space-x-2.5 min-w-0">
@@ -600,7 +600,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                           <div className="text-xs font-bold truncate">
                             {isHi ? "अकादमी एवं कोर्सेज" : "Academy & Courses"}
                           </div>
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                          <div className="text-[10px] text-slate-500 dark:text-[#3B2410] truncate">
                             {isHi ? "केपी ज्योतिष व वास्तु प्रशिक्षण" : "KP Astrology & Spatial Vastu Masterclass"}
                           </div>
                         </div>
@@ -615,14 +615,14 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                       <button
                         type="button"
                         onClick={() => setIsMoreAccordionOpen(!isMoreAccordionOpen)}
-                        className="w-full min-h-[44px] p-2.5 rounded-xl text-left transition-all flex items-center justify-between gap-2.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-[#25382E]/50"
+                        className="w-full min-h-[44px] p-2.5 rounded-xl text-left transition-all flex items-center justify-between gap-2.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-[#FAF0D7]/50"
                       >
                         <div className="flex items-center space-x-2.5">
-                          <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-[#25382E] text-slate-600 dark:text-slate-400 shrink-0">
-                            <Layers className="w-3.5 h-3.5 text-[#C9A654]" />
+                          <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-[#F3E3C3] text-slate-600 dark:text-[#3B2410] shrink-0">
+                            <Layers className="w-3.5 h-3.5 text-[#DEC07C]" />
                           </div>
                           <div>
-                            <div className="text-xs font-bold text-[#16221C] dark:text-white">
+                            <div className="text-xs font-bold text-[#16221C] dark:text-[#4A2E16]">
                               {isHi ? "अन्य विशिष्ट सेवाएं (More)" : "More"}
                             </div>
                             <div className="text-[10px] text-slate-500">
@@ -630,21 +630,21 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                             </div>
                           </div>
                         </div>
-                        <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${isMoreAccordionOpen ? 'rotate-180 text-[#C9A654]' : ''}`} />
+                        <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${isMoreAccordionOpen ? 'rotate-180 text-[#DEC07C]' : ''}`} />
                       </button>
 
                       {isMoreAccordionOpen && (
-                        <div className="pl-4 pr-1 py-1 space-y-1 bg-slate-50/50 dark:bg-[#16221C]/40 rounded-xl my-1 border border-slate-100 dark:border-[#25382E]">
+                        <div className="pl-4 pr-1 py-1 space-y-1 bg-slate-50/50 dark:bg-[#F3E6CE]/40 rounded-xl my-1 border border-slate-100 dark:border-[#25382E]">
                           {/* Sublink A: KP Cuspal Interlink (CIL) */}
                           <button
                             type="button"
                             onClick={() => handleNavigate('cil-astrology')}
-                            className="w-full min-h-[42px] p-2 rounded-lg text-left transition-all flex items-center justify-between gap-2 cursor-pointer hover:bg-white dark:hover:bg-[#25382E]"
+                            className="w-full min-h-[42px] p-2 rounded-lg text-left transition-all flex items-center justify-between gap-2 cursor-pointer hover:bg-white dark:hover:bg-[#FAF0D7]"
                           >
                             <div className="flex items-center space-x-2 min-w-0">
                               <TrendingUp className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                               <div className="min-w-0">
-                                <div className="text-xs font-bold text-[#25382E] dark:text-slate-200 truncate">
+                                <div className="text-xs font-bold text-[#25382E] dark:text-[#3B2410] truncate">
                                   {isHi ? "केपी कस्पल इंटरलिंक (CIL)" : "KP Cuspal Interlink (CIL)"}
                                 </div>
                                 <div className="text-[10px] text-slate-500 truncate">
@@ -652,7 +652,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                                 </div>
                               </div>
                             </div>
-                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#C9A654]/15 text-[#B45309] dark:text-[#F3E5AB]">
+                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#DEC07C]/15 text-[#B45309] dark:text-[#F3E5AB]">
                               CIL
                             </span>
                           </button>
@@ -661,12 +661,12 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                           <button
                             type="button"
                             onClick={() => handleNavigate('muhurta')}
-                            className="w-full min-h-[42px] p-2 rounded-lg text-left transition-all flex items-center justify-between gap-2 cursor-pointer hover:bg-white dark:hover:bg-[#25382E]"
+                            className="w-full min-h-[42px] p-2 rounded-lg text-left transition-all flex items-center justify-between gap-2 cursor-pointer hover:bg-white dark:hover:bg-[#FAF0D7]"
                           >
                             <div className="flex items-center space-x-2 min-w-0">
                               <Calendar className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                               <div className="min-w-0">
-                                <div className="text-xs font-bold text-[#25382E] dark:text-slate-200 truncate">
+                                <div className="text-xs font-bold text-[#25382E] dark:text-[#3B2410] truncate">
                                   {isHi ? "दैनिक शुभ मुहूर्त" : "Shubh Muhurta"}
                                 </div>
                                 <div className="text-[10px] text-slate-500 truncate">
@@ -674,7 +674,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                                 </div>
                               </div>
                             </div>
-                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-[#1B6B50]">
                               Live
                             </span>
                           </button>
@@ -683,12 +683,12 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                           <button
                             type="button"
                             onClick={() => handleNavigate('numerology')}
-                            className="w-full min-h-[42px] p-2 rounded-lg text-left transition-all flex items-center justify-between gap-2 cursor-pointer hover:bg-white dark:hover:bg-[#25382E]"
+                            className="w-full min-h-[42px] p-2 rounded-lg text-left transition-all flex items-center justify-between gap-2 cursor-pointer hover:bg-white dark:hover:bg-[#FAF0D7]"
                           >
                             <div className="flex items-center space-x-2 min-w-0">
                               <Compass className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
                               <div className="min-w-0">
-                                <div className="text-xs font-bold text-[#25382E] dark:text-slate-200 truncate">
+                                <div className="text-xs font-bold text-[#25382E] dark:text-[#3B2410] truncate">
                                   {isHi ? "अंकशास्त्र (न्यूमरोलॉजी)" : "Numerology & Destiny"}
                                 </div>
                                 <div className="text-[10px] text-slate-500 truncate">
@@ -713,7 +713,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                 <div className="space-y-1.5">
                   <div className="px-2 text-[11px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center justify-between">
                     <span>{isHi ? "मुख्य पृष्ठ" : "Primary Navigation"}</span>
-                    <span className="text-[10px] text-[#C9A654] font-semibold">Core</span>
+                    <span className="text-[10px] text-[#DEC07C] font-semibold">Core</span>
                   </div>
 
                   <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#25382E]/80 shadow-xs p-1 space-y-0.5 overflow-hidden">
@@ -728,15 +728,15 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                           onClick={() => handleNavigate(item.targetId, item.actionType, item.serviceType)}
                           className={`w-full min-h-[46px] p-2.5 rounded-xl text-left transition-all flex items-center justify-between gap-2.5 cursor-pointer ${
                             isActive
-                              ? 'bg-amber-500/15 text-[#B45309] dark:text-[#F3E5AB] font-black border-l-4 border-[#C9A654]'
-                              : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#25382E]/60 font-semibold'
+                              ? 'bg-amber-500/15 text-[#B45309] dark:text-[#F3E5AB] font-black border-l-4 border-[#DEC07C]'
+                              : 'text-slate-700 dark:text-[#3B2410] hover:bg-slate-100 dark:hover:bg-[#FAF0D7]/60 font-semibold'
                           }`}
                         >
                           <div className="flex items-center space-x-2.5 min-w-0">
                             <div className={`p-1.5 rounded-lg border shrink-0 ${
                               isActive
-                                ? 'bg-[#C9A654] text-slate-950 border-[#C9A654]'
-                                : 'bg-slate-100 dark:bg-[#25382E] border-slate-200 dark:border-slate-700 text-[#C9A654]'
+                                ? 'bg-[#DEC07C] text-slate-950 border-[#DEC07C]'
+                                : 'bg-slate-100 dark:bg-[#F3E3C3] border-slate-200 dark:border-slate-700 text-[#DEC07C]'
                             }`}>
                               <Icon className="w-3.5 h-3.5" />
                             </div>
@@ -745,7 +745,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                                 {isHi ? item.nameHi : item.nameEn}
                               </div>
                               {item.descEn && (
-                                <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                                <div className="text-[10px] text-slate-500 dark:text-[#3B2410] truncate">
                                   {isHi ? item.descHi : item.descEn}
                                 </div>
                               )}
@@ -754,7 +754,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
 
                           <div className="flex items-center space-x-1.5 shrink-0">
                             {item.badge && (
-                              <span className="px-2 py-0.5 rounded-md bg-[#C9A654]/15 text-[#B45309] dark:text-[#F3E5AB] text-[9px] font-bold border border-[#C9A654]/30">
+                              <span className="px-2 py-0.5 rounded-md bg-[#DEC07C]/15 text-[#B45309] dark:text-[#F3E5AB] text-[9px] font-bold border border-[#DEC07C]/30">
                                 {isHi ? item.badge.hi : item.badge.en}
                               </span>
                             )}
@@ -787,14 +787,14 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsCoursesAccordionOpen(!isCoursesAccordionOpen)}
-                      className="w-full min-h-[46px] px-3.5 py-2.5 bg-gradient-to-r from-amber-500/10 via-[#C9A654]/10 to-transparent flex items-center justify-between border-b border-slate-100 dark:border-[#25382E]/60 cursor-pointer"
+                      className="w-full min-h-[46px] px-3.5 py-2.5 bg-gradient-to-r from-amber-500/10 via-[#DEC07C]/10 to-transparent flex items-center justify-between border-b border-slate-100 dark:border-[#25382E]/60 cursor-pointer"
                     >
                       <div className="flex items-center space-x-2.5">
-                        <div className="p-1.5 rounded-lg bg-[#C9A654]/20 border border-[#C9A654]/40 text-[#B45309] dark:text-[#F3E5AB]">
+                        <div className="p-1.5 rounded-lg bg-[#DEC07C]/20 border border-[#DEC07C]/40 text-[#B45309] dark:text-[#F3E5AB]">
                           <GraduationCap className="w-4 h-4" />
                         </div>
                         <div className="text-left">
-                          <div className="text-xs font-extrabold text-[#16221C] dark:text-white uppercase tracking-wide">
+                          <div className="text-xs font-extrabold text-[#16221C] dark:text-[#4A2E16] uppercase tracking-wide">
                             {isHi ? "अकादमी कोर्स श्रेणियां" : "Academy Course Tracks"}
                           </div>
                           <div className="text-[10px] text-slate-500">
@@ -804,7 +804,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                       </div>
                       
                       {isCoursesAccordionOpen ? (
-                        <ChevronUp className="w-4 h-4 text-[#C9A654]" />
+                        <ChevronUp className="w-4 h-4 text-[#DEC07C]" />
                       ) : (
                         <ChevronDown className="w-4 h-4 text-slate-400" />
                       )}
@@ -824,15 +824,15 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                               onClick={() => handleNavigate(cat.targetId)}
                               className={`w-full min-h-[48px] p-2.5 rounded-xl text-left transition-all flex items-center justify-between gap-2.5 cursor-pointer ${
                                 isActive
-                                  ? 'bg-amber-500/15 text-[#B45309] dark:text-[#F3E5AB] font-black border-l-4 border-[#C9A654]'
-                                  : 'hover:bg-slate-50 dark:hover:bg-[#25382E]/60 text-[#25382E] dark:text-slate-200'
+                                  ? 'bg-amber-500/15 text-[#B45309] dark:text-[#F3E5AB] font-black border-l-4 border-[#DEC07C]'
+                                  : 'hover:bg-slate-50 dark:hover:bg-[#FAF0D7]/60 text-[#25382E] dark:text-[#3B2410]'
                               }`}
                             >
                               <div className="flex items-center space-x-2.5 min-w-0">
                                 <div className={`p-1.5 rounded-lg border shrink-0 ${
                                   isActive
-                                    ? 'bg-[#C9A654] text-slate-950 border-[#C9A654]'
-                                    : 'bg-slate-100 dark:bg-[#25382E] border-slate-200 dark:border-slate-700 text-[#C9A654]'
+                                    ? 'bg-[#DEC07C] text-slate-950 border-[#DEC07C]'
+                                    : 'bg-slate-100 dark:bg-[#F3E3C3] border-slate-200 dark:border-slate-700 text-[#DEC07C]'
                                 }`}>
                                   <Icon className="w-3.5 h-3.5" />
                                 </div>
@@ -840,13 +840,13 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                                   <div className="text-xs font-bold truncate">
                                     {isHi ? cat.nameHi : cat.nameEn}
                                   </div>
-                                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                                  <div className="text-[10px] text-slate-500 dark:text-[#3B2410] truncate">
                                     {isHi ? cat.descHi : cat.descEn}
                                   </div>
                                 </div>
                               </div>
 
-                              <span className="px-2 py-0.5 rounded-md bg-[#C9A654]/15 text-[#B45309] dark:text-[#F3E5AB] text-[9px] font-bold border border-[#C9A654]/30 shrink-0">
+                              <span className="px-2 py-0.5 rounded-md bg-[#DEC07C]/15 text-[#B45309] dark:text-[#F3E5AB] text-[9px] font-bold border border-[#DEC07C]/30 shrink-0">
                                 {isHi ? cat.badge.hi : cat.badge.en}
                               </span>
                             </button>
@@ -878,15 +878,15 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                           onClick={() => handleNavigate(item.targetId, item.actionType, item.serviceType)}
                           className={`w-full min-h-[46px] p-2.5 rounded-xl text-left transition-all flex items-center justify-between gap-2.5 cursor-pointer ${
                             isActive
-                              ? 'bg-amber-500/15 text-[#B45309] dark:text-[#F3E5AB] font-black border-l-4 border-[#C9A654]'
-                              : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#25382E]/60 font-semibold'
+                              ? 'bg-amber-500/15 text-[#B45309] dark:text-[#F3E5AB] font-black border-l-4 border-[#DEC07C]'
+                              : 'text-slate-700 dark:text-[#3B2410] hover:bg-slate-100 dark:hover:bg-[#FAF0D7]/60 font-semibold'
                           }`}
                         >
                           <div className="flex items-center space-x-2.5 min-w-0">
                             <div className={`p-1.5 rounded-lg border shrink-0 ${
                               isActive
-                                ? 'bg-[#C9A654] text-slate-950 border-[#C9A654]'
-                                : 'bg-slate-100 dark:bg-[#25382E] border-slate-200 dark:border-slate-700 text-[#C9A654]'
+                                ? 'bg-[#DEC07C] text-slate-950 border-[#DEC07C]'
+                                : 'bg-slate-100 dark:bg-[#F3E3C3] border-slate-200 dark:border-slate-700 text-[#DEC07C]'
                             }`}>
                               <Icon className="w-3.5 h-3.5" />
                             </div>
@@ -895,7 +895,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                                 {isHi ? item.nameHi : item.nameEn}
                               </div>
                               {item.descEn && (
-                                <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                                <div className="text-[10px] text-slate-500 dark:text-[#3B2410] truncate">
                                   {isHi ? item.descHi : item.descEn}
                                 </div>
                               )}
@@ -904,7 +904,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
 
                           <div className="flex items-center space-x-1.5 shrink-0">
                             {item.badge && (
-                              <span className="px-2 py-0.5 rounded-md bg-[#C9A654]/15 text-[#B45309] dark:text-[#F3E5AB] text-[9px] font-bold border border-[#C9A654]/30">
+                              <span className="px-2 py-0.5 rounded-md bg-[#DEC07C]/15 text-[#B45309] dark:text-[#F3E5AB] text-[9px] font-bold border border-[#DEC07C]/30">
                                 {isHi ? item.badge.hi : item.badge.en}
                               </span>
                             )}
@@ -919,7 +919,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
 
               {/* No Search Results Fallback */}
               {!isNavLinksMatch && filteredPrimary.length === 0 && filteredCourses.length === 0 && filteredSupport.length === 0 && (
-                <div className="p-6 text-center text-slate-500 dark:text-slate-400 text-xs">
+                <div className="p-6 text-center text-slate-500 dark:text-[#3B2410] text-xs">
                   <p className="font-bold">{isHi ? "कोई परिणाम नहीं मिला" : "No matching sections found"}</p>
                   <p className="text-[11px] mt-1">{isHi ? "कृपया अन्य शब्द खोजें" : "Try searching another keyword"}</p>
                 </div>
@@ -934,10 +934,10 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
               <div className="grid grid-cols-2 gap-2">
                 <a
                   href="tel:+919009448601"
-                  className="min-h-[44px] px-3 py-2 rounded-xl bg-[#16221C] hover:bg-[#25382E] text-[#F3E5AB] font-bold text-xs shadow-md border border-[#C9A654]/50 flex items-center justify-center space-x-1.5 transition-colors cursor-pointer"
+                  className="min-h-[44px] px-3 py-2 rounded-xl bg-[#F3E6CE] hover:bg-[#FAF0D7] text-[#F3E5AB] font-bold text-xs shadow-md border border-[#DEC07C]/50 flex items-center justify-center space-x-1.5 transition-colors cursor-pointer"
                   title="Direct Phone Call"
                 >
-                  <Phone className="w-3.5 h-3.5 text-[#C9A654]" />
+                  <Phone className="w-3.5 h-3.5 text-[#DEC07C]" />
                   <span>{isHi ? "कॉल करें" : "Call Now"}</span>
                 </a>
 
@@ -956,14 +956,14 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
               {/* Language & Theme Controls Row */}
               <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-[#25382E]">
                 {/* Language Switcher */}
-                <div className="flex-1 flex items-center bg-slate-100 dark:bg-[#25382E] rounded-xl p-0.5 border border-slate-200 dark:border-slate-700">
+                <div className="flex-1 flex items-center bg-slate-100 dark:bg-[#F3E3C3] rounded-xl p-0.5 border border-slate-200 dark:border-slate-700">
                   <button
                     type="button"
                     onClick={() => onLanguageChange('en')}
                     className={`flex-1 min-h-[38px] text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center ${
                       currentLang === 'en'
-                        ? 'bg-gradient-to-r from-[#C9A654] to-[#B45309] text-white shadow-xs'
-                        : 'text-slate-600 dark:text-slate-400'
+                        ? 'bg-gradient-to-r from-[#DEC07C] to-[#B45309] text-white shadow-xs'
+                        : 'text-slate-600 dark:text-[#3B2410]'
                     }`}
                   >
                     English
@@ -973,8 +973,8 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                     onClick={() => onLanguageChange('hi')}
                     className={`flex-1 min-h-[38px] text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center ${
                       currentLang === 'hi'
-                        ? 'bg-gradient-to-r from-[#C9A654] to-[#B45309] text-white shadow-xs'
-                        : 'text-slate-600 dark:text-slate-400'
+                        ? 'bg-gradient-to-r from-[#DEC07C] to-[#B45309] text-white shadow-xs'
+                        : 'text-slate-600 dark:text-[#3B2410]'
                     }`}
                   >
                     हिंदी
@@ -985,7 +985,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                 <button
                   type="button"
                   onClick={onThemeToggle}
-                  className="min-h-[38px] min-w-[42px] px-3 rounded-xl bg-slate-100 dark:bg-[#25382E] border border-slate-200 dark:border-slate-700 flex items-center justify-center space-x-1 text-xs font-bold text-[#25382E] dark:text-slate-200 cursor-pointer"
+                  className="min-h-[38px] min-w-[42px] px-3 rounded-xl bg-slate-100 dark:bg-[#F3E3C3] border border-slate-200 dark:border-slate-700 flex items-center justify-center space-x-1 text-xs font-bold text-[#25382E] dark:text-[#3B2410] cursor-pointer"
                   aria-label="Toggle theme"
                   title={currentTheme === 'dark' ? 'Switch to Day Mode' : 'Switch to Night Mode'}
                 >

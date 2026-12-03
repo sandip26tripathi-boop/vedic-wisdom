@@ -108,7 +108,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
             {isHi ? "अक्सर पूछे जाने वाले व्यावहारिक प्रश्न" : "Clear Answers to Common Hesitations"}
           </h2>
 
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-[#3B2410] max-w-xl mx-auto">
             {isHi 
               ? "बिना तोड़-फोड़ वास्तु, शास्त्रीय ज्योतिष की सीमाओं और डेटा सुरक्षा से संबंधित सभी महत्वपूर्ण उत्तर।" 
               : "Direct transparency regarding non-structural methods, ethical boundaries, SLAs, and strict confidentiality."}
@@ -123,7 +123,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={isHi ? "प्रश्न अथवा विषय खोजें..." : "Search common questions..."}
-                className="w-full pl-10 pr-4 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-[#16221C] border border-slate-300 dark:border-[#25382E] text-[#16221C] dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full pl-10 pr-4 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-[#F3E6CE] border border-slate-300 dark:border-[#25382E] text-[#16221C] dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500"
                 aria-label="Search FAQs"
               />
             </div>
@@ -139,8 +139,8 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
                 key={faq.id}
                 className={`rounded-2xl border transition-all ${
                   isOpen
-                    ? 'bg-amber-50/30 dark:bg-[#16221C]/90 border-amber-500/40 shadow-md ring-1 ring-amber-500/20'
-                    : 'bg-slate-50/70 dark:bg-[#16221C]/40 border-slate-200 dark:border-[#25382E] hover:border-slate-300 dark:hover:border-slate-700'
+                    ? 'bg-amber-50/30 dark:bg-[#F3E6CE]/90 border-amber-500/40 shadow-md ring-1 ring-amber-500/20'
+                    : 'bg-slate-50/70 dark:bg-[#F3E6CE]/40 border-slate-200 dark:border-[#25382E] hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
                 <button
@@ -153,7 +153,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
                     {isHi ? faq.qHi : faq.qEn}
                   </h3>
                   <div className={`p-1.5 rounded-full shrink-0 transition-transform ${
-                    isOpen ? 'bg-amber-600 text-white rotate-180' : 'bg-slate-200 dark:bg-[#25382E] text-slate-600 dark:text-slate-300'
+                    isOpen ? 'bg-amber-600 text-white rotate-180' : 'bg-slate-200 dark:bg-[#F3E3C3] text-slate-600 dark:text-[#3B2410]'
                   }`}>
                     <ChevronDown className="w-4 h-4" />
                   </div>
@@ -161,7 +161,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
 
                 {isOpen && (
                   <div className="px-4 sm:px-5 pb-5 pt-1 border-t border-amber-500/15">
-                    <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-slate-700 dark:text-[#3B2410] leading-relaxed">
                       {isHi ? faq.aHi : faq.aEn}
                     </p>
                   </div>
@@ -181,7 +181,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
               <h4 className="text-xs sm:text-sm font-serif font-bold text-[#16221C] dark:text-slate-100">
                 {isHi ? "क्या आपका कोई अन्य विशिष्ट प्रश्न है?" : "Have a Specific Property Layout Question?"}
               </h4>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400">
+              <p className="text-[11px] text-slate-600 dark:text-[#3B2410]">
                 {isHi ? "हमारे रिसर्च डेस्क से व्हाट्सएप पर निःसंकोच बात करें।" : "Chat directly with our central advisory desk on WhatsApp."}
               </p>
             </div>
@@ -191,7 +191,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
             href="https://wa.me/919009448601?text=Namaste%20Sandeep%20ji%2C%20I%20have%20a%20specific%20question%20regarding%20a%20Property%20Vastu%20consultation."
             target="_blank"
             rel="noopener noreferrer"
-            className="px-4 py-2 rounded-xl text-xs font-bold text-emerald-950 dark:text-emerald-200 bg-emerald-500/15 border border-emerald-500/30 hover:bg-emerald-500/25 transition-all flex items-center space-x-1.5 shrink-0"
+            className="px-4 py-2 rounded-xl text-xs font-bold text-emerald-950 dark:text-[#1B6B50] bg-emerald-500/15 border border-emerald-500/30 hover:bg-emerald-500/25 transition-all flex items-center space-x-1.5 shrink-0"
             aria-label="Direct WhatsApp Inquiry"
           >
             <PhoneCall className="w-3.5 h-3.5 text-emerald-600" />

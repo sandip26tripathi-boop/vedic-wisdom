@@ -373,13 +373,13 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
     energyState === 'low'
       ? {
           label: isHi ? 'कम ऊर्जा क्षेत्र (Low)' : 'Low / Exhausted Energy',
-          cls: 'bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200',
+          cls: 'bg-amber-100 text-amber-900 dark:bg-[#F3E3C3] dark:text-[#4A2E16]',
           ring: 'border-amber-500'
         }
       : energyState === 'balanced'
       ? {
           label: isHi ? 'संतुलित ऊर्जा क्षेत्र (Balanced)' : 'Balanced Energy',
-          cls: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-200',
+          cls: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-[#1B6B50]',
           ring: 'border-emerald-500'
         }
       : {
@@ -391,17 +391,17 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
   return (
     <div className="space-y-5">
       {/* Scanner Header Card */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-[#FFFDF8] dark:bg-[#1E2E26] border border-[#C9A654] dark:border-stone-800 shadow-lg space-y-5">
+      <div className="p-5 sm:p-6 rounded-3xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border border-[#DEC07C] dark:border-stone-800 shadow-lg space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="p-2.5 rounded-2xl bg-[#1B2B22] text-amber-300">
+            <div className="p-2.5 rounded-2xl bg-[#F3E3C3] text-[#4A2E16]">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-serif text-lg sm:text-xl font-bold text-[#1B2B22] dark:text-white">
+              <h3 className="font-serif text-lg sm:text-xl font-bold text-[#4A2E16] dark:text-[#4A2E16]">
                 {isHi ? 'लाइव वास्तु ऊर्जा एवं आभा स्कैनर' : 'Live Vastu Energy & Aura Scanner'}
               </h3>
-              <p className="text-xs text-stone-500 dark:text-stone-400">
+              <p className="text-xs text-stone-500 dark:text-[#3B2410]">
                 {isHi
                   ? '100% ब्राउज़र-आधारित लाइट, रंग आभा और EMF तनाव विश्लेषण'
                   : '100% local browser-based luminance, color aura & magnetic variance scan'}
@@ -409,7 +409,7 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
             </div>
           </div>
 
-          <div className="px-3 py-1 rounded-full bg-[#1B2B22]/10 dark:bg-amber-500/20 text-xs font-bold text-[#1B2B22] dark:text-amber-300 flex items-center gap-1.5">
+          <div className="px-3 py-1 rounded-full bg-[#F3E3C3]/10 dark:bg-amber-500/20 text-xs font-bold text-[#4A2E16] dark:text-[#4A2E16] flex items-center gap-1.5">
             <Compass className="w-3.5 h-3.5" />
             <span>
               {currentDir.code} • {Math.round(activeHeading)}°
@@ -418,13 +418,13 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
         </div>
 
         {/* Energy Balance Gauge & Stress Indicator */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center p-4 rounded-2xl bg-[#FBF8F1] dark:bg-[#16221C] border border-[#C9A654] dark:border-stone-800">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center p-4 rounded-2xl bg-[#FDFBF5] dark:bg-[#F3E6CE] border border-[#DEC07C] dark:border-stone-800">
           {/* Circular Gauge */}
           <div className="flex flex-col items-center justify-center space-y-3">
             <div
-              className={`w-36 h-36 rounded-full border-8 ${stateBadge.ring} bg-[#FFFDF8] dark:bg-[#1E2E26] flex flex-col items-center justify-center shadow-inner transition-colors`}
+              className={`w-36 h-36 rounded-full border-8 ${stateBadge.ring} bg-[#FFFDF8] dark:bg-[#FAF0D7] flex flex-col items-center justify-center shadow-inner transition-colors`}
             >
-              <span className="text-3xl font-black text-[#1B2B22] dark:text-white tabular-nums">
+              <span className="text-3xl font-black text-[#4A2E16] dark:text-[#4A2E16] tabular-nums">
                 {energyPercent}%
               </span>
               <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500">
@@ -438,9 +438,9 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
 
           {/* Real-time Telemetry Breakdown */}
           <div className="space-y-2.5 text-xs">
-            <div className="p-3 rounded-xl bg-[#FFFDF8] dark:bg-[#1E2E26] border border-stone-200 dark:border-stone-800 flex items-center justify-between">
-              <span className="flex items-center gap-2 font-bold text-stone-700 dark:text-stone-300">
-                <Radio className="w-4 h-4 text-[#1B2B22] dark:text-amber-400" />
+            <div className="p-3 rounded-xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border border-stone-200 dark:border-stone-800 flex items-center justify-between">
+              <span className="flex items-center gap-2 font-bold text-stone-700 dark:text-[#3B2410]">
+                <Radio className="w-4 h-4 text-[#4A2E16] dark:text-[#4A2E16]" />
                 <span>{isHi ? 'EMF / जियोपैथिक तनाव:' : 'EMF / Geopathic Stress:'}</span>
               </span>
               <span
@@ -466,20 +466,20 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
               </span>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#FFFDF8] dark:bg-[#1E2E26] border border-stone-200 dark:border-stone-800 flex items-center justify-between">
-              <span className="flex items-center gap-2 font-bold text-stone-700 dark:text-stone-300">
+            <div className="p-3 rounded-xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border border-stone-200 dark:border-stone-800 flex items-center justify-between">
+              <span className="flex items-center gap-2 font-bold text-stone-700 dark:text-[#3B2410]">
                 <Sun className="w-4 h-4 text-amber-500" />
                 <span>{isHi ? 'प्रकाश / चमक स्तर:' : 'Room Luminance:'}</span>
               </span>
-              <span className="font-mono font-bold text-[#1B2B22] dark:text-amber-300">{luminancePercent}%</span>
+              <span className="font-mono font-bold text-[#4A2E16] dark:text-[#4A2E16]">{luminancePercent}%</span>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#FFFDF8] dark:bg-[#1E2E26] border border-stone-200 dark:border-stone-800 flex items-center justify-between">
-              <span className="flex items-center gap-2 font-bold text-stone-700 dark:text-stone-300">
+            <div className="p-3 rounded-xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border border-stone-200 dark:border-stone-800 flex items-center justify-between">
+              <span className="flex items-center gap-2 font-bold text-stone-700 dark:text-[#3B2410]">
                 <Flame className="w-4 h-4 text-rose-500" />
                 <span>{isHi ? 'प्रमुख आभा रंग:' : 'Dominant Aura:'}</span>
               </span>
-              <span className="font-bold text-[#1B2B22] dark:text-white">
+              <span className="font-bold text-[#4A2E16] dark:text-[#4A2E16]">
                 {isHi ? dominantColorHi : dominantColorEn}
               </span>
             </div>
@@ -493,8 +493,8 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
             onClick={handleEnableSensors}
             className={`py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border-2 transition-all cursor-pointer ${
               sensorsEnabled
-                ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-500 text-emerald-800 dark:text-emerald-300'
-                : 'bg-[#FBF8F1] dark:bg-[#25382E] border-[#1B2B22]/30 text-[#1B2B22] dark:text-amber-300'
+                ? 'bg-emerald-50 dark:bg-[#FAF0D7] border-emerald-500 text-emerald-800 dark:text-[#1B6B50]'
+                : 'bg-[#FDFBF5] dark:bg-[#F3E3C3] border-[#4A2E16]/30 text-[#4A2E16] dark:text-[#4A2E16]'
             }`}
           >
             <Activity className="w-4 h-4" />
@@ -514,11 +514,11 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
             onClick={toggleCamera}
             className={`py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border-2 transition-all cursor-pointer ${
               cameraActive
-                ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-500 text-rose-800 dark:text-rose-300'
-                : 'bg-[#1B2B22] border-[#1B2B22] text-white'
+                ? 'bg-rose-50 dark:bg-[#FAF0D7] border-rose-500 text-rose-800 dark:text-rose-300'
+                : 'bg-[#F3E3C3] border-[#4A2E16] text-white'
             }`}
           >
-            {cameraActive ? <CameraOff className="w-4 h-4" /> : <Camera className="w-4 h-4 text-amber-300" />}
+            {cameraActive ? <CameraOff className="w-4 h-4" /> : <Camera className="w-4 h-4 text-[#4A2E16]" />}
             <span>
               {cameraActive
                 ? isHi
@@ -532,17 +532,17 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
         </div>
 
         {sensorStatusMsg && (
-          <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">{sensorStatusMsg}</p>
+          <p className="text-xs text-emerald-700 dark:text-[#1B6B50] font-medium">{sensorStatusMsg}</p>
         )}
-        {cameraError && <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">{cameraError}</p>}
+        {cameraError && <p className="text-xs text-amber-700 dark:text-[#4A2E16] font-medium">{cameraError}</p>}
 
         {/* Live Camera Video Preview (100% Local Processing) */}
         {cameraActive && (
-          <div className="relative rounded-2xl overflow-hidden border-2 border-[#1B2B22] bg-black h-48 sm:h-56">
+          <div className="relative rounded-2xl overflow-hidden border-2 border-[#4A2E16] bg-black h-48 sm:h-56">
             <video ref={videoRef} playsInline muted className="w-full h-full object-cover" />
             <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
               <div className="w-24 h-24 rounded-2xl border-2 border-dashed border-amber-300/90 flex items-center justify-center">
-                <span className="text-[10px] font-bold text-amber-200 bg-black/50 px-1.5 py-0.5 rounded">
+                <span className="text-[10px] font-bold text-[#4A2E16] bg-[#FAF0D7] px-1.5 py-0.5 rounded">
                   AURA SAMPLE
                 </span>
               </div>
@@ -552,13 +552,13 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
 
         {/* Graceful Manual Light / Wall Color Fallback (Works on Desktop & Camera-Denied Devices) */}
         {!cameraActive && (
-          <div className="p-4 rounded-2xl bg-[#FBF8F1] dark:bg-[#25382E] border border-[#C9A654] dark:border-stone-800 space-y-3">
+          <div className="p-4 rounded-2xl bg-[#FDFBF5] dark:bg-[#F3E3C3] border border-[#DEC07C] dark:border-stone-800 space-y-3">
             <div className="flex justify-between text-xs font-bold">
-              <span className="flex items-center gap-1.5 text-stone-700 dark:text-stone-300">
+              <span className="flex items-center gap-1.5 text-stone-700 dark:text-[#3B2410]">
                 <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
                 <span>{isHi ? 'कमरे की रोशनी (मैन्युअल अनुमान):' : 'Room Brightness (Manual Estimate):'}</span>
               </span>
-              <span className="font-mono text-[#1B2B22] dark:text-amber-300">{luminancePercent}%</span>
+              <span className="font-mono text-[#4A2E16] dark:text-[#4A2E16]">{luminancePercent}%</span>
             </div>
             <input
               type="range"
@@ -566,10 +566,10 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
               max="100"
               value={luminancePercent}
               onChange={(e) => setLuminancePercent(Number(e.target.value))}
-              className="w-full accent-[#1B2B22] dark:accent-amber-400 cursor-pointer"
+              className="w-full accent-[#4A2E16] dark:accent-amber-400 cursor-pointer"
             />
 
-            <div className="text-xs font-bold text-stone-700 dark:text-stone-300 pt-1">
+            <div className="text-xs font-bold text-stone-700 dark:text-[#3B2410] pt-1">
               {isHi ? 'दीवार / कमरे का प्रमुख रंग चुनें:' : 'Select Dominant Wall / Room Color:'}
             </div>
             <div className="flex flex-wrap gap-2">
@@ -584,8 +584,8 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
                   }}
                   className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border cursor-pointer transition-all ${
                     detectedElement === preset.element
-                      ? 'border-[#1B2B22] bg-[#1B2B22] text-white'
-                      : 'border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300'
+                      ? 'border-[#4A2E16] bg-[#F3E3C3] text-white'
+                      : 'border-stone-300 dark:border-stone-700 bg-white dark:bg-[#FAF0D7] text-stone-700 dark:text-[#3B2410]'
                   }`}
                 >
                   <span className={`w-3 h-3 rounded-full ${preset.swatchClass} border border-white/50`} />
@@ -600,8 +600,8 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
         <div
           className={`p-3.5 rounded-2xl border text-xs space-y-1 ${
             isDirectClash || stressLevel === 'high' || (luminancePercent < 30 && ['N', 'NNE', 'NE', 'E', 'ENE'].includes(currentDir.code))
-              ? 'bg-amber-50 dark:bg-[#16221C]/30 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200'
-              : 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
+              ? 'bg-amber-50 dark:bg-[#F3E6CE]/30 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-[#4A2E16]'
+              : 'bg-emerald-50 dark:bg-[#FAF0D7] border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-[#1B6B50]'
           }`}
         >
           <div className="font-bold flex items-center gap-1.5">
@@ -623,7 +623,7 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
             value={selectedItemId}
             onChange={(e) => setSelectedItemId(e.target.value)}
             aria-label="Select Zone to Capture Energy"
-            className="flex-1 px-3.5 py-3 rounded-xl border border-stone-300 dark:border-stone-700 bg-[#FBF8F1] dark:bg-[#25382E] text-xs sm:text-sm font-bold text-[#1B2B22] dark:text-white cursor-pointer"
+            className="flex-1 px-3.5 py-3 rounded-xl border border-stone-300 dark:border-stone-700 bg-[#FDFBF5] dark:bg-[#F3E3C3] text-xs sm:text-sm font-bold text-[#4A2E16] dark:text-[#4A2E16] cursor-pointer"
           >
             {modeItems.map((item) => (
               <option key={item.id} value={item.id}>
@@ -636,9 +636,9 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
           <button
             type="button"
             onClick={handleCapture}
-            className="py-3 px-6 rounded-xl bg-gradient-to-r from-[#1E4D3B] to-[#163A2C] text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2 shrink-0"
+            className="py-3 px-6 rounded-xl bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] border border-[#B88628] text-[#38210D] font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2 shrink-0"
           >
-            <CheckCircle2 className="w-4 h-4 text-amber-300" />
+            <CheckCircle2 className="w-4 h-4 text-[#4A2E16]" />
             <span>
               {justCapturedId === selectedItemId
                 ? isHi
@@ -652,8 +652,8 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
         </div>
 
         {/* Sensor & Traditional Disclaimer */}
-        <div className="flex items-start gap-2 p-3 rounded-xl bg-stone-100 dark:bg-[#25382E]/70 text-[11px] text-stone-600 dark:text-stone-400">
-          <Info className="w-4 h-4 shrink-0 text-[#1B2B22] dark:text-amber-400 mt-0.5" />
+        <div className="flex items-start gap-2 p-3 rounded-xl bg-stone-100 dark:bg-[#F3E3C3]/70 text-[11px] text-stone-600 dark:text-[#3B2410]">
+          <Info className="w-4 h-4 shrink-0 text-[#4A2E16] dark:text-[#4A2E16] mt-0.5" />
           <span>
             {isHi
               ? 'अस्वीकरण: मोबाइल सेंसर केवल शैक्षिक वास्तु मार्गदर्शन हेतु परिवेशीय प्रकाश, रंग और चुंबकीय उतार-चढ़ाव का अनुमान लगाते हैं। यह कोई चिकित्सा या औद्योगिक विकिरण मीटर नहीं है। कैमरा वीडियो पूरी तरह आपके फोन में ही प्रोसेस होता है।'

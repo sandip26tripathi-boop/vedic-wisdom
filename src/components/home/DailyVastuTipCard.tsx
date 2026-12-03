@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import { doc, setDoc } from 'firebase/firestore';
 import { db } from '../../services/firebase.ts';
 import { getTodayVastuTip } from '../../data/dailyVastuTips.ts';
@@ -106,25 +106,25 @@ export const DailyVastuTipCard: React.FC<DailyVastuTipCardProps> = ({ currentLan
       aria-label={isHi ? 'दैनिक प्रातःकालीन वास्तु सूत्र' : 'Daily Morning Vastu Wisdom'}
       className="max-w-4xl mx-auto mt-8 text-left"
     >
-      <div className="rounded-3xl bg-[#FFFDF8] dark:bg-[#1E2E26] border border-[#C9A654] shadow-lg overflow-hidden">
+      <div className="rounded-3xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border border-[#DEC07C] shadow-[0_8px_24px_rgba(198,139,44,0.12)] overflow-hidden">
         {/* Top Auspicious Banner */}
-        <div className="bg-[#EEF4EB] dark:bg-[#25382E] px-5 py-4 sm:px-7 flex flex-wrap items-center justify-between gap-3 border-b border-[#C9A654]/60">
+        <div className="bg-gradient-to-r from-[#FAF0D7] via-[#F3E3C3] to-[#EFE0C2] px-5 py-4 sm:px-7 flex flex-wrap items-center justify-between gap-3 border-b border-[#DEC07C]">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-[#E4EFE2] dark:bg-[#16221C] border border-[#7FA37C] dark:border-[#C9A654] text-[#1B4332] dark:text-[#D4AF5A]">
+            <div className="p-2.5 rounded-2xl bg-[#FFFDF8] border border-[#DEC07C] text-[#B88628]">
               <Sun className="w-6 h-6" />
             </div>
             <div>
-              <div className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#1B4332] dark:text-[#B7D7B4]">
+              <div className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#B88628]">
                 {isHi ? todayTip.auspiciousTagHi : todayTip.auspiciousTagEn}
               </div>
-              <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#1B2B22] dark:text-[#FBF8F1]">
+              <h3 className="font-serif text-lg sm:text-xl font-bold text-[#4A2E16]">
                 {isHi ? 'दैनिक प्रातःकालीन वास्तु सूत्र व शुभ दिन' : 'Daily Vastu Wisdom & Auspicious Morning Tip'}
               </h3>
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F8F1DC] dark:bg-[#16221C] border border-[#C9A654] text-xs sm:text-sm font-bold text-[#1B2B22] dark:text-[#FBF8F1]">
-            <Sparkles className="w-4 h-4 text-[#8C6A28] dark:text-[#D4AF5A]" />
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFFDF8] border border-[#DEC07C] text-xs sm:text-sm font-bold text-[#4A2E16]">
+            <Sparkles className="w-4 h-4 text-[#B88628]" />
             <span>{isHi ? todayTip.formattedDateHi : todayTip.formattedDateEn}</span>
           </span>
         </div>
@@ -132,8 +132,8 @@ export const DailyVastuTipCard: React.FC<DailyVastuTipCardProps> = ({ currentLan
         {/* Main Tip Content */}
         <div className="p-5 sm:p-7 space-y-5">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E4EFE2] dark:bg-[#16221C] border border-[#7FA37C] dark:border-[#C9A654]/70 text-sm font-bold text-[#1B4332] dark:text-[#B7D7B4]">
-              <Compass className="w-4 h-4 text-[#1B4332] dark:text-[#D4AF5A]" />
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FAF0D7] border border-[#DEC07C] text-sm font-bold text-[#4A2E16]">
+              <Compass className="w-4 h-4 text-[#B88628]" />
               <span>
                 {isHi ? 'मुख्य दिशा: ' : 'Focus Zone: '}
                 {isHi ? todayTip.zoneFocusHi : todayTip.zoneFocusEn}
@@ -142,16 +142,16 @@ export const DailyVastuTipCard: React.FC<DailyVastuTipCardProps> = ({ currentLan
           </div>
 
           <div className="space-y-2.5">
-            <h4 className="font-serif text-xl sm:text-2xl font-semibold text-[#1B2B22] dark:text-[#FBF8F1] leading-snug">
+            <h4 className="font-serif text-xl sm:text-2xl font-bold text-[#4A2E16] leading-snug">
               {isHi ? todayTip.tipTitleHi : todayTip.tipTitleEn}
             </h4>
-            <p className="text-[17px] leading-[1.65] text-[#36423A] dark:text-[#FBF8F1]/90">
+            <p className="text-[17px] leading-[1.65] text-[#3B2410]">
               {isHi ? todayTip.tipBodyHi : todayTip.tipBodyEn}
             </p>
-            <div className="p-4 rounded-2xl bg-[#F8F1DC] dark:bg-[#16221C] border border-[#C9A654]/70 flex items-start gap-3">
-              <CheckCircle2 className="w-5 h-5 text-[#1B4332] dark:text-[#B7D7B4] shrink-0 mt-1" />
-              <p className="text-[16px] sm:text-[17px] font-semibold text-[#1B2B22] dark:text-[#FBF8F1] leading-[1.55]">
-                <span className="text-[#1E4D3B] dark:text-[#D4AF5A] font-bold">
+            <div className="p-4 rounded-2xl bg-[#FAF0D7] border border-[#DEC07C] flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-[#1B6B50] shrink-0 mt-1" />
+              <p className="text-[16px] sm:text-[17px] font-semibold text-[#3B2410] leading-[1.55]">
+                <span className="text-[#4A2E16] font-bold">
                   {isHi ? 'आज का सरल उपाय: ' : "Today's Quick Action: "}
                 </span>
                 {isHi ? todayTip.remedyActionHi : todayTip.remedyActionEn}
@@ -165,7 +165,7 @@ export const DailyVastuTipCard: React.FC<DailyVastuTipCardProps> = ({ currentLan
               href={whatsappShareUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 min-h-[50px] px-5 py-3 rounded-2xl bg-[#1E4D3B] hover:bg-[#163A2C] dark:bg-[#D4AF5A] dark:hover:bg-[#DFBE6F] border-[1.5px] border-[#C9A654] text-[#FFFDF8] dark:text-[#16221C] font-semibold dark:font-bold text-[16px] sm:text-[17px] flex items-center justify-center gap-2.5 shadow-md transition-all active:scale-[0.99]"
+              className="flex-1 min-h-[50px] px-5 py-3 rounded-2xl bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] hover:opacity-95 border border-[#B88628] text-[#38210D] font-bold text-[16px] sm:text-[17px] flex items-center justify-center gap-2.5 shadow-md transition-all active:scale-[0.99]"
             >
               <MessageCircle className="w-5 h-5 shrink-0" />
               <span>
@@ -180,10 +180,10 @@ export const DailyVastuTipCard: React.FC<DailyVastuTipCardProps> = ({ currentLan
           {/* Daily Morning WhatsApp Opt-In Subscription */}
           <form
             onSubmit={handleSubscribe}
-            className="pt-4 border-t border-[#C9A654]/40 space-y-3"
+            className="pt-4 border-t border-[#DEC07C] space-y-3"
           >
-            <div className="flex items-center gap-2 text-[17px] font-semibold text-[#1B2B22] dark:text-[#FBF8F1]">
-              <BellRing className="w-5 h-5 text-[#8C6A28] dark:text-[#D4AF5A] shrink-0" />
+            <div className="flex items-center gap-2 text-[17px] font-bold text-[#4A2E16]">
+              <BellRing className="w-5 h-5 text-[#B88628] shrink-0" />
               <span>
                 {isHi
                   ? 'रोज़ सुबह 7 बजे व्हाट्सएप पर निःशुल्क वास्तु टिप व शुभ दिन संदेश पाएं:'
@@ -199,12 +199,12 @@ export const DailyVastuTipCard: React.FC<DailyVastuTipCardProps> = ({ currentLan
                 onChange={(e) => setWhatsappNumber(e.target.value)}
                 placeholder={isHi ? '+91 98XXXXXXXX (व्हाट्सएप नंबर)' : '+91 98XXXXXXXX (WhatsApp Number)'}
                 aria-label={isHi ? 'व्हाट्सएप मोबाइल नंबर' : 'WhatsApp mobile number'}
-                className="flex-1 min-h-[50px] px-4 py-3 rounded-2xl border-[1.5px] border-[#C9A654] bg-[#FBF8F1] dark:bg-[#16221C] text-[17px] text-[#1B2B22] dark:text-[#FBF8F1] placeholder:text-[#556359] dark:placeholder:text-[#B7D7B4]/60 focus:outline-none focus:border-[#1E4D3B] dark:focus:border-[#D4AF5A]"
+                className="flex-1 min-h-[50px] px-4 py-3 rounded-2xl border border-[#DEC07C] bg-[#FDFBF5] text-[17px] text-[#3B2410] placeholder:text-[#4A2E16]/60 focus:outline-none focus:border-[#B88628]"
               />
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="min-h-[50px] px-6 py-3 rounded-2xl bg-[#FAF3DF] hover:bg-[#EEF4EB] dark:bg-[#25382E] dark:hover:bg-[#1E2E26] border-[1.5px] border-[#6E8B6B] dark:border-[#C9A654] text-[#1F2D24] dark:text-[#FBF8F1] font-semibold text-[17px] shadow-sm transition-all cursor-pointer disabled:opacity-60 shrink-0"
+                className="min-h-[50px] px-6 py-3 rounded-2xl bg-[#FAF0D7] hover:bg-[#F3E3C3] border border-[#DEC07C] text-[#38210D] font-bold text-[17px] shadow-sm transition-all cursor-pointer disabled:opacity-60 shrink-0"
               >
                 {isSubmitting
                   ? isHi
@@ -223,7 +223,7 @@ export const DailyVastuTipCard: React.FC<DailyVastuTipCardProps> = ({ currentLan
                 onChange={(e) => setConsentChecked(e.target.checked)}
                 className="mt-1 w-5 h-5 accent-[#4A0E17] rounded cursor-pointer shrink-0"
               />
-              <span className="text-[15px] leading-[1.5] text-stone-700 dark:text-stone-300">
+              <span className="text-[15px] leading-[1.5] text-stone-700 dark:text-[#3B2410]">
                 {isHi
                   ? 'मैं वैदिक विज़डम (Sandeep K. Tripathi) से प्रतिदिन प्रातः व्हाट्सएप पर वास्तु टिप एवं शुभ दिन शुभकामनाएं प्राप्त करने की सहमति देता/देती हूं।'
                   : 'I agree to receive daily morning Vastu tips & auspicious greetings on WhatsApp from Vedic Wisdom (Sandeep K. Tripathi).'}
@@ -235,14 +235,14 @@ export const DailyVastuTipCard: React.FC<DailyVastuTipCardProps> = ({ currentLan
                 role="status"
                 className={`p-3.5 rounded-2xl text-[15px] font-semibold flex items-start gap-2.5 ${
                   subscribeStatus === 'success'
-                    ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700'
-                    : 'bg-[#F7F1E3] dark:bg-[#131E3A] text-[#14213D] dark:text-[#F3E5AB] border border-[#DFC48C] dark:border-[#D4AF37]/40'
+                    ? 'bg-emerald-50 dark:bg-[#FAF0D7] text-emerald-900 dark:text-[#1B6B50] border border-emerald-300 dark:border-emerald-700'
+                    : 'bg-[#F7F1E3] dark:bg-[#FAF0D7] text-[#14213D] dark:text-[#F3E5AB] border border-[#DFC48C] dark:border-[#D4AF37]/40'
                 }`}
               >
                 {subscribeStatus === 'success' ? (
-                  <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
+                  <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-600 dark:text-[#1B6B50]" />
                 ) : (
-                  <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                  <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-amber-600 dark:text-[#4A2E16]" />
                 )}
                 <span>{statusMessage}</span>
               </div>

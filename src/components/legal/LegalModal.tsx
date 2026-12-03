@@ -38,15 +38,15 @@ export const LegalModal: React.FC<LegalModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#FAF0D7]/80 backdrop-blur-sm animate-in fade-in duration-200">
       <div 
-        className="relative w-full max-w-3xl bg-white dark:bg-[#16221C] rounded-3xl border border-amber-500/30 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+        className="relative w-full max-w-3xl bg-white dark:bg-[#F3E6CE] rounded-3xl border border-amber-500/30 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="legal-modal-title"
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-[#25382E] flex items-center justify-between bg-slate-50 dark:bg-slate-950">
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-[#25382E] flex items-center justify-between bg-slate-50 dark:bg-[#FAF0D7]">
           <div className="flex items-center space-x-2">
             <ShieldCheck className="w-5 h-5 text-amber-600" />
             <h2 id="legal-modal-title" className="text-base sm:text-lg font-serif font-bold text-[#16221C] dark:text-slate-100">
@@ -55,7 +55,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#25382E] transition-colors"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#FAF0D7] transition-colors"
             aria-label="Close legal modal"
           >
             <X className="w-5 h-5" />
@@ -63,7 +63,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
         </div>
 
         {/* Tab Strip */}
-        <div className="px-6 py-2.5 border-b border-slate-200 dark:border-[#25382E] bg-white dark:bg-[#16221C] flex flex-wrap gap-2 overflow-x-auto">
+        <div className="px-6 py-2.5 border-b border-slate-200 dark:border-[#25382E] bg-white dark:bg-[#F3E6CE] flex flex-wrap gap-2 overflow-x-auto">
           {docs.map((doc) => (
             <button
               key={doc.id}
@@ -72,7 +72,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
               className={`px-3 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 activeDoc === doc.id
                   ? 'bg-amber-600 text-white font-bold shadow-sm'
-                  : 'bg-slate-100 dark:bg-[#25382E] text-slate-600 dark:text-slate-400 hover:bg-slate-200'
+                  : 'bg-slate-100 dark:bg-[#F3E3C3] text-slate-600 dark:text-[#3B2410] hover:bg-slate-200'
               }`}
             >
               {isHi ? doc.titleHi : doc.titleEn}
@@ -81,7 +81,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
         </div>
 
         {/* Content Body */}
-        <div className="p-6 sm:p-8 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+        <div className="p-6 sm:p-8 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700 dark:text-[#3B2410] leading-relaxed">
           
           {/* 1. DISCLAIMER */}
           {activeDoc === 'disclaimer' && (
@@ -111,7 +111,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
           {/* 2. PRIVACY POLICY */}
           {activeDoc === 'privacy' && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-950 dark:text-emerald-200">
+              <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-950 dark:text-[#1B6B50]">
                 <h3 className="font-bold text-sm mb-1 flex items-center space-x-1.5">
                   <Lock className="w-4 h-4 text-emerald-600" />
                   <span>DPDP Act (India) & Global GDPR Compliance Commitment</span>
@@ -181,7 +181,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                 For official correspondence, enterprise queries, or privacy compliance requests, contact our central research desk:
               </p>
 
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#25382E]/80 border border-slate-200 dark:border-slate-700 space-y-3">
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#F3E3C3]/80 border border-slate-200 dark:border-slate-700 space-y-3">
                 <div className="flex items-center space-x-2.5">
                   <Mail className="w-4 h-4 text-amber-600 shrink-0" />
                   <span><strong>Official Email:</strong> ask.sandeepktripathi@gmail.com</span>
@@ -205,9 +205,9 @@ export const LegalModal: React.FC<LegalModalProps> = ({
           {/* 6. COOKIE POLICY */}
           {activeDoc === 'cookies' && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="p-4 rounded-2xl bg-amber-50 dark:bg-[#16221C]/30 border border-amber-500/30 flex items-start space-x-3">
+              <div className="p-4 rounded-2xl bg-amber-50 dark:bg-[#F3E6CE]/30 border border-amber-500/30 flex items-start space-x-3">
                 <Cookie className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                <p className="text-xs sm:text-sm text-[#16221C] dark:text-amber-200 font-medium">
+                <p className="text-xs sm:text-sm text-[#16221C] dark:text-[#4A2E16] font-medium">
                   {isHi
                     ? 'वैदिक विज़डम (www.vedicwisdom.world) भारत के DPDP अधिनियम एवं EU/UK GDPR के अनुरूप केवल आवश्यक कुकीज़ व स्थानीय स्टोरेज का उपयोग करता है।'
                     : 'Vedic Wisdom (www.vedicwisdom.world) complies with India’s DPDP Act and EU/UK GDPR, using minimal essential cookies and local storage.'}
@@ -235,11 +235,11 @@ export const LegalModal: React.FC<LegalModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3 border-t border-slate-200 dark:border-[#25382E] bg-slate-50 dark:bg-slate-950 flex justify-end">
+        <div className="px-6 py-3 border-t border-slate-200 dark:border-[#25382E] bg-slate-50 dark:bg-[#FAF0D7] flex justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#25382E] cursor-pointer"
+            className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-[#3B2410] hover:bg-slate-200 dark:hover:bg-[#FAF0D7] cursor-pointer"
           >
             {isHi ? "समझ लिया (बंद करें)" : "Close & Acknowledge"}
           </button>

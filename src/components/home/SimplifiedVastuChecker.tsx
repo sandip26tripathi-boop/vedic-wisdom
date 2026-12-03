@@ -573,7 +573,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
       const QRCode = await import('qrcode');
       const qr = await QRCode.toDataURL(
         `https://www.vedicwisdom.world/?report=${report.reportId}&score=${report.overallScore}&mode=${report.mode}`,
-        { width: 140, margin: 1, color: { dark: '#1B2B22', light: '#FFFFFF' } }
+        { width: 140, margin: 1, color: { dark: '#4A2E16', light: '#FFFFFF' } }
       );
       setReportQrUrl(qr);
     } catch {
@@ -779,15 +779,15 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
     const isNeutral = item.status === 'needs_attention';
 
     const borderClass = isBalanced
-      ? 'border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-emerald-950/20'
+      ? 'border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-[#FAF0D7]'
       : isNeutral
-      ? 'border-amber-200 dark:border-amber-800/60 bg-amber-50/40 dark:bg-[#16221C]/20'
-      : 'border-rose-200 dark:border-rose-800/60 bg-rose-50/40 dark:bg-rose-950/20';
+      ? 'border-amber-200 dark:border-amber-800/60 bg-amber-50/40 dark:bg-[#F3E6CE]/20'
+      : 'border-rose-200 dark:border-rose-800/60 bg-rose-50/40 dark:bg-[#FAF0D7]';
 
     const badgeClass = isBalanced
-      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
+      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-[#1B6B50]'
       : isNeutral
-      ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300'
+      ? 'bg-amber-100 text-amber-800 dark:bg-[#F3E3C3] dark:text-[#4A2E16]'
       : 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300';
 
     const statusLabel = isBalanced
@@ -808,10 +808,10 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
       <div key={item.id} className={`p-4 sm:p-5 rounded-2xl border ${borderClass} space-y-3`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h4 className="font-bold text-sm sm:text-base text-[#1B2B22] dark:text-[#FBF8F1]">
+            <h4 className="font-bold text-sm sm:text-base text-[#4A2E16] dark:text-[#3B2410]">
               {isHi ? item.nameHi : item.nameEn}
             </h4>
-            <p className="text-xs font-semibold text-[#8B4513] dark:text-amber-300">
+            <p className="text-xs font-semibold text-[#8B4513] dark:text-[#4A2E16]">
               {isHi ? item.directionNameHi : item.directionNameEn} • {Math.round(item.degrees)}°
               {item.padaInfo && ` • Pada ${item.padaInfo.code} (${item.padaInfo.devtaName})`}
             </p>
@@ -819,40 +819,40 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
           <span className={`px-3 py-1 rounded-full text-xs font-extrabold ${badgeClass}`}>{statusLabel}</span>
         </div>
 
-        <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
+        <p className="text-xs sm:text-sm text-stone-700 dark:text-[#3B2410] leading-relaxed">
           {isHi ? item.diagnosticHi : item.diagnosticEn}
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-          <div className="p-2.5 rounded-xl bg-white/80 dark:bg-black/25 border border-stone-200 dark:border-stone-800">
+          <div className="p-2.5 rounded-xl bg-white/80 dark:bg-[#FAF0D7] border border-stone-200 dark:border-stone-800">
             <div className="text-[10px] uppercase tracking-wider font-bold text-stone-500">
               {isHi ? 'पंचतत्व स्थिति' : 'Element Conflict'}
             </div>
-            <div className="font-semibold text-[#1B2B22] dark:text-stone-200 mt-0.5">
+            <div className="font-semibold text-[#4A2E16] dark:text-[#3B2410] mt-0.5">
               {isHi ? item.panchtatvaConflictHi : item.panchtatvaConflictEn}
             </div>
           </div>
-          <div className="p-2.5 rounded-xl bg-white/80 dark:bg-black/25 border border-stone-200 dark:border-stone-800">
+          <div className="p-2.5 rounded-xl bg-white/80 dark:bg-[#FAF0D7] border border-stone-200 dark:border-stone-800">
             <div className="text-[10px] uppercase tracking-wider font-bold text-stone-500">
               {isHi ? 'रंग संतुलन' : 'Color Balancing'}
             </div>
-            <div className="font-semibold text-[#1B2B22] dark:text-stone-200 mt-0.5">
+            <div className="font-semibold text-[#4A2E16] dark:text-[#3B2410] mt-0.5">
               {isHi ? item.colorBalancingHi : item.colorBalancingEn}
             </div>
           </div>
-          <div className="p-2.5 rounded-xl bg-white/80 dark:bg-black/25 border border-stone-200 dark:border-stone-800">
+          <div className="p-2.5 rounded-xl bg-white/80 dark:bg-[#FAF0D7] border border-stone-200 dark:border-stone-800">
             <div className="text-[10px] uppercase tracking-wider font-bold text-stone-500">
               {isHi ? 'धातु पट्टी उपाय' : 'Metal Strip Balancing'}
             </div>
-            <div className="font-semibold text-[#1B2B22] dark:text-amber-300 mt-0.5">
+            <div className="font-semibold text-[#4A2E16] dark:text-[#4A2E16] mt-0.5">
               {isHi ? item.metalStripHi : item.metalStripEn}
             </div>
           </div>
         </div>
 
         {item.energyReading && (
-          <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-[#16221C]/20 border border-amber-300/60 dark:border-amber-800/50 text-xs space-y-1">
-            <div className="font-bold text-[#1B2B22] dark:text-amber-300 flex flex-wrap items-center justify-between gap-2">
+          <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-[#F3E6CE]/20 border border-amber-300/60 dark:border-amber-800/50 text-xs space-y-1">
+            <div className="font-bold text-[#4A2E16] dark:text-[#4A2E16] flex flex-wrap items-center justify-between gap-2">
               <span>
                 {isHi ? 'लाइव ऊर्जा एवं आभा स्कैन:' : 'Live Energy & Aura Scan:'}{' '}
                 {item.energyReading.energyPercent}% (
@@ -869,14 +869,14 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   : 'Over-Active'}
                 )
               </span>
-              <span className="text-[11px] font-semibold text-stone-600 dark:text-stone-300">
+              <span className="text-[11px] font-semibold text-stone-600 dark:text-[#3B2410]">
                 {isHi ? 'तनाव:' : 'Stress:'} {item.energyReading.stressLevel.toUpperCase()} •{' '}
                 {isHi ? 'रोशनी:' : 'Light:'} {item.energyReading.luminancePercent}%
               </span>
             </div>
-            <p className="text-stone-700 dark:text-stone-300">
+            <p className="text-stone-700 dark:text-[#3B2410]">
               {isHi ? item.energyReading.auraConflictHi : item.energyReading.auraConflictEn}{' '}
-              <span className="font-semibold text-[#1B2B22] dark:text-amber-200">
+              <span className="font-semibold text-[#4A2E16] dark:text-[#4A2E16]">
                 {isHi ? item.energyReading.auraRemedyHi : item.energyReading.auraRemedyEn}
               </span>
             </p>
@@ -884,16 +884,16 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
         )}
 
         {item.curatedArticleNameEn && (
-          <div className="p-3.5 rounded-xl bg-[#FBF8F1] dark:bg-[#25382E] border border-[#C9A654]/50 space-y-2">
-            <div className="text-xs font-extrabold text-[#1B2B22] dark:text-amber-300">
+          <div className="p-3.5 rounded-xl bg-[#FDFBF5] dark:bg-[#F3E3C3] border border-[#DEC07C]/50 space-y-2">
+            <div className="text-xs font-extrabold text-[#4A2E16] dark:text-[#4A2E16]">
               {isHi
                 ? 'पारंपरिक वास्तु अध्ययन सामग्री (केवल जानकारी हेतु):'
                 : 'Reference Traditional Vastu Study Item (Informational):'}{' '}
-              <span className="text-[#1B2B22] dark:text-white">
+              <span className="text-[#4A2E16] dark:text-[#4A2E16]">
                 {isHi ? item.curatedArticleNameHi : item.curatedArticleNameEn}
               </span>
             </div>
-            <p className="text-xs text-stone-700 dark:text-stone-300">
+            <p className="text-xs text-stone-700 dark:text-[#3B2410]">
               {isHi ? item.curatedArticleTipHi : item.curatedArticleTipEn}
             </p>
             <a
@@ -902,7 +902,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1B2B22] hover:bg-[#1E2E26] text-amber-200 text-[11px] font-bold shadow-xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#F3E3C3] hover:bg-[#FFFDF8] text-[#4A2E16] text-[11px] font-bold shadow-xs transition-colors"
             >
               <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
               <span>
@@ -915,7 +915,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
         )}
 
         <div className="pt-1">
-          <div className="text-xs font-bold text-[#1B2B22] dark:text-amber-200 mb-1.5">
+          <div className="text-xs font-bold text-[#4A2E16] dark:text-[#4A2E16] mb-1.5">
             {isBalanced
               ? isHi
                 ? 'शुभता बनाए रखने के सुझाव:'
@@ -926,8 +926,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
           </div>
           <ul className="space-y-1">
             {remedies.map((rem, idx) => (
-              <li key={idx} className="text-xs text-stone-700 dark:text-stone-300 flex items-start gap-2">
-                <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+              <li key={idx} className="text-xs text-stone-700 dark:text-[#3B2410] flex items-start gap-2">
+                <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-[#1B6B50] shrink-0 mt-0.5" />
                 <span>{rem}</span>
               </li>
             ))}
@@ -940,24 +940,24 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
   return (
     <section
       ref={checkerRef}
-      className="w-full py-6 sm:py-10 px-3 sm:px-6 lg:px-8 pb-24 sm:pb-16 bg-[#FBF8F1] dark:bg-[#16221C] text-[#1B2B22] dark:text-[#FBF8F1] transition-colors"
+      className="w-full py-6 sm:py-10 px-3 sm:px-6 lg:px-8 pb-24 sm:pb-16 bg-[#FDFBF5] dark:bg-[#F3E6CE] text-[#4A2E16] dark:text-[#3B2410] transition-colors"
     >
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Polite HTTPS Notice when accessed over insecure http:// non-localhost origin */}
         {isInsecureHttpOrigin && (
           <div
             role="alert"
-            className="p-4 rounded-2xl bg-amber-100/90 dark:bg-[#16221C]/60 border-2 border-[#C9A654] text-[#1B2B22] dark:text-[#FBF8F1] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm"
+            className="p-4 rounded-2xl bg-amber-100/90 dark:bg-[#F3E6CE]/60 border-2 border-[#DEC07C] text-[#4A2E16] dark:text-[#3B2410] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm"
           >
             <div className="flex items-start gap-2.5">
-              <AlertTriangle className="w-5 h-5 text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" />
+              <AlertTriangle className="w-5 h-5 text-amber-700 dark:text-[#4A2E16] shrink-0 mt-0.5" />
               <span>
                 {isHi
                   ? 'मोबाइल कंपास और कैमरा सेंसर के लिए सुरक्षित HTTPS आवश्यक है। कृपया आधिकारिक लिंक खोलें: '
                   : 'Mobile Compass & Camera sensors require a secure HTTPS origin. Please open the official site: '}
                 <a
                   href="https://www.vedicwisdom.world/"
-                  className="font-bold underline text-[#1B2B22] dark:text-[#D4AF5A]"
+                  className="font-bold underline text-[#4A2E16] dark:text-[#D4AF5A]"
                 >
                   https://www.vedicwisdom.world
                 </a>
@@ -970,7 +970,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
         ================================================================== */}
         {currentStep === 'hero' && (
           <div className="text-center space-y-6 py-4 sm:py-6">
-            <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#1B2B22]/10 dark:bg-amber-500/15 border border-[#1B2B22]/20 dark:border-amber-500/30 text-xs font-bold text-[#1B2B22] dark:text-amber-300">
+            <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#F3E3C3]/10 dark:bg-amber-500/15 border border-[#4A2E16]/20 dark:border-amber-500/30 text-xs font-bold text-[#4A2E16] dark:text-[#4A2E16]">
               <Compass className="w-4 h-4" />
               <span>
                 {isHi
@@ -979,13 +979,13 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
               </span>
             </div>
 
-            <h1 className="font-serif text-3xl sm:text-5xl font-black tracking-tight text-[#1B2B22] dark:text-white leading-tight">
+            <h1 className="font-serif text-3xl sm:text-5xl font-black tracking-tight text-[#4A2E16] dark:text-[#4A2E16] leading-tight">
               {isHi
                 ? 'किसी भी प्रॉपर्टी का वास्तु जांचें — केवल 2 मिनट में'
                 : 'Check Vastu for Any Property in 2 Minutes'}
             </h1>
 
-            <p className="text-sm sm:text-base text-stone-600 dark:text-stone-300 max-w-2xl mx-auto">
+            <p className="text-sm sm:text-base text-stone-600 dark:text-[#3B2410] max-w-2xl mx-auto">
               {isHi
                 ? 'अपनी आवश्यकता चुनें, 3 आसान तरीकों (क्विक फेसिंग, ऑयल-डैम्प्ड कंपास या फ्री सैटेलाइट मैप) से दिशा लॉक करें, और तुरंत तत्व-संतुलन व विशेषज्ञ उपचार रिपोर्ट पाएं।'
                 : 'Select your property type, lock True North using 3 free zero-deflection modes (Quick Facing, 500ms Oil-Damped Compass, or Free Satellite Rooftop), and get an instant Panchtatva & Expert Advice PDF.'}
@@ -998,25 +998,25 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   key={cat.id}
                   type="button"
                   onClick={() => handleStartVastuCheck(cat.id)}
-                  className="group p-5 sm:p-6 rounded-3xl bg-[#FFFDF8] dark:bg-[#1E2E26] border-2 border-[#1B2B22]/20 hover:border-[#1B2B22] dark:border-amber-500/20 dark:hover:border-amber-400 shadow-lg hover:shadow-xl transition-all cursor-pointer active:scale-[0.98] flex flex-col justify-between"
+                  className="group p-5 sm:p-6 rounded-3xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border-2 border-[#4A2E16]/20 hover:border-[#4A2E16] dark:border-amber-500/20 dark:hover:border-amber-400 shadow-lg hover:shadow-xl transition-all cursor-pointer active:scale-[0.98] flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3">
-                      <div className="p-3 rounded-2xl bg-[#1B2B22] text-amber-300">
+                      <div className="p-3 rounded-2xl bg-[#F3E3C3] text-[#4A2E16]">
                         {renderIcon(cat.icon, 'w-6 h-6')}
                       </div>
-                      <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-[#1B2B22] dark:bg-amber-900/40 dark:text-amber-200">
+                      <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-[#4A2E16] dark:bg-[#F3E3C3] dark:text-[#4A2E16]">
                         {isHi ? cat.itemCountLabelHi : cat.itemCountLabelEn}
                       </span>
                     </div>
-                    <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#1B2B22] dark:text-[#FBF8F1]">
+                    <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#4A2E16] dark:text-[#3B2410]">
                       {isHi ? cat.nameHi : cat.nameEn}
                     </h2>
-                    <p className="text-[16px] sm:text-[17px] leading-[1.6] text-[#1B2B22]/85 dark:text-[#FBF8F1]/85 mt-2">
+                    <p className="text-[16px] sm:text-[17px] leading-[1.6] text-[#4A2E16]/85 dark:text-[#3B2410]/85 mt-2">
                       {isHi ? cat.descHi : cat.descEn}
                     </p>
                   </div>
-                  <div className="mt-5 min-h-[48px] inline-flex items-center text-[17px] font-extrabold text-[#1B2B22] dark:text-[#D4AF5A] group-hover:translate-x-1 transition-transform">
+                  <div className="mt-5 min-h-[48px] inline-flex items-center text-[17px] font-extrabold text-[#4A2E16] dark:text-[#D4AF5A] group-hover:translate-x-1 transition-transform">
                     <span>{isHi ? 'जांच शुरू करें' : 'Start Vastu Check'}</span>
                     <ArrowRight className="w-5 h-5 ml-2" />
                   </div>
@@ -1033,7 +1033,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   setCurrentStep('more-sections');
                   setTimeout(scrollToChecker, 60);
                 }}
-                className="min-h-[48px] inline-flex items-center space-x-2 px-6 py-3 rounded-full bg-[#FFFDF8] dark:bg-[#1E2E26] border-2 border-[#C9A654]/60 dark:border-[#C9A654]/50 text-[16px] sm:text-[17px] font-bold text-[#1B2B22] dark:text-[#D4AF5A] shadow-sm hover:shadow-md hover:border-[#1B2B22] transition-all cursor-pointer"
+                className="min-h-[48px] inline-flex items-center space-x-2 px-6 py-3 rounded-full bg-[#FFFDF8] dark:bg-[#FAF0D7] border-2 border-[#DEC07C]/60 dark:border-[#DEC07C]/50 text-[16px] sm:text-[17px] font-bold text-[#4A2E16] dark:text-[#D4AF5A] shadow-sm hover:shadow-md hover:border-[#4A2E16] transition-all cursor-pointer"
               >
                 <Layers className="w-5 h-5 shrink-0" />
                 <span>
@@ -1041,12 +1041,12 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                     ? 'अन्य वास्तु क्षेत्र (दुकान, प्लॉट, अस्पताल, फैक्ट्री...)'
                     : 'More Vastu Sections (Shop, Plot, Hospital, Factory...)'}
                 </span>
-                <Lock className="w-4 h-4 text-[#B45309] dark:text-[#C9A654] shrink-0" />
+                <Lock className="w-4 h-4 text-[#B45309] dark:text-[#DEC07C] shrink-0" />
               </button>
             </div>
 
             {/* Daily Morning Vastu Wisdom & Auspicious Tip Engine (Lazy Loaded Post-Hero) */}
-            <Suspense fallback={<div className="max-w-4xl mx-auto mt-8 h-48 rounded-3xl bg-white/60 dark:bg-[#1E2E26]/60 animate-pulse" />}>
+            <Suspense fallback={<div className="max-w-4xl mx-auto mt-8 h-48 rounded-3xl bg-white/60 dark:bg-[#FAF0D7]/60 animate-pulse" />}>
               <DailyVastuTipCard currentLang={currentLang} />
             </Suspense>
           </div>
@@ -1059,10 +1059,10 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
           <div className="space-y-6 py-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#1B2B22] dark:text-[#FBF8F1]">
+                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#4A2E16] dark:text-[#3B2410]">
                   {isHi ? 'अन्य वास्तु क्षेत्र (आगामी संस्करण)' : 'More Vastu Sections (Upcoming Release)'}
                 </h2>
-                <p className="text-[16px] sm:text-[17px] leading-[1.6] text-stone-700 dark:text-stone-300 mt-1">
+                <p className="text-[16px] sm:text-[17px] leading-[1.6] text-stone-700 dark:text-[#3B2410] mt-1">
                   {isHi
                     ? 'ये विशेष मॉड्यूल अगले अपडेट में अनलॉक किए जाएंगे। अभी होम वास्तु और ऑफिस वास्तु 100% सक्रिय हैं।'
                     : 'These specialized modules are locked for our upcoming release. Home Vastu and Office Vastu are 100% active right now.'}
@@ -1074,7 +1074,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   setLockedModuleNotice(null);
                   setCurrentStep('hero');
                 }}
-                className="min-h-[48px] px-5 py-2.5 rounded-xl border-2 border-[#C9A654]/50 bg-[#FFFDF8] dark:bg-[#1E2E26] text-[16px] font-bold text-[#1B2B22] dark:text-[#D4AF5A] cursor-pointer hover:bg-stone-100 dark:hover:bg-stone-800"
+                className="min-h-[48px] px-5 py-2.5 rounded-xl border-2 border-[#DEC07C]/50 bg-[#FFFDF8] dark:bg-[#FAF0D7] text-[16px] font-bold text-[#4A2E16] dark:text-[#D4AF5A] cursor-pointer hover:bg-stone-100 dark:hover:bg-stone-800"
               >
                 {isHi ? '← होम / ऑफिस पर वापस जाएं' : '← Back to Home & Office'}
               </button>
@@ -1084,19 +1084,19 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             {lockedModuleNotice && (
               <div
                 role="status"
-                className="p-5 rounded-3xl bg-gradient-to-r from-[#FAF3DF] via-[#C9A654]/25 to-[#FAF3DF] dark:from-[#16221C] dark:to-[#1E2E26] border-2 border-[#C9A654] shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-left"
+                className="p-5 rounded-3xl bg-gradient-to-r from-[#FAF3DF] via-[#DEC07C]/25 to-[#FAF3DF] dark:from-[#F3E6CE] dark:to-[#FAF0D7] border-2 border-[#DEC07C] shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-left"
               >
                 <div className="flex items-start gap-3.5">
-                  <div className="p-2.5 rounded-2xl bg-[#C9A654]/20 text-[#B45309] dark:text-[#D4AF5A] shrink-0">
+                  <div className="p-2.5 rounded-2xl bg-[#DEC07C]/20 text-[#B45309] dark:text-[#D4AF5A] shrink-0">
                     <Lock className="w-6 h-6" />
                   </div>
                   <div>
-                    <h3 className="font-serif text-lg font-bold text-[#1B2B22] dark:text-[#FBF8F1]">
+                    <h3 className="font-serif text-lg font-bold text-[#4A2E16] dark:text-[#3B2410]">
                       {isHi
                         ? `${lockedModuleNotice.nameHi} — अगले संस्करण में उपलब्ध`
                         : `${lockedModuleNotice.nameEn} — Available in Next Release`}
                     </h3>
-                    <p className="text-[16px] leading-[1.55] text-[#1B2B22]/85 dark:text-[#FBF8F1]/85 mt-1">
+                    <p className="text-[16px] leading-[1.55] text-[#4A2E16]/85 dark:text-[#3B2410]/85 mt-1">
                       {isHi
                         ? 'यह विशेष वास्तु मॉड्यूल आगामी अपडेट के लिए लॉक है। तब तक आप हमारे 100% सक्रिय होम वास्तु या ऑफिस वास्तु चेकर का उपयोग कर सकते हैं।'
                         : 'This specialized module is currently locked for upcoming updates. In the meantime, you can use our 100% active Home Vastu or Office Vastu analyzer.'}
@@ -1107,14 +1107,14 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   <button
                     type="button"
                     onClick={() => handleStartVastuCheck('home')}
-                    className="min-h-[48px] px-4 py-2 rounded-xl bg-[#1B2B22] text-[#F9F5EE] text-[15px] font-bold cursor-pointer hover:bg-[#5E131E]"
+                    className="min-h-[48px] px-4 py-2 rounded-xl bg-[#F3E3C3] text-[#F9F5EE] text-[15px] font-bold cursor-pointer hover:bg-[#5E131E]"
                   >
                     {isHi ? 'होम वास्तु जांचें' : 'Check Home Vastu'}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleStartVastuCheck('office')}
-                    className="min-h-[48px] px-4 py-2 rounded-xl border border-[#C9A654] bg-white dark:bg-[#25382E] text-[#1B2B22] dark:text-[#D4AF5A] text-[15px] font-bold cursor-pointer"
+                    className="min-h-[48px] px-4 py-2 rounded-xl border border-[#DEC07C] bg-white dark:bg-[#F3E3C3] text-[#4A2E16] dark:text-[#D4AF5A] text-[15px] font-bold cursor-pointer"
                   >
                     {isHi ? 'ऑफिस वास्तु' : 'Office Vastu'}
                   </button>
@@ -1134,26 +1134,26 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                     })
                   }
                   aria-label={`${isHi ? cat.nameHi : cat.nameEn} — ${isHi ? 'अगले संस्करण में उपलब्ध' : 'Available in Next Release'}`}
-                  className="p-5 rounded-2xl bg-white/75 dark:bg-[#1E2E26]/80 border-2 border-[#C9A654]/30 dark:border-stone-800 hover:border-[#C9A654] shadow-sm transition-all cursor-pointer flex flex-col justify-between opacity-90 hover:opacity-100"
+                  className="p-5 rounded-2xl bg-white/75 dark:bg-[#FAF0D7]/80 border-2 border-[#DEC07C]/30 dark:border-stone-800 hover:border-[#DEC07C] shadow-sm transition-all cursor-pointer flex flex-col justify-between opacity-90 hover:opacity-100"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <div className="p-2.5 rounded-xl bg-[#FBF8F1] dark:bg-stone-800 text-[#8B6F21] dark:text-[#C9A654]">
+                      <div className="p-2.5 rounded-xl bg-[#FDFBF5] dark:bg-[#FAF0D7] text-[#8B6F21] dark:text-[#DEC07C]">
                         {renderIcon(cat.icon, 'w-5 h-5')}
                       </div>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100/90 dark:bg-[#16221C]/70 border border-[#C9A654]/50 text-[11px] font-bold text-[#7A5608] dark:text-[#D4AF5A]">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100/90 dark:bg-[#F3E6CE]/70 border border-[#DEC07C]/50 text-[11px] font-bold text-[#7A5608] dark:text-[#D4AF5A]">
                         <Lock className="w-3 h-3 shrink-0" />
                         <span>{isHi ? 'अगले संस्करण में' : 'Next Release'}</span>
                       </span>
                     </div>
-                    <div className="font-serif text-[18px] font-bold text-[#1B2B22] dark:text-[#FBF8F1]">
+                    <div className="font-serif text-[18px] font-bold text-[#4A2E16] dark:text-[#3B2410]">
                       {isHi ? cat.nameHi : cat.nameEn}
                     </div>
-                    <div className="text-[14px] leading-[1.5] text-stone-600 dark:text-stone-400 mt-1.5 line-clamp-2">
+                    <div className="text-[14px] leading-[1.5] text-stone-600 dark:text-[#3B2410] mt-1.5 line-clamp-2">
                       {isHi ? cat.descHi : cat.descEn}
                     </div>
                   </div>
-                  <div className="mt-4 pt-2.5 border-t border-stone-200/80 dark:border-stone-800 text-[13px] font-bold text-[#8B6F21] dark:text-[#C9A654] inline-flex items-center gap-1.5">
+                  <div className="mt-4 pt-2.5 border-t border-stone-200/80 dark:border-stone-800 text-[13px] font-bold text-[#8B6F21] dark:text-[#DEC07C] inline-flex items-center gap-1.5">
                     <Lock className="w-3.5 h-3.5 shrink-0" />
                     <span>{isHi ? 'अगले संस्करण में उपलब्ध' : 'Available in Next Release'}</span>
                   </div>
@@ -1167,13 +1167,13 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             ACTIVE PROPERTY CATEGORY SWITCHER BAR (Steps 1, 2, 3)
         ================================================================== */}
         {currentStep !== 'hero' && currentStep !== 'more-sections' && (
-          <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#FFFDF8] dark:bg-[#1E2E26] border border-[#C9A654] dark:border-stone-800 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border border-[#DEC07C] dark:border-stone-800 shadow-xs">
             <div className="flex items-center space-x-2.5">
-              <div className="p-2 rounded-xl bg-[#1B2B22] text-amber-300">
+              <div className="p-2 rounded-xl bg-[#F3E3C3] text-[#4A2E16]">
                 {renderIcon(currentCatMeta.icon, 'w-4 h-4')}
               </div>
               <div>
-                <div className="text-xs font-bold text-[#1B2B22] dark:text-white">
+                <div className="text-xs font-bold text-[#4A2E16] dark:text-[#4A2E16]">
                   {isHi ? currentCatMeta.nameHi : currentCatMeta.nameEn}
                 </div>
                 <div className="text-[10px] text-stone-500">
@@ -1187,7 +1187,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 value={propertyMode}
                 onChange={(e) => handleSwitchMode(e.target.value as VastuPropertyMode)}
                 aria-label="Select Property Category"
-                className="min-h-[44px] px-3 py-1.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-[#FBF8F1] dark:bg-[#25382E] text-sm font-bold text-[#1B2B22] dark:text-[#FBF8F1] cursor-pointer"
+                className="min-h-[44px] px-3 py-1.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-[#FDFBF5] dark:bg-[#F3E3C3] text-sm font-bold text-[#4A2E16] dark:text-[#3B2410] cursor-pointer"
               >
                 {PROPERTY_CATEGORIES.map((c) => {
                   const unlocked = UNLOCKED_MODES.has(c.id);
@@ -1206,7 +1206,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
               <button
                 type="button"
                 onClick={() => setCurrentStep('hero')}
-                className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+                className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-stone-600 dark:text-[#3B2410] hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
               >
                 {isHi ? 'सभी श्रेणियां' : 'All 12'}
               </button>
@@ -1218,14 +1218,14 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             TWO PRIMARY WAYS TO CHECK VASTU (MODE A: COMPASS | MODE B: FLOOR PLAN)
         ================================================================== */}
         {(currentStep === 'step1-lock' || currentStep === 'step2-walk') && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-stone-200/80 dark:bg-[#25382E] border border-stone-300 dark:border-stone-800">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-stone-200/80 dark:bg-[#F3E3C3] border border-stone-300 dark:border-stone-800">
             <button
               type="button"
               onClick={() => setAnalysisMode('walk')}
               className={`py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 analysisMode === 'walk'
-                  ? 'bg-[#1B2B22] text-amber-300 shadow-md'
-                  : 'text-stone-700 dark:text-stone-300 hover:bg-white/60 dark:hover:bg-stone-800'
+                  ? 'bg-[#F3E3C3] text-[#4A2E16] shadow-md'
+                  : 'text-stone-700 dark:text-[#3B2410] hover:bg-white/60 dark:hover:bg-stone-800'
               }`}
             >
               <Compass className="w-4 h-4 shrink-0" />
@@ -1237,8 +1237,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
               onClick={() => setAnalysisMode('floorplan')}
               className={`py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 analysisMode === 'floorplan'
-                  ? 'bg-[#1B2B22] text-amber-300 shadow-md'
-                  : 'text-stone-700 dark:text-stone-300 hover:bg-white/60 dark:hover:bg-stone-800'
+                  ? 'bg-[#F3E3C3] text-[#4A2E16] shadow-md'
+                  : 'text-stone-700 dark:text-[#3B2410] hover:bg-white/60 dark:hover:bg-stone-800'
               }`}
             >
               <Layers className="w-4 h-4 shrink-0" />
@@ -1257,7 +1257,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             <Suspense
               fallback={
                 <div className="py-16 flex justify-center">
-                  <div className="w-8 h-8 rounded-full border-2 border-[#1B2B22] border-t-transparent animate-spin" />
+                  <div className="w-8 h-8 rounded-full border-2 border-[#4A2E16] border-t-transparent animate-spin" />
                 </div>
               }
             >
@@ -1278,13 +1278,13 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
         ================================================================== */}
         {currentStep === 'step1-lock' && analysisMode === 'walk' && (
           <SelfHealingBoundary moduleName={isHi ? 'धीमा वास्तु कंपास' : 'Slow Compass'} isHi={isHi}>
-          <div className="p-5 sm:p-8 rounded-3xl bg-[#FFFDF8] dark:bg-[#1E2E26] border border-[#C9A654] dark:border-stone-800 shadow-xl space-y-6">
+          <div className="p-5 sm:p-8 rounded-3xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border border-[#DEC07C] dark:border-stone-800 shadow-xl space-y-6">
             <div className="text-center space-y-2">
-              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-xs font-bold text-[#1B2B22] dark:text-amber-300">
+              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-100 dark:bg-[#F3E3C3] text-xs font-bold text-[#4A2E16] dark:text-[#4A2E16]">
                 <Compass className="w-3.5 h-3.5" />
                 <span>{isHi ? 'चरण 1: धीमा एवं स्थिर वास्तु कंपास' : 'Step 1: Ultra-Stable Slow Compass'}</span>
               </div>
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#1B2B22] dark:text-white">
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#4A2E16] dark:text-[#4A2E16]">
                 {isHi ? 'दिशा देखने के लिए फोन को सीधा पकड़ें' : 'Hold Your Phone Upright to Read Direction'}
               </h2>
             </div>
@@ -1292,36 +1292,36 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             <div className="space-y-5 text-center">
               <div className="flex flex-col items-center space-y-4">
                 {/* Fixed 12-o'clock Top Lubber-Line Needle + Smoothly Rotating 1.2s Dial */}
-                <div className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-full border-4 border-[#1B2B22] dark:border-amber-500/70 bg-[#FBF8F1] dark:bg-[#16221C] flex items-center justify-center shadow-inner overflow-hidden">
+                <div className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-full border-4 border-[#4A2E16] dark:border-amber-500/70 bg-[#FDFBF5] dark:bg-[#F3E6CE] flex items-center justify-center shadow-inner overflow-hidden">
                   {/* Fixed Top 12-o'clock Golden Pointer */}
                   <div className="absolute top-0 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none">
-                    <div className="w-0 h-0 border-l-[8px] border-r-[8px] border-t-[16px] border-l-transparent border-r-transparent border-t-[#C9A654] drop-shadow" />
+                    <div className="w-0 h-0 border-l-[8px] border-r-[8px] border-t-[16px] border-l-transparent border-r-transparent border-t-[#DEC07C] drop-shadow" />
                     <div className="w-0.5 h-5 bg-rose-600 rounded-full" />
                   </div>
 
                   {/* Smoothly Rotating 360° Background Compass Dial */}
                   <div
-                    className="absolute inset-2.5 rounded-full border border-dashed border-[#1B2B22]/30 dark:border-amber-400/30 pointer-events-none"
+                    className="absolute inset-2.5 rounded-full border border-dashed border-[#4A2E16]/30 dark:border-amber-400/30 pointer-events-none"
                     style={{
                       transform: `rotate(-${activeHeading}deg)`,
                       transition: 'transform 1.2s cubic-bezier(0.22, 1, 0.36, 1)'
                     }}
                   >
-                    <span className="absolute top-1 left-1/2 -translate-x-1/2 text-xs font-black text-rose-600 dark:text-amber-300">N</span>
+                    <span className="absolute top-1 left-1/2 -translate-x-1/2 text-xs font-black text-rose-600 dark:text-[#4A2E16]">N</span>
                     <span className="absolute top-5 right-6 text-[9px] font-bold text-stone-500">NE</span>
-                    <span className="absolute right-1.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#1B2B22] dark:text-stone-300">E</span>
+                    <span className="absolute right-1.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#4A2E16] dark:text-[#3B2410]">E</span>
                     <span className="absolute bottom-5 right-6 text-[9px] font-bold text-stone-500">SE</span>
-                    <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-xs font-bold text-[#1B2B22] dark:text-stone-300">S</span>
+                    <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-xs font-bold text-[#4A2E16] dark:text-[#3B2410]">S</span>
                     <span className="absolute bottom-5 left-6 text-[9px] font-bold text-stone-500">SW</span>
-                    <span className="absolute left-1.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#1B2B22] dark:text-stone-300">W</span>
+                    <span className="absolute left-1.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#4A2E16] dark:text-[#3B2410]">W</span>
                     <span className="absolute top-5 left-6 text-[9px] font-bold text-stone-500">NW</span>
                   </div>
 
-                  <div className="z-10 text-center bg-[#FBF8F1]/90 dark:bg-[#16221C]/90 px-4 py-2 rounded-2xl">
-                    <div className="text-4xl font-black text-[#1B2B22] dark:text-amber-300 tabular-nums">
+                  <div className="z-10 text-center bg-[#FDFBF5]/90 dark:bg-[#F3E6CE]/90 px-4 py-2 rounded-2xl">
+                    <div className="text-4xl font-black text-[#4A2E16] dark:text-[#4A2E16] tabular-nums">
                       {Math.round(activeHeading)}°
                     </div>
-                    <div className="text-xs font-bold text-stone-700 dark:text-stone-300 mt-0.5">
+                    <div className="text-xs font-bold text-stone-700 dark:text-[#3B2410] mt-0.5">
                       {currentDir.code} • {isHi ? currentDir.nameHi : currentDir.nameEn}
                     </div>
                   </div>
@@ -1331,7 +1331,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   <button
                     type="button"
                     onClick={initCompassSensor}
-                    className="min-h-[44px] px-5 py-2 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-[#1B2B22] dark:text-amber-300 text-xs font-bold cursor-pointer border border-[#C9A654]/50"
+                    className="min-h-[44px] px-5 py-2 rounded-xl bg-amber-100 dark:bg-[#F3E3C3] text-[#4A2E16] dark:text-[#4A2E16] text-xs font-bold cursor-pointer border border-[#DEC07C]/50"
                   >
                     {isHi ? 'कंपास सेंसर चालू करें' : 'Enable Compass Sensor'}
                   </button>
@@ -1346,7 +1346,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                       value={manualHeading}
                       onChange={(e) => setManualHeading(Number(e.target.value))}
                       aria-label={isHi ? 'कंपास दिशा घुमाएं' : 'Rotate Compass Dial'}
-                      className="w-full accent-[#1B2B22] dark:accent-amber-500 cursor-pointer"
+                      className="w-full accent-[#4A2E16] dark:accent-amber-500 cursor-pointer"
                     />
                   </div>
                 )}
@@ -1355,9 +1355,9 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
               <button
                 type="button"
                 onClick={() => handleLockCenterAndProceed(activeHeading)}
-                className="w-full sm:w-auto min-h-[50px] px-8 py-4 rounded-2xl bg-gradient-to-r from-[#1E4D3B] to-[#163A2C] text-white font-bold text-base shadow-lg cursor-pointer inline-flex items-center justify-center gap-2"
+                className="w-full sm:w-auto min-h-[50px] px-8 py-4 rounded-2xl bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] border border-[#B88628] text-[#38210D] font-bold text-base shadow-lg cursor-pointer inline-flex items-center justify-center gap-2"
               >
-                <Lock className="w-5 h-5 text-amber-300" />
+                <Lock className="w-5 h-5 text-[#4A2E16]" />
                 <span>{isHi ? 'केंद्र लॉक करें और ज़ोन चुनें' : 'Lock Center & Start Walk'}</span>
               </button>
             </div>
@@ -1371,11 +1371,11 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
         {currentStep === 'step2-walk' && analysisMode === 'walk' && (
           <div className="space-y-5">
             {/* Sticky Ultra-Stable Compass Bar */}
-            <div className="sticky top-20 z-30 p-4 rounded-2xl bg-gradient-to-r from-[#1E4D3B] via-[#1B4332] to-[#163A2C] text-white shadow-xl border border-[#C9A654]/40 space-y-3">
+            <div className="sticky top-20 z-30 p-4 rounded-2xl bg-gradient-to-r from-[#FAF0D7] via-[#F3E3C3] to-[#EFE0C2] text-[#4A2E16] shadow-xl border border-[#DEC07C]/40 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center space-x-3">
                   {/* Fixed Top Pointer + Slow Rotating Mini Dial */}
-                  <div className="relative w-12 h-12 rounded-full border-2 border-[#C9A654] bg-black/40 flex items-center justify-center shrink-0 overflow-hidden">
+                  <div className="relative w-12 h-12 rounded-full border-2 border-[#DEC07C] bg-[#FAF0D7] flex items-center justify-center shrink-0 overflow-hidden">
                     <div className="absolute top-0 left-1/2 -translate-x-1/2 z-10 w-0 h-0 border-l-[4px] border-r-[4px] border-t-[7px] border-l-transparent border-r-transparent border-t-amber-300" />
                     <div
                       className="absolute inset-1 rounded-full border border-dashed border-white/30 flex items-start justify-center"
@@ -1389,7 +1389,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   </div>
                   <div>
                     <div className="flex items-center space-x-2">
-                      <span className="text-2xl font-black text-amber-300 tabular-nums">{Math.round(activeHeading)}°</span>
+                      <span className="text-2xl font-black text-[#4A2E16] tabular-nums">{Math.round(activeHeading)}°</span>
                       <span className="px-2 py-0.5 rounded-full bg-white/15 text-xs font-bold">{currentDir.code}</span>
                       {isFrozen && (
                         <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black uppercase">
@@ -1397,7 +1397,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                         </span>
                       )}
                     </div>
-                    <div className="text-xs text-amber-100 font-medium">
+                    <div className="text-xs text-[#3B2410] font-medium">
                       {isHi ? currentDir.nameHi : currentDir.nameEn}
                     </div>
                   </div>
@@ -1452,7 +1452,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                       setUseManualCompass(!useManualCompass);
                     }
                   }}
-                  className="text-amber-200 hover:text-white underline font-semibold shrink-0 cursor-pointer"
+                  className="text-[#4A2E16] hover:text-white underline font-semibold shrink-0 cursor-pointer"
                 >
                   {lockMode === 'compass' && !useManualCompass
                     ? isHi
@@ -1480,22 +1480,22 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             {/* Section Title */}
             <div className="flex items-center justify-between px-1">
               <div>
-                <h2 className="font-serif text-lg sm:text-xl font-bold text-[#1B2B22] dark:text-white">
+                <h2 className="font-serif text-lg sm:text-xl font-bold text-[#4A2E16] dark:text-[#4A2E16]">
                   {isHi ? currentCatMeta.nameHi : currentCatMeta.nameEn}
                 </h2>
-                <p className="text-xs text-stone-500 dark:text-stone-400">
+                <p className="text-xs text-stone-500 dark:text-[#3B2410]">
                   {isHi
                     ? 'कंपास या स्लाइडर से दिशा चुनें और नीचे आइकन कार्ड पर टैप करें।'
                     : 'Set direction above and tap any icon card below to record it.'}
                 </p>
               </div>
-              <div className="text-xs font-bold px-3 py-1 rounded-full bg-[#1B2B22]/10 dark:bg-amber-500/20 text-[#1B2B22] dark:text-amber-300">
+              <div className="text-xs font-bold px-3 py-1 rounded-full bg-[#F3E3C3]/10 dark:bg-amber-500/20 text-[#4A2E16] dark:text-[#4A2E16]">
                 {taggedCountForMode} {isHi ? 'दर्ज' : 'Tagged'}
               </div>
             </div>
 
             {/* Sub-Section Tabs: Part 1, Part 2, and Live Energy & Aura Scanner */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-1.5 rounded-2xl bg-stone-200/80 dark:bg-[#25382E] border border-stone-300 dark:border-stone-800">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-1.5 rounded-2xl bg-stone-200/80 dark:bg-[#F3E3C3] border border-stone-300 dark:border-stone-800">
               {(propertyMode === 'home' || propertyMode === 'office') ? (
                 <>
                   <button
@@ -1503,8 +1503,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                     onClick={() => setSubSectionTab('part1')}
                     className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                       subSectionTab === 'part1'
-                        ? 'bg-[#1B2B22] text-amber-300 shadow-md'
-                        : 'text-stone-700 dark:text-stone-300 hover:bg-white/60 dark:hover:bg-stone-800'
+                        ? 'bg-[#F3E3C3] text-[#4A2E16] shadow-md'
+                        : 'text-stone-700 dark:text-[#3B2410] hover:bg-white/60 dark:hover:bg-stone-800'
                     }`}
                   >
                     {propertyMode === 'home'
@@ -1521,8 +1521,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                     onClick={() => setSubSectionTab('part2')}
                     className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                       subSectionTab === 'part2'
-                        ? 'bg-[#1B2B22] text-amber-300 shadow-md'
-                        : 'text-stone-700 dark:text-stone-300 hover:bg-white/60 dark:hover:bg-stone-800'
+                        ? 'bg-[#F3E3C3] text-[#4A2E16] shadow-md'
+                        : 'text-stone-700 dark:text-[#3B2410] hover:bg-white/60 dark:hover:bg-stone-800'
                     }`}
                   >
                     {propertyMode === 'home'
@@ -1540,8 +1540,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   onClick={() => setSubSectionTab('part1')}
                   className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                     subSectionTab !== 'scanner'
-                      ? 'bg-[#1B2B22] text-amber-300 shadow-md'
-                      : 'text-stone-700 dark:text-stone-300 hover:bg-white/60 dark:hover:bg-stone-800'
+                      ? 'bg-[#F3E3C3] text-[#4A2E16] shadow-md'
+                      : 'text-stone-700 dark:text-[#3B2410] hover:bg-white/60 dark:hover:bg-stone-800'
                   }`}
                 >
                   {isHi ? 'सभी ज़ोन (3-कॉलम ग्रिड)' : 'All Zones (3-Col Grid)'}
@@ -1554,7 +1554,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 className={`col-span-2 sm:col-span-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                   subSectionTab === 'scanner'
                     ? 'bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 shadow-md'
-                    : 'bg-amber-50 dark:bg-[#16221C]/30 text-[#1B2B22] dark:text-amber-300 border border-amber-300/60 dark:border-amber-700/50'
+                    : 'bg-amber-50 dark:bg-[#F3E6CE]/30 text-[#4A2E16] dark:text-[#4A2E16] border border-amber-300/60 dark:border-amber-700/50'
                 }`}
               >
                 <Sparkles className="w-4 h-4 shrink-0" />
@@ -1571,7 +1571,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 <Suspense
                   fallback={
                     <div className="py-12 flex justify-center">
-                      <div className="w-8 h-8 rounded-full border-2 border-[#1B2B22] border-t-transparent animate-spin" />
+                      <div className="w-8 h-8 rounded-full border-2 border-[#4A2E16] border-t-transparent animate-spin" />
                     </div>
                   }
                 >
@@ -1615,8 +1615,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                     }}
                     className={`relative p-3 sm:p-4 rounded-2xl border-2 text-center flex flex-col items-center justify-between transition-all cursor-pointer select-none active:scale-95 min-h-[116px] ${
                       isTagged
-                        ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-500 shadow-md'
-                        : 'bg-[#FFFDF8] dark:bg-[#1E2E26] border-[#C9A654] dark:border-stone-800 hover:border-[#1B2B22]/50 dark:hover:border-amber-500/50 shadow-xs'
+                        ? 'bg-emerald-50 dark:bg-[#FAF0D7] border-emerald-500 shadow-md'
+                        : 'bg-[#FFFDF8] dark:bg-[#FAF0D7] border-[#DEC07C] dark:border-stone-800 hover:border-[#4A2E16]/50 dark:hover:border-amber-500/50 shadow-xs'
                     }`}
                   >
                     {isTagged && (
@@ -1634,13 +1634,13 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                       className={`p-2.5 rounded-xl mb-2 ${
                         isTagged
                           ? 'bg-emerald-600 text-white'
-                          : 'bg-[#FBF8F1] dark:bg-stone-800 text-[#1B2B22] dark:text-amber-300'
+                          : 'bg-[#FDFBF5] dark:bg-[#FAF0D7] text-[#4A2E16] dark:text-[#4A2E16]'
                       }`}
                     >
                       {renderIcon(item.icon, 'w-5 h-5 sm:w-6 sm:h-6')}
                     </div>
 
-                    <div className="text-[11px] sm:text-xs font-bold leading-tight text-[#1B2B22] dark:text-stone-100 line-clamp-2">
+                    <div className="text-[11px] sm:text-xs font-bold leading-tight text-[#4A2E16] dark:text-stone-100 line-clamp-2">
                       {isHi ? item.nameHi : item.nameEn}
                     </div>
 
@@ -1665,9 +1665,9 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 type="button"
                 onClick={() => handleGenerateReport()}
                 disabled={taggedCountForMode === 0}
-                className="flex-1 py-4 px-6 rounded-2xl bg-gradient-to-r from-[#1E4D3B] to-[#163A2C] text-white font-bold text-base shadow-xl hover:shadow-2xl transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
+                className="flex-1 py-4 px-6 rounded-2xl bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] border border-[#B88628] text-[#38210D] font-bold text-base shadow-xl hover:shadow-2xl transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
               >
-                <FileBarChart2 className="w-5 h-5 text-amber-300" />
+                <FileBarChart2 className="w-5 h-5 text-[#4A2E16]" />
                 <span>
                   {isHi
                     ? `मेरी वास्तु रिपोर्ट बनाएं (${taggedCountForMode})`
@@ -1678,7 +1678,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
               <button
                 type="button"
                 onClick={handleResetCheck}
-                className="py-4 px-5 rounded-2xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#25382E] text-stone-700 dark:text-stone-300 font-semibold text-sm hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer flex items-center justify-center space-x-1.5"
+                className="py-4 px-5 rounded-2xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#F3E3C3] text-stone-700 dark:text-[#3B2410] font-semibold text-sm hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer flex items-center justify-center space-x-1.5"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>{isHi ? 'रीसेट' : 'Reset'}</span>
@@ -1705,7 +1705,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 {Array.from({ length: 32 }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="w-[380px] h-[180px] shrink-0 flex items-center justify-center font-serif text-sm font-black tracking-wider text-[#8B4513] dark:text-[#C9A654] whitespace-nowrap"
+                    className="w-[380px] h-[180px] shrink-0 flex items-center justify-center font-serif text-sm font-black tracking-wider text-[#8B4513] dark:text-[#DEC07C] whitespace-nowrap"
                   >
                     VEDIC WISDOM • www.vedicwisdom.world
                   </div>
@@ -1715,10 +1715,10 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
 
             <div className="relative z-10 space-y-6">
             {/* Score Banner + QR Code */}
-            <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#1E4D3B] via-[#1B4332] to-[#163A2C] text-white shadow-2xl border border-[#C9A654]/40">
+            <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#FAF0D7] via-[#F3E3C3] to-[#EFE0C2] text-[#4A2E16] shadow-2xl border border-[#DEC07C]/40">
               <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
                 <div className="text-center sm:text-left space-y-2">
-                  <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 text-amber-300 text-xs font-bold">
+                  <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 text-[#4A2E16] text-xs font-bold">
                     <ShieldCheck className="w-4 h-4" />
                     <span>
                       {isHi ? currentCatMeta.nameHi : currentCatMeta.nameEn} • {reportResult.reportId}
@@ -1727,21 +1727,21 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   <h2 className="font-serif text-2xl sm:text-3xl font-bold">
                     {isHi ? reportResult.gradeHi : reportResult.gradeEn}
                   </h2>
-                  <p className="text-xs sm:text-sm text-amber-100/90 max-w-xl">
+                  <p className="text-xs sm:text-sm text-[#3B2410] max-w-xl">
                     {isHi ? reportResult.summaryHi : reportResult.summaryEn}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-4 shrink-0">
-                  <div className="w-28 h-28 rounded-full border-4 border-[#C9A654] bg-black/30 flex flex-col items-center justify-center shadow-inner">
-                    <span className="text-3xl font-black text-amber-300">{reportResult.overallScore}</span>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-amber-100">/ 100</span>
+                  <div className="w-28 h-28 rounded-full border-4 border-[#DEC07C] bg-[#FAF0D7] flex flex-col items-center justify-center shadow-inner">
+                    <span className="text-3xl font-black text-[#4A2E16]">{reportResult.overallScore}</span>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#3B2410]">/ 100</span>
                   </div>
 
                   {reportQrUrl && (
                     <div className="hidden sm:flex flex-col items-center bg-white p-1.5 rounded-xl">
                       <img src={reportQrUrl} alt="Report QR" className="w-20 h-20" />
-                      <span className="text-[8px] font-bold text-[#1B2B22] mt-0.5">
+                      <span className="text-[8px] font-bold text-[#4A2E16] mt-0.5">
                         {isHi ? 'सत्यापन हेतु स्कैन करें' : 'SCAN TO VERIFY'}
                       </span>
                     </div>
@@ -1807,8 +1807,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
 
             {/* Annotated Floor Plan Preview (when generated from Mode B) */}
             {reportResult.floorPlanImageUrl && (
-              <div className="p-4 rounded-3xl bg-[#FFFDF8] dark:bg-[#1E2E26] border border-[#C9A654] dark:border-stone-800 shadow-lg space-y-2.5">
-                <div className="text-xs sm:text-sm font-bold text-[#1B2B22] dark:text-amber-300 flex items-center gap-2">
+              <div className="p-4 rounded-3xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border border-[#DEC07C] dark:border-stone-800 shadow-lg space-y-2.5">
+                <div className="text-xs sm:text-sm font-bold text-[#4A2E16] dark:text-[#4A2E16] flex items-center gap-2">
                   <Layers className="w-4 h-4" />
                   <span>
                     {isHi
@@ -1845,7 +1845,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             {/* Auspicious Section */}
             {reportResult.balancedItems.length > 0 && (
               <div className="space-y-3">
-                <h3 className="font-serif text-lg font-bold text-emerald-800 dark:text-emerald-300 flex items-center space-x-2">
+                <h3 className="font-serif text-lg font-bold text-emerald-800 dark:text-[#1B6B50] flex items-center space-x-2">
                   <CheckCircle2 className="w-5 h-5" />
                   <span>
                     {isHi
@@ -1860,14 +1860,14 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             {/* ===============================================================
                 FINAL MANDATORY SECTION: EXPERT ADVICE & TREATMENT SUMMARY
             ================================================================ */}
-            <div className="p-5 sm:p-7 rounded-3xl bg-[#FFFDF8] dark:bg-[#1E2E26] border-2 border-[#1B2B22] dark:border-amber-500/60 shadow-xl space-y-5">
+            <div className="p-5 sm:p-7 rounded-3xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border-2 border-[#4A2E16] dark:border-amber-500/60 shadow-xl space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-stone-200 dark:border-stone-800">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-2.5 rounded-xl bg-[#1B2B22] text-amber-300">
+                  <div className="p-2.5 rounded-xl bg-[#F3E3C3] text-[#4A2E16]">
                     <ClipboardCheck className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="font-serif text-lg sm:text-xl font-bold text-[#1B2B22] dark:text-amber-300">
+                    <h3 className="font-serif text-lg sm:text-xl font-bold text-[#4A2E16] dark:text-[#4A2E16]">
                       {isHi ? 'विशेषज्ञ सलाह एवं उपचार सारांश' : 'Expert Advice & Treatment Summary'}
                     </h3>
                     <p className="text-xs text-stone-500">
@@ -1880,12 +1880,12 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
               </div>
 
               {/* 1. What is Already Well-Balanced */}
-              <div className="p-4 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/50 space-y-2">
-                <h4 className="text-sm font-bold text-emerald-800 dark:text-emerald-300">
+              <div className="p-4 rounded-2xl bg-emerald-50/60 dark:bg-[#FAF0D7] border border-emerald-200 dark:border-emerald-800/50 space-y-2">
+                <h4 className="text-sm font-bold text-emerald-800 dark:text-[#1B6B50]">
                   1. {isHi ? 'आपके घर/प्रॉपर्टी में क्या-क्या संतुलित है:' : 'What is Already Well-Balanced (No Changes Needed):'}
                 </h4>
                 {(isHi ? reportResult.expertAdvice.wellBalancedHi : reportResult.expertAdvice.wellBalancedEn).length > 0 ? (
-                  <ul className="space-y-1.5 text-xs text-stone-700 dark:text-stone-300">
+                  <ul className="space-y-1.5 text-xs text-stone-700 dark:text-[#3B2410]">
                     {(isHi ? reportResult.expertAdvice.wellBalancedHi : reportResult.expertAdvice.wellBalancedEn).map((line, i) => (
                       <li key={i} className="flex items-start gap-2">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
@@ -1901,12 +1901,12 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
               </div>
 
               {/* 2. Exact Zones & Items Requiring Treatment */}
-              <div className="p-4 rounded-2xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800/50 space-y-2">
+              <div className="p-4 rounded-2xl bg-rose-50/60 dark:bg-[#FAF0D7] border border-rose-200 dark:border-rose-800/50 space-y-2">
                 <h4 className="text-sm font-bold text-rose-800 dark:text-rose-300">
                   2. {isHi ? 'कहाँ-कहाँ पर ट्रीटमेंट की ज़रूरत है:' : 'Exact Zones & Items Requiring Treatment:'}
                 </h4>
                 {(isHi ? reportResult.expertAdvice.treatmentNeededHi : reportResult.expertAdvice.treatmentNeededEn).length > 0 ? (
-                  <ul className="space-y-1.5 text-xs text-stone-700 dark:text-stone-300">
+                  <ul className="space-y-1.5 text-xs text-stone-700 dark:text-[#3B2410]">
                     {(isHi ? reportResult.expertAdvice.treatmentNeededHi : reportResult.expertAdvice.treatmentNeededEn).map((line, i) => (
                       <li key={i} className="flex items-start gap-2">
                         <AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5" />
@@ -1915,22 +1915,22 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
+                  <p className="text-xs text-emerald-700 dark:text-[#1B6B50] font-semibold">
                     {isHi ? 'बधाई! किसी बड़े उपचार की आवश्यकता नहीं है।' : 'Excellent! Zero priority defects detected in tagged zones.'}
                   </p>
                 )}
               </div>
 
               {/* 3. Required Materials & Action Checklist */}
-              <div className="p-4 rounded-2xl bg-[#FBF8F1] dark:bg-[#25382E] border border-[#C9A654]/40 space-y-2">
-                <h4 className="text-sm font-bold text-[#1B2B22] dark:text-amber-300">
+              <div className="p-4 rounded-2xl bg-[#FDFBF5] dark:bg-[#F3E3C3] border border-[#DEC07C]/40 space-y-2">
+                <h4 className="text-sm font-bold text-[#4A2E16] dark:text-[#4A2E16]">
                   3. {isHi ? 'ट्रीटमेंट के लिए किन-किन चीज़ों की ज़रूरत है (Checklist):' : 'Required Materials & Action Checklist (Zero-Demolition Kit):'}
                 </h4>
                 {(isHi ? reportResult.expertAdvice.materialsChecklistHi : reportResult.expertAdvice.materialsChecklistEn).length > 0 ? (
-                  <ul className="space-y-1.5 text-xs text-stone-700 dark:text-stone-300">
+                  <ul className="space-y-1.5 text-xs text-stone-700 dark:text-[#3B2410]">
                     {(isHi ? reportResult.expertAdvice.materialsChecklistHi : reportResult.expertAdvice.materialsChecklistEn).map((mat, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <Check className="w-3.5 h-3.5 text-[#1B2B22] dark:text-amber-400 shrink-0 mt-0.5" />
+                        <Check className="w-3.5 h-3.5 text-[#4A2E16] dark:text-[#4A2E16] shrink-0 mt-0.5" />
                         <span>{mat}</span>
                       </li>
                     ))}
@@ -1941,7 +1941,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   </p>
                 )}
 
-                <p className="text-xs font-semibold text-[#1B2B22] dark:text-[#D4AF5A] pt-2">
+                <p className="text-xs font-semibold text-[#4A2E16] dark:text-[#D4AF5A] pt-2">
                   {isHi
                     ? 'सूचना: यह मंच केवल निःशुल्क शैक्षिक एवं सांस्कृतिक स्थान-संतुलन शोध मार्गदर्शन प्रदान करता है — कोई व्यावसायिक शुल्क नहीं लिया जाता।'
                     : 'Note: This platform provides free educational & cultural spatial harmony research guidance only — no commercial fees.'}
@@ -1954,7 +1954,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1B2B22] hover:bg-[#1E2E26] text-amber-200 text-xs sm:text-sm font-bold shadow-md transition-colors"
+                    className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F3E3C3] hover:bg-[#FFFDF8] text-[#4A2E16] text-xs sm:text-sm font-bold shadow-md transition-colors"
                   >
                     <MessageCircle className="w-4 h-4 text-emerald-400" />
                     <span>
@@ -1984,7 +1984,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                     href={`mailto:ask.sandeepktripathi@gmail.com?subject=${encodeURIComponent(
                       `Vastu Educational Research Inquiry - ${reportResult.reportId} (Score ${reportResult.overallScore}/100)`
                     )}`}
-                    className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#C9A654]/60 bg-white dark:bg-[#25382E] hover:bg-amber-50 dark:hover:bg-stone-800 text-[#1B2B22] dark:text-[#D4AF5A] text-xs sm:text-sm font-bold shadow-xs transition-colors"
+                    className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#DEC07C]/60 bg-white dark:bg-[#F3E3C3] hover:bg-amber-50 dark:hover:bg-stone-800 text-[#4A2E16] dark:text-[#D4AF5A] text-xs sm:text-sm font-bold shadow-xs transition-colors"
                   >
                     <Mail className="w-4 h-4" />
                     <span>ask.sandeepktripathi@gmail.com</span>
@@ -2000,7 +2000,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
       {/* Bottom Mobile Quick Navigation */}
       <nav
         aria-label="Vastu Quick Navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 bg-[#FBF8F1]/95 dark:bg-[#16221C]/95 backdrop-blur-xl border-t border-[#C9A654] dark:border-stone-800 px-3 py-2 shadow-2xl sm:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 bg-[#FDFBF5]/95 dark:bg-[#F3E6CE]/95 backdrop-blur-xl border-t border-[#DEC07C] dark:border-stone-800 px-3 py-2 shadow-2xl sm:hidden"
       >
         <div className="max-w-md mx-auto grid grid-cols-3 gap-2">
           <button
@@ -2008,8 +2008,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             onClick={() => handleSwitchMode('home')}
             className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-colors ${
               propertyMode === 'home' && currentStep !== 'step3-report'
-                ? 'bg-[#1B2B22] text-amber-300'
-                : 'text-stone-600 dark:text-stone-400'
+                ? 'bg-[#F3E3C3] text-[#4A2E16]'
+                : 'text-stone-600 dark:text-[#3B2410]'
             }`}
           >
             <Home className="w-4 h-4 mb-0.5" />
@@ -2021,8 +2021,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             onClick={() => handleSwitchMode('office')}
             className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-colors ${
               propertyMode === 'office' && currentStep !== 'step3-report'
-                ? 'bg-[#1B2B22] text-amber-300'
-                : 'text-stone-600 dark:text-stone-400'
+                ? 'bg-[#F3E3C3] text-[#4A2E16]'
+                : 'text-stone-600 dark:text-[#3B2410]'
             }`}
           >
             <Building2 className="w-4 h-4 mb-0.5" />
@@ -2034,7 +2034,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             onClick={() => handleGenerateReport()}
             disabled={taggedCountForMode === 0}
             className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-colors disabled:opacity-40 ${
-              currentStep === 'step3-report' ? 'bg-emerald-700 text-white' : 'text-stone-600 dark:text-stone-400'
+              currentStep === 'step3-report' ? 'bg-emerald-700 text-white' : 'text-stone-600 dark:text-[#3B2410]'
             }`}
           >
             <FileBarChart2 className="w-4 h-4 mb-0.5" />
@@ -2053,19 +2053,19 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
           role="dialog"
           aria-modal="true"
           aria-label={isHi ? 'रिपोर्ट खोलने के लिए Gmail साइन-इन' : 'Sign in with Gmail to Unlock Report'}
-          className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-[80] bg-[#FAF0D7] backdrop-blur-xs flex items-center justify-center p-4"
         >
-          <div className="w-full max-w-md rounded-3xl bg-[#FBF8F1] dark:bg-[#1E2E26] border-2 border-[#C9A654] shadow-2xl p-6 space-y-5 text-[#1B2B22] dark:text-[#FBF8F1]">
+          <div className="w-full max-w-md rounded-3xl bg-[#FDFBF5] dark:bg-[#FAF0D7] border-2 border-[#DEC07C] shadow-2xl p-6 space-y-5 text-[#4A2E16] dark:text-[#3B2410]">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-2xl bg-[#1B2B22] text-[#D4AF5A]">
+                <div className="p-2.5 rounded-2xl bg-[#F3E3C3] text-[#D4AF5A]">
                   <Lock className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="font-serif text-xl font-bold text-[#1B2B22] dark:text-[#D4AF5A]">
+                  <h3 className="font-serif text-xl font-bold text-[#4A2E16] dark:text-[#D4AF5A]">
                     {isHi ? 'अपनी निजी वास्तु रिपोर्ट अनलॉक करें' : 'Unlock Your Private Vastu Report'}
                   </h3>
-                  <p className="text-xs font-semibold text-stone-600 dark:text-stone-400">
+                  <p className="text-xs font-semibold text-stone-600 dark:text-[#3B2410]">
                     Vedic Wisdom • Protected Client Dossier
                   </p>
                 </div>
@@ -2087,7 +2087,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             </p>
 
             {gmailGateError && (
-              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200 text-sm font-medium">
+              <div className="p-3 rounded-xl bg-rose-50 dark:bg-[#FAF0D7] border border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200 text-sm font-medium">
                 {gmailGateError}
               </div>
             )}
@@ -2113,7 +2113,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                     setIsSigningInWithGmail(false);
                   }
                 }}
-                className="w-full min-h-[50px] px-5 py-3 rounded-2xl bg-gradient-to-r from-[#1E4D3B] to-[#163A2C] hover:from-[#5E131E] hover:to-[#872332] text-[#F9F5EE] font-bold text-[17px] shadow-md flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60"
+                className="w-full min-h-[50px] px-5 py-3 rounded-2xl bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] hover:opacity-95 border border-[#B88628] text-[#38210D] font-bold text-[17px] shadow-md flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60"
               >
                 <LogIn className="w-5 h-5 text-[#D4AF5A]" />
                 <span>
@@ -2130,7 +2130,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
               <button
                 type="button"
                 onClick={() => setIsGmailGateOpen(false)}
-                className="w-full min-h-[44px] py-2 rounded-xl text-sm font-semibold text-stone-600 dark:text-stone-400 hover:bg-stone-200/60 dark:hover:bg-stone-800 cursor-pointer"
+                className="w-full min-h-[44px] py-2 rounded-xl text-sm font-semibold text-stone-600 dark:text-[#3B2410] hover:bg-stone-200/60 dark:hover:bg-stone-800 cursor-pointer"
               >
                 {isHi ? 'वापस जाएं' : 'Go Back'}
               </button>
@@ -2147,11 +2147,11 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
           role="dialog"
           aria-modal="true"
           aria-label={isHi ? 'रिपोर्ट भेजने हेतु व्हाट्सएप विवरण' : 'WhatsApp Details to Send or Download Report'}
-          className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-[80] bg-[#FAF0D7] backdrop-blur-xs flex items-center justify-center p-4"
         >
           <form
             onSubmit={handleLeadCaptureSubmit}
-            className="w-full max-w-md rounded-3xl bg-[#FBF8F1] dark:bg-[#1E2E26] border-2 border-[#C9A654] shadow-2xl p-6 space-y-4 text-[#1B2B22] dark:text-[#FBF8F1]"
+            className="w-full max-w-md rounded-3xl bg-[#FDFBF5] dark:bg-[#FAF0D7] border-2 border-[#DEC07C] shadow-2xl p-6 space-y-4 text-[#4A2E16] dark:text-[#3B2410]"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -2159,10 +2159,10 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   <MessageCircle className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="font-serif text-xl font-bold text-[#1B2B22] dark:text-[#D4AF5A]">
+                  <h3 className="font-serif text-xl font-bold text-[#4A2E16] dark:text-[#D4AF5A]">
                     {isHi ? 'रिपोर्ट प्राप्त करने हेतु विवरण' : 'Enter Details to Receive Your Report'}
                   </h3>
-                  <p className="text-xs font-semibold text-stone-600 dark:text-stone-400">
+                  <p className="text-xs font-semibold text-stone-600 dark:text-[#3B2410]">
                     {isHi ? 'PDF डाउनलोड एवं WhatsApp सारांश के लिए' : 'For Branded PDF & WhatsApp Summary'}
                   </p>
                 </div>
@@ -2188,7 +2188,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   value={leadFullName}
                   onChange={(e) => setLeadFullName(e.target.value)}
                   placeholder={isHi ? 'उदा. राजेश शर्मा' : 'e.g. Rajesh Sharma'}
-                  className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-[#C9A654]/40 bg-white dark:bg-[#25382E] text-[16px] focus:outline-none focus:border-[#1B2B22]"
+                  className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-[#DEC07C]/40 bg-white dark:bg-[#F3E3C3] text-[16px] focus:outline-none focus:border-[#4A2E16]"
                 />
               </div>
 
@@ -2201,7 +2201,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                     value={leadCountryCode}
                     onChange={(e) => setLeadCountryCode(e.target.value)}
                     aria-label="Country Code"
-                    className="min-h-[48px] px-3 py-2.5 rounded-xl border-2 border-[#C9A654]/40 bg-white dark:bg-[#25382E] text-[15px] font-bold"
+                    className="min-h-[48px] px-3 py-2.5 rounded-xl border-2 border-[#DEC07C]/40 bg-white dark:bg-[#F3E3C3] text-[15px] font-bold"
                   >
                     <option value="+91">🇮🇳 +91 (IN)</option>
                     <option value="+1">🇺🇸 +1 (US/CA)</option>
@@ -2219,7 +2219,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                     value={leadWhatsapp}
                     onChange={(e) => setLeadWhatsapp(e.target.value)}
                     placeholder="98XXXXXXXX"
-                    className="flex-1 min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-[#C9A654]/40 bg-white dark:bg-[#25382E] text-[16px] focus:outline-none focus:border-[#1B2B22]"
+                    className="flex-1 min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-[#DEC07C]/40 bg-white dark:bg-[#F3E3C3] text-[16px] focus:outline-none focus:border-[#4A2E16]"
                   />
                 </div>
               </div>
@@ -2229,9 +2229,9 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   type="checkbox"
                   checked={leadConsent}
                   onChange={(e) => setLeadConsent(e.target.checked)}
-                  className="mt-1 w-5 h-5 accent-[#1B2B22] rounded shrink-0 cursor-pointer"
+                  className="mt-1 w-5 h-5 accent-[#4A2E16] rounded shrink-0 cursor-pointer"
                 />
-                <span className="text-xs sm:text-sm leading-[1.5] text-stone-700 dark:text-stone-300">
+                <span className="text-xs sm:text-sm leading-[1.5] text-stone-700 dark:text-[#3B2410]">
                   {isHi
                     ? 'मैं वैदिक विज़डम को अपनी वास्तु रिपोर्ट एवं शैक्षिक शोध मार्गदर्शन विवरण व्हाट्सएप पर भेजने की सहमति देता/देती हूं।'
                     : 'I consent to Vedic Wisdom sending my Vastu report summary and educational research guidance via WhatsApp.'}
@@ -2240,7 +2240,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             </div>
 
             {leadError && (
-              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200 text-sm font-medium">
+              <div className="p-3 rounded-xl bg-rose-50 dark:bg-[#FAF0D7] border border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200 text-sm font-medium">
                 {leadError}
               </div>
             )}
@@ -2248,7 +2248,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             <button
               type="submit"
               disabled={isSavingLead}
-              className="w-full min-h-[50px] px-5 py-3 rounded-2xl bg-gradient-to-r from-[#1E4D3B] to-[#163A2C] hover:from-[#5E131E] hover:to-[#872332] text-[#F9F5EE] font-bold text-[17px] shadow-md cursor-pointer disabled:opacity-60"
+              className="w-full min-h-[50px] px-5 py-3 rounded-2xl bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] hover:opacity-95 border border-[#B88628] text-[#38210D] font-bold text-[17px] shadow-md cursor-pointer disabled:opacity-60"
             >
               {isSavingLead
                 ? isHi

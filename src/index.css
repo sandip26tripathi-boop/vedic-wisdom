@@ -4,19 +4,20 @@
 
 @layer base {
   :root {
-    --gold: #C9A654;
-    --gold-light: #F8F1DC;
-    --gold-dark: #8C6A28;
-    --silk-ivory: #FBF8F1;
-    --sandalwood: #F7F0DC;
+    --gold: #D4A23E;
+    --gold-light: #FAF0D7;
+    --gold-dark: #B88628;
+    --silk-ivory: #FDFBF5;
+    --sandalwood: #F6EBD8;
     --sandalwood-cream: #FFFDF8;
     --sandalwood-surface: #FFFDF8;
     --sandalwood-card: #FFFDF8;
-    --sandalwood-border: #C9A654;
-    --royal-emerald: #1E4D3B;
-    --botanical-slate: #16221C;
-    --moss-teak: #1E2E26;
-    --pastel-sage: #E4EFE2;
+    --sandalwood-border: #DEC07C;
+    --honey-cream: #F3E3C3;
+    --warm-sand: #EFE0C2;
+    --walnut-ink: #4A2E16;
+    --bronze-ink: #3B2410;
+    --parchment-bg: #F3E6CE;
   }
 
   *, *::before, *::after {
@@ -111,12 +112,14 @@
 
 .sandalwood-card {
   background-color: #FFFDF8;
-  border: 1px solid #C9A654;
+  border: 1px solid #DEC07C;
+  box-shadow: 0 8px 24px -4px rgba(198, 139, 44, 0.12);
 }
 
 .dark .sandalwood-card {
-  background-color: #1E2E26;
-  border: 1px solid rgba(201, 166, 84, 0.7);
+  background-color: #FAF0D7;
+  border: 1px solid #DEC07C;
+  box-shadow: 0 8px 24px -4px rgba(198, 139, 44, 0.14);
 }
 
 .gold-gradient-bg {

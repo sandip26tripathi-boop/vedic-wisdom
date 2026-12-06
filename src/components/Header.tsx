@@ -32,7 +32,7 @@ export const Header: React.FC<HeaderProps> = ({
   onThemeToggle,
   onOpenBooking
 }) => {
-  const { user, isAuthenticated, loginWithFirebaseGoogle, logout } = useAuth();
+  const { user, isAuthenticated, loginWithFirebaseGoogle, openAuthModal, logout } = useAuth();
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
 
@@ -62,8 +62,15 @@ export const Header: React.FC<HeaderProps> = ({
     try {
       setIsSigningIn(true);
       await loginWithFirebaseGoogle();
-    } catch (err) {
-      console.error('Google Sign-In Error:', err);
+    } catch (err: any) {
+      if (err?.message !== 'REDIRECT_INITIATED') {
+        console.warn('Google Sign-In fallback to AuthModal:', err);
+        openAuthModal({
+          message: currentLang === 'hi'
+            ? 'कृपया Google या ईमेल द्वारा साइन इन करें।'
+            : 'Please sign in with Google or your email.'
+        });
+      }
     } finally {
       setIsSigningIn(false);
     }

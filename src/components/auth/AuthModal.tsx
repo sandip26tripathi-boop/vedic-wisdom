@@ -205,12 +205,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setIsSuccess(true);
 
     setTimeout(() => {
+      const pendingOnSuccess = activeModalOptions?.onSuccess;
+      const redirectTab = activeModalOptions?.redirectToTab || 'overview';
       closeAuthModal();
       setIsSuccess(false);
-      if (activeModalOptions?.onSuccess) {
-        activeModalOptions.onSuccess(verifiedUser);
+      if (pendingOnSuccess) {
+        pendingOnSuccess(verifiedUser);
       } else if (onSuccessRedirect) {
-        onSuccessRedirect(activeModalOptions?.redirectToTab || 'overview');
+        onSuccessRedirect(redirectTab);
       }
     }, 1100);
   };
@@ -284,13 +286,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
       finishVerificationSuccess(verifiedUser);
     } catch (err: any) {
+      if (err?.message === 'REDIRECT_INITIATED') {
+        return;
+      }
       console.warn('[Firebase Google Sign-In]:', err);
       setIsLoading(false);
 
       if (err.code === 'auth/popup-closed-by-user') {
         setErrorMsg(isHi 
-          ? 'Google लॉगिन विंडो बंद कर दी गई। कृपया पुनः प्रयास करें।' 
-          : 'Google sign-in popup was closed. Please try again.');
+          ? 'Google लॉगिन विंडो बंद कर दी गई। कृपया पुनः प्रयास करें या नीचे ईमेल से साइन इन करें।' 
+          : 'Google sign-in popup was closed. Please try again or sign in with email below.');
         return;
       }
 
@@ -302,14 +307,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         return;
       }
 
-      if (err.code === 'auth/popup-blocked') {
+      if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request') {
         setErrorMsg(isHi
-          ? 'ब्राउज़र ने पॉपअप विंडो ब्लॉक कर दी। कृपया पॉपअप की अनुमति दें।'
-          : 'Popup was blocked by your browser. Please allow popups for this site.');
+          ? 'ब्राउज़र ने पॉपअप विंडो ब्लॉक कर दी। कृपया पॉपअप की अनुमति दें या नीचे ईमेल से साइन इन करें।'
+          : 'Popup was blocked by your browser. Allow popups or sign in directly with email below.');
         return;
       }
 
-      setErrorMsg(err.message || (isHi ? 'लॉगिन में समस्या आई। कृपया पुनः प्रयास करें।' : 'Failed to sign in. Please try again.'));
+      setErrorMsg(err.message || (isHi ? 'लॉगिन में समस्या आई। कृपया नीचे ईमेल से साइन इन करें।' : 'Failed to sign in with Google. You can sign in with email below.'));
     }
   };
 

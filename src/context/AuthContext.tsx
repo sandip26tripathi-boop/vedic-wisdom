@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { UserProfile, ClientPortalTab } from '../types/index.ts';
 import { 
   signInWithGoogleFirebase, 
+  checkGoogleRedirectResult,
   logoutFromFirebase, 
   onFirebaseAuthStateChanged,
   FirebaseUser 
@@ -113,34 +114,36 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   }, [user]);
 
-  // Listen to Firebase Auth state changes
+  // Listen to Firebase Auth state changes & process any Google redirect result
   useEffect(() => {
-    const unsubscribe = onFirebaseAuthStateChanged((fbUser: FirebaseUser | null) => {
-      if (fbUser) {
-        setUser((prev) => {
-          if (prev && prev.id === fbUser.uid) return prev;
-          const name = fbUser.displayName || prev?.name || 'Google Seeker';
-          const email = fbUser.email || prev?.email || 'seeker@gmail.com';
-          const avatar = fbUser.photoURL || prev?.avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}&backgroundColor=d4af37,b45309`;
-          const syncedUser: UserProfile = {
-            ...(prev || {}),
-            id: fbUser.uid,
-            name,
-            email,
-            phone: fbUser.phoneNumber || prev?.phone || '+91 90094 48601',
-            avatar,
-            authProvider: 'google',
-            isEmailVerified: fbUser.emailVerified,
-            isPhoneVerified: true,
-            isVerified: true,
-            memberId: prev?.memberId || `VW-GGL-${fbUser.uid.slice(0, 6).toUpperCase()}`,
-            clientTier: prev?.clientTier || 'Enterprise VIP',
-            joinedDate: prev?.joinedDate || new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
-          };
-          return syncedUser;
-        });
-      }
-    });
+    const applyFirebaseUser = (fbUser: FirebaseUser | null) => {
+      if (!fbUser) return;
+      setUser((prev) => {
+        if (prev && prev.id === fbUser.uid) return prev;
+        const name = fbUser.displayName || prev?.name || 'Google Seeker';
+        const email = fbUser.email || prev?.email || 'seeker@gmail.com';
+        const avatar = fbUser.photoURL || prev?.avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}&backgroundColor=d4af37,b45309`;
+        const syncedUser: UserProfile = {
+          ...(prev || {}),
+          id: fbUser.uid,
+          name,
+          email,
+          phone: fbUser.phoneNumber || prev?.phone || '+91 90094 48601',
+          avatar,
+          authProvider: 'google',
+          isEmailVerified: fbUser.emailVerified,
+          isPhoneVerified: true,
+          isVerified: true,
+          memberId: prev?.memberId || `VW-GGL-${fbUser.uid.slice(0, 6).toUpperCase()}`,
+          clientTier: prev?.clientTier || 'Enterprise VIP',
+          joinedDate: prev?.joinedDate || new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+        };
+        return syncedUser;
+      });
+    };
+
+    checkGoogleRedirectResult().then(applyFirebaseUser).catch(() => {});
+    const unsubscribe = onFirebaseAuthStateChanged(applyFirebaseUser);
     return () => unsubscribe();
   }, []);
 

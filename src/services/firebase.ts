@@ -106,7 +106,8 @@ export async function checkGoogleRedirectResult(): Promise<FirebaseUser | null> 
   try {
     const result = await getRedirectResult(auth);
     return result?.user || null;
-  } catch {
+  } catch (err) {
+    console.warn('[Firebase Google Redirect Result]:', err);
     return null;
   }
 }
@@ -149,6 +150,7 @@ async function withExponentialBackoff<T>(
  * Flush any offline-queued Vastu reports back to Firestore when connectivity returns.
  */
 export async function flushPendingReports(uid: string): Promise<void> {
+  if (!auth.currentUser || auth.currentUser.uid !== uid) return;
   try {
     const raw = localStorage.getItem(PENDING_SYNC_KEY);
     if (!raw) return;
@@ -178,10 +180,40 @@ export async function flushPendingReports(uid: string): Promise<void> {
   }
 }
 
+function saveReportLocally(uid: string, reportData: any, queueForCloudSync: boolean): string {
+  try {
+    if (queueForCloudSync) {
+      const queue = JSON.parse(localStorage.getItem(PENDING_SYNC_KEY) || '[]');
+      queue.push({ uid, reportData: { ...reportData, savedAtClient: new Date().toISOString() } });
+      if (queue.length > 20) queue.shift();
+      localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(queue));
+    }
+
+    const localKey = `vw_saved_reports_${uid}`;
+    const existing = JSON.parse(localStorage.getItem(localKey) || '[]');
+    const newRecord = {
+      ...reportData,
+      id: reportData?.reportId || 'local_' + Date.now(),
+      savedAtClient: new Date().toISOString()
+    };
+    const filtered = existing.filter((r: any) => r?.reportId !== newRecord.reportId);
+    filtered.unshift(newRecord);
+    localStorage.setItem(localKey, JSON.stringify(filtered.slice(0, 30)));
+    return newRecord.id;
+  } catch {
+    return 'local_fallback_' + Date.now();
+  }
+}
+
 /**
  * Save user generated Vastu Report to Firestore with Exponential-Backoff Retry & Offline Queue
  */
 export async function saveVastuReportToFirestore(uid: string, reportData: any): Promise<string> {
+  // Only write to Firestore when a matching Firebase Auth session is active (per firestore.rules)
+  if (!auth.currentUser || auth.currentUser.uid !== uid) {
+    return saveReportLocally(uid, reportData, false);
+  }
+
   try {
     const reportId = typeof reportData?.reportId === 'string' && reportData.reportId.length > 0
       ? reportData.reportId
@@ -200,21 +232,7 @@ export async function saveVastuReportToFirestore(uid: string, reportData: any): 
     return reportId;
   } catch (err) {
     console.warn('Firestore report save failed after retries, queuing offline:', err);
-    try {
-      const queue = JSON.parse(localStorage.getItem(PENDING_SYNC_KEY) || '[]');
-      queue.push({ uid, reportData: { ...reportData, savedAtClient: new Date().toISOString() } });
-      if (queue.length > 20) queue.shift();
-      localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(queue));
-
-      const localKey = `vw_saved_reports_${uid}`;
-      const existing = JSON.parse(localStorage.getItem(localKey) || '[]');
-      const newRecord = { ...reportData, id: 'local_' + Date.now(), savedAtClient: new Date().toISOString() };
-      existing.unshift(newRecord);
-      localStorage.setItem(localKey, JSON.stringify(existing));
-      return newRecord.id;
-    } catch {
-      return 'local_fallback_' + Date.now();
-    }
+    return saveReportLocally(uid, reportData, true);
   }
 }
 
@@ -222,20 +240,22 @@ export async function saveVastuReportToFirestore(uid: string, reportData: any): 
  * Retrieve user's saved Vastu Reports from Firestore (with retry + localStorage fallback)
  */
 export async function getUserSavedReports(uid: string): Promise<any[]> {
-  try {
-    const reports = await withExponentialBackoff(async () => {
-      const userReportsRef = collection(db, 'users', uid, 'reports');
-      const q = query(userReportsRef, orderBy('createdAt', 'desc'));
-      const snapshot = await getDocs(q);
-      const list: any[] = [];
-      snapshot.forEach((doc) => {
-        list.push({ id: doc.id, ...doc.data() });
+  if (auth.currentUser && auth.currentUser.uid === uid) {
+    try {
+      const reports = await withExponentialBackoff(async () => {
+        const userReportsRef = collection(db, 'users', uid, 'reports');
+        const q = query(userReportsRef, orderBy('createdAt', 'desc'));
+        const snapshot = await getDocs(q);
+        const list: any[] = [];
+        snapshot.forEach((doc) => {
+          list.push({ id: doc.id, ...doc.data() });
+        });
+        return list;
       });
-      return list;
-    });
-    if (reports.length > 0) return reports;
-  } catch (err) {
-    console.warn('Firestore fetch error, reading local fallback:', err);
+      if (reports.length > 0) return reports;
+    } catch (err) {
+      console.warn('Firestore fetch error, reading local fallback:', err);
+    }
   }
   try {
     const localKey = `vw_saved_reports_${uid}`;
@@ -272,6 +292,16 @@ export async function saveClientLeadToFirestore(payload: ClientLeadPayload): Pro
     consent: true,
     createdAtIso: new Date().toISOString()
   };
+
+  if (!auth.currentUser || auth.currentUser.uid !== payload.uid) {
+    const fallbackId = `lead_local_${Date.now()}`;
+    try {
+      const localLeads = JSON.parse(localStorage.getItem('vw_local_leads') || '[]');
+      localLeads.unshift({ ...leadRecord, id: fallbackId });
+      localStorage.setItem('vw_local_leads', JSON.stringify(localLeads.slice(0, 50)));
+    } catch {}
+    return fallbackId;
+  }
 
   try {
     const docRef = await withExponentialBackoff(() =>

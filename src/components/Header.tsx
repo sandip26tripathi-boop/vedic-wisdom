@@ -3,12 +3,7 @@ import { SriYantraMotif } from './SriYantraMotif.tsx';
 import { 
   Sun, 
   Moon, 
-  User, 
-  LogOut,
-  Sparkles,
-  Compass,
-  CheckCircle2,
-  LogIn
+  LogOut
 } from 'lucide-react';
 import { Language, Theme } from '../types/index.ts';
 import { useAuth } from '../context/AuthContext.tsx';
@@ -32,9 +27,8 @@ export const Header: React.FC<HeaderProps> = ({
   onThemeToggle,
   onOpenBooking
 }) => {
-  const { user, isAuthenticated, loginWithFirebaseGoogle, openAuthModal, logout } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
-  const [isSigningIn, setIsSigningIn] = useState(false);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -57,24 +51,6 @@ export const Header: React.FC<HeaderProps> = ({
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [profileDropdownOpen]);
-
-  const handleGoogleSignIn = async () => {
-    try {
-      setIsSigningIn(true);
-      await loginWithFirebaseGoogle();
-    } catch (err: any) {
-      if (err?.message !== 'REDIRECT_INITIATED') {
-        console.warn('Google Sign-In fallback to AuthModal:', err);
-        openAuthModal({
-          message: currentLang === 'hi'
-            ? 'कृपया Google या ईमेल द्वारा साइन इन करें।'
-            : 'Please sign in with Google or your email.'
-        });
-      }
-    } finally {
-      setIsSigningIn(false);
-    }
-  };
 
   const isHi = currentLang === 'hi';
 
@@ -147,8 +123,8 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </button>
 
-            {/* Authentication: Google Sign-In or User Profile */}
-            {isAuthenticated && user ? (
+            {/* User Profile Dropdown (shown only if a session already exists; Sign-In button disabled) */}
+            {isAuthenticated && user && (
               <div id="header-profile-dropdown-container" className="relative">
                 <button
                   type="button"
@@ -195,16 +171,6 @@ export const Header: React.FC<HeaderProps> = ({
                   </div>
                 )}
               </div>
-            ) : (
-              <button
-                type="button"
-                onClick={handleGoogleSignIn}
-                disabled={isSigningIn}
-                className="flex items-center space-x-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] hover:opacity-95 border border-[#B88628] text-[#38210D] text-xs font-bold shadow-md transition-all cursor-pointer active:scale-95 disabled:opacity-50"
-              >
-                <LogIn className="w-3.5 h-3.5" />
-                <span>{isSigningIn ? (isHi ? 'लॉगिन...' : 'Signing in...') : (isHi ? 'गूगल लॉगिन' : 'Sign in')}</span>
-              </button>
             )}
 
           </div>

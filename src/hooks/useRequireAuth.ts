@@ -12,24 +12,10 @@ export function useRequireAuth() {
 
   const requireAuth = (
     action: (verifiedUser?: UserProfile) => void,
-    options?: RequireAuthOptions
+    _options?: RequireAuthOptions
   ) => {
-    // If user is already authenticated with phone/WhatsApp verified, execute action directly
-    if (user && (user.isPhoneVerified || user.isVerified)) {
-      action(user);
-      return;
-    }
-
-    // Otherwise, immediately halt and open AuthModal with mandatory phone verification
-    openAuthModal({
-      message: options?.message,
-      prefilledData: options?.prefilledData,
-      source: options?.source,
-      onSuccess: (verifiedUser) => {
-        // Automatically complete the action without asking user to click again!
-        action(verifiedUser);
-      }
-    });
+    // Sign-in gate disabled: execute action directly without halting for AuthModal
+    action(user || undefined);
   };
 
   return {

@@ -12,7 +12,6 @@ import {
   ArrowRight, 
   ShieldCheck, 
   CheckCircle2,
-  Lock,
   Globe
 } from 'lucide-react';
 
@@ -25,7 +24,7 @@ export const ReportForm: React.FC<ReportFormProps> = ({
   currentLang,
   onReportGenerated
 }) => {
-  const { user, isPhoneVerified, openAuthModal } = useAuth();
+  const { user } = useAuth();
 
   const [fullName, setFullName] = useState(user?.name || '');
   const [gender, setGender] = useState<'Male' | 'Female' | 'Corporate Entity'>('Male');
@@ -143,38 +142,7 @@ export const ReportForm: React.FC<ReportFormProps> = ({
     setErrors({});
     setErrorMsg('');
 
-    // Task 1: Strict Auth & Mobile OTP Verification Funnel Gate
-    // If user is unauthenticated or phone number is not verified, intercept immediately
-    if (!user || !user.isPhoneVerified) {
-      openAuthModal({
-        prefilledData: {
-          name: fullName,
-          dob,
-          tob,
-          pob,
-          latitude: coordinates.lat,
-          longitude: coordinates.lon,
-          timezone: coordinates.timezone,
-          tzOffset: coordinates.tzOffset
-        },
-        message: currentLang === 'en'
-          ? 'Authenticate and complete mandatory 6-digit mobile OTP verification to generate and unlock your comprehensive AI Vedic Dossier.'
-          : 'अपनी विस्तृत एआई वैदिक रिपोर्ट अनलॉक करने हेतु प्रमाणीकरण व 6-अंकों का मोबाइल ओटीपी सत्यापित करें।',
-        onSuccess: (verifiedUser) => {
-          // Instant unlock and execution upon OTP completion
-          triggerGeneration(
-            verifiedUser.name || fullName,
-            dob,
-            tob,
-            pob,
-            coordinates
-          );
-        }
-      });
-      return;
-    }
-
-    // Already authenticated and phone-verified user proceeds directly
+    // Sign-in gate disabled: generate AI Vedic Dossier directly
     triggerGeneration(fullName, dob, tob, pob, coordinates);
   };
 
@@ -408,27 +376,13 @@ export const ReportForm: React.FC<ReportFormProps> = ({
               </div>
             </div>
 
-            {/* Auth Gating Notice if not verified */}
-            {(!user || !user.isPhoneVerified) && (
-              <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-2.5 text-xs text-amber-800 dark:text-amber-200">
-                <Lock className="w-4 h-4 text-[#D4AF37] shrink-0" />
-                <span>
-                  <strong>Identity Verification Gate:</strong> Clicking below triggers rapid 1-click verification (Google / Email or WhatsApp) to authenticate and immediately unlock your report.
-                </span>
-              </div>
-            )}
-
             {/* Submit Action */}
             <button
               type="submit"
               className="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-slate-950 bg-gradient-to-r from-[#F3E5AB] via-[#D4AF37] to-[#B45309] hover:opacity-95 shadow-md shadow-[#D4AF37]/25 flex items-center justify-center gap-2 cursor-pointer transition-all transform hover:-translate-y-0.5"
             >
               <Sparkles className="w-4 h-4" />
-              <span>
-                {user && user.isPhoneVerified
-                  ? 'Generate My AI Astro-Vastu Dossier'
-                  : 'Verify Mobile OTP & Unlock Dossier'}
-              </span>
+              <span>Generate My AI Astro-Vastu Dossier</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>

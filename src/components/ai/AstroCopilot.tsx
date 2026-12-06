@@ -164,24 +164,7 @@ export const AstroCopilot: React.FC<AstroCopilotProps> = ({
     const query = (textToSend || inputQuery).trim();
     if (!query || isLoading) return;
 
-    // Login Trigger on Action: Check if user is logged in
-    if (!isAuthenticated && !user) {
-      // Preserve User Query: keep prompt intact in inputQuery
-      setInputQuery(query);
-      openAuthModal({
-        message: currentLang === 'hi'
-          ? 'Gemini AI उत्तर प्राप्त करने के लिए कृपया Google से लॉगिन करें।'
-          : 'Please sign in with Google to receive your Gemini AI response.',
-        source: 'copilot-chat-action',
-        onSuccess: (_verifiedUser) => {
-          // Preserve User Query: login complete hote hi automatically answer generate ho jaye
-          executeGenerateAIAnswer(query);
-        }
-      });
-      return;
-    }
-
-    // Already logged in -> directly generate answer!
+    // Sign-in gate disabled: directly generate answer
     executeGenerateAIAnswer(query);
   };
 

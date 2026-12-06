@@ -134,29 +134,11 @@ export const GeminiPromptSection: React.FC<GeminiPromptSectionProps> = ({
     }
   };
 
-  // Submit / Generate Handler with Action-Gated Auth
+  // Submit / Generate Handler (sign-in gate disabled)
   const handleSubmit = (overrideText?: string) => {
     const query = (overrideText || promptText).trim();
     if (!query || isLoading) return;
 
-    // Login Trigger on Action:
-    // If user is NOT logged in, trigger Google Sign-In while preserving their typed query!
-    if (!isAuthenticated && !user) {
-      setPromptText(query);
-      openAuthModal({
-        message: isHi 
-          ? 'Gemini AI उत्तर व वैज्ञानिक विश्लेषण प्राप्त करने के लिए कृपया Google से लॉगिन करें।' 
-          : 'Please sign in with Google to generate your instant Gemini AI analysis.',
-        source: 'landing-gemini-prompt',
-        onSuccess: (_verifiedUser) => {
-          // Preserve User Query: login complete hote hi automatically answer generate ho jaye
-          executeGeminiCall(query);
-        }
-      });
-      return;
-    }
-
-    // User is already logged in -> direct Gemini AI answer generation!
     executeGeminiCall(query);
   };
 

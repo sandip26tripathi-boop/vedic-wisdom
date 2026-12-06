@@ -77,8 +77,7 @@ import {
   Navigation,
   MessageCircle,
   ClipboardCheck,
-  Mail,
-  LogIn
+  Mail
 } from 'lucide-react';
 import { Language } from '../../types';
 import {
@@ -116,7 +115,6 @@ const DailyVastuTipCard = lazy(() =>
 );
 
 const UNLOCKED_MODES = new Set<VastuPropertyMode>(['home', 'office']);
-const PENDING_REPORT_STORAGE_KEY = 'vw_pending_report_state';
 
 interface SimplifiedVastuCheckerProps {
   currentLang: Language;
@@ -197,26 +195,7 @@ const QUICK_FACING_OPTIONS = [
 
 export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ currentLang }) => {
   const isHi = currentLang === 'hi';
-  const {
-    user,
-    isAuthenticated,
-    rememberedUser,
-    reloginRememberedUser,
-    loginWithGoogle,
-    loginWithFirebaseGoogle
-  } = useAuth();
-
-  // Gmail Sign-In Gate & Client WhatsApp Lead Capture State
-  const [isGmailGateOpen, setIsGmailGateOpen] = useState(false);
-  const [isSigningInWithGmail, setIsSigningInWithGmail] = useState(false);
-  const [gmailGateError, setGmailGateError] = useState<string | null>(null);
-  const [showEmailFallback, setShowEmailFallback] = useState(false);
-  const [gateNameInput, setGateNameInput] = useState('');
-  const [gateEmailInput, setGateEmailInput] = useState('');
-  const pendingReportArgsRef = useRef<{
-    overrideRecords?: Partial<Record<TagItemId, number>>;
-    floorPlanImageUrl?: string;
-  } | null>(null);
+  const { user } = useAuth();
 
   const [isLeadCaptureOpen, setIsLeadCaptureOpen] = useState(false);
   const [pendingPostCaptureAction, setPendingPostCaptureAction] = useState<'pdf' | 'whatsapp-self' | null>(null);
@@ -543,14 +522,6 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
     modeOverride?: VastuPropertyMode,
     energyOverride?: Partial<Record<TagItemId, ZoneEnergyReading>>
   ) => {
-    if (!isAuthenticated || !user?.id) {
-      pendingReportArgsRef.current = { overrideRecords, floorPlanImageUrl };
-      setGmailGateError(null);
-      setShowEmailFallback(false);
-      setIsGmailGateOpen(true);
-      return;
-    }
-
     const activeMode = modeOverride || propertyMode;
     const recordsToUse = overrideRecords || taggedRecords;
     const readingsToUse = energyOverride || energyReadings;
@@ -616,48 +587,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
     setTimeout(scrollToChecker, 60);
   };
 
-  // Auto-unlock and generate pending report once user completes Sign-In (including after Google redirect)
-  useEffect(() => {
-    if (!isAuthenticated || !user?.id) return;
-
-    if (isGmailGateOpen) {
-      setIsGmailGateOpen(false);
-      try {
-        sessionStorage.removeItem(PENDING_REPORT_STORAGE_KEY);
-      } catch {}
-      const pending = pendingReportArgsRef.current;
-      pendingReportArgsRef.current = null;
-      if (user.name && !leadFullName) {
-        setLeadFullName(user.name);
-      }
-      handleGenerateReport(pending?.overrideRecords, pending?.floorPlanImageUrl);
-      return;
-    }
-
-    try {
-      const savedRaw = sessionStorage.getItem(PENDING_REPORT_STORAGE_KEY);
-      if (savedRaw) {
-        sessionStorage.removeItem(PENDING_REPORT_STORAGE_KEY);
-        const saved = JSON.parse(savedRaw);
-        if (saved && saved.taggedRecords && Object.keys(saved.taggedRecords).length > 0) {
-          if (saved.propertyMode) setPropertyMode(saved.propertyMode);
-          if (saved.energyReadings) setEnergyReadings(saved.energyReadings);
-          setTaggedRecords(saved.taggedRecords);
-          if (user.name && !leadFullName) {
-            setLeadFullName(user.name);
-          }
-          handleGenerateReport(
-            saved.taggedRecords,
-            saved.floorPlanImageUrl,
-            saved.propertyMode,
-            saved.energyReadings
-          );
-        }
-      }
-    } catch {
-      // ignore storage errors
-    }
-  }, [isAuthenticated, user?.id, isGmailGateOpen]);
+  // Sign-in gate disabled: reports generate directly without authentication.
 
   const executePdfDownload = async () => {
     if (!reportResult) return;
@@ -2091,259 +2021,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
         </div>
       </nav>
 
-      {/* =================================================================
-          MODAL 1: SECURE GMAIL (GOOGLE SIGN-IN) GATE FOR REPORT UNLOCK
-      ================================================================== */}
-      {isGmailGateOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={isHi ? 'रिपोर्ट खोलने के लिए Gmail साइन-इन' : 'Sign in with Gmail to Unlock Report'}
-          className="fixed inset-0 z-[80] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
-        >
-          <div className="w-full max-w-md rounded-3xl bg-[#FDFBF5] dark:bg-[#FAF0D7] border-2 border-[#DEC07C] shadow-2xl p-6 space-y-4 text-[#4A2E16] dark:text-[#3B2410] max-h-[92vh] overflow-y-auto">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-2xl bg-[#F3E3C3] text-[#D4AF5A]">
-                  <Lock className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="font-serif text-xl font-bold text-[#4A2E16] dark:text-[#D4AF5A]">
-                    {isHi ? 'अपनी निजी वास्तु रिपोर्ट अनलॉक करें' : 'Unlock Your Private Vastu Report'}
-                  </h3>
-                  <p className="text-xs font-semibold text-stone-600 dark:text-[#3B2410]">
-                    Vedic Wisdom • Protected Client Dossier
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsGmailGateOpen(false);
-                  setGmailGateError(null);
-                }}
-                aria-label="Close"
-                className="p-1.5 rounded-xl text-stone-500 hover:text-[#25382E] dark:hover:text-white cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <p className="text-[15px] leading-[1.6]">
-              {isHi
-                ? 'आपकी प्रॉपर्टी की निजी वास्तु रिपोर्ट और उपाय सुरक्षित रखने के लिए कृपया अपने Gmail (Google) या ईमेल से साइन-इन करें। इससे आपकी रिपोर्ट आपके निजी डैशबोर्ड में स्वतः सेव हो जाएगी।'
-                : 'Sign in with Google or your email to protect your private property report and save it to your personal dashboard.'}
-            </p>
-
-            {/* Welcome Back 1-Click Continue for Returning Users */}
-            {rememberedUser && (
-              <button
-                type="button"
-                onClick={() => {
-                  setGmailGateError(null);
-                  reloginRememberedUser();
-                }}
-                className="w-full p-3 rounded-2xl bg-gradient-to-r from-[#FAF0D7] to-[#F3E3C3] border-2 border-[#B88628]/70 hover:border-[#B88628] text-left flex items-center justify-between transition-all cursor-pointer shadow-xs"
-              >
-                <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#B88628]">
-                    {isHi ? 'पुनः स्वागत है • 1-क्लिक प्रवेश' : 'Welcome Back • 1-Click Continue'}
-                  </div>
-                  <div className="text-sm font-bold text-[#4A2E16] truncate">
-                    {rememberedUser.name}
-                  </div>
-                  <div className="text-[11px] text-stone-600 truncate">
-                    {rememberedUser.email}
-                  </div>
-                </div>
-                <ArrowRight className="w-4 h-4 text-[#4A2E16] shrink-0" />
-              </button>
-            )}
-
-            {gmailGateError && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs sm:text-sm font-medium leading-relaxed">
-                {gmailGateError}
-              </div>
-            )}
-
-            <div className="space-y-3">
-              <button
-                type="button"
-                disabled={isSigningInWithGmail}
-                onClick={async () => {
-                  try {
-                    setIsSigningInWithGmail(true);
-                    setGmailGateError(null);
-                    try {
-                      const pending = pendingReportArgsRef.current;
-                      sessionStorage.setItem(
-                        PENDING_REPORT_STORAGE_KEY,
-                        JSON.stringify({
-                          propertyMode,
-                          taggedRecords: pending?.overrideRecords || taggedRecords,
-                          energyReadings,
-                          floorPlanImageUrl:
-                            pending?.floorPlanImageUrl && pending.floorPlanImageUrl.length < 400_000
-                              ? pending.floorPlanImageUrl
-                              : undefined
-                        })
-                      );
-                    } catch {}
-                    await loginWithFirebaseGoogle();
-                  } catch (err: any) {
-                    if (err?.message !== 'REDIRECT_INITIATED') {
-                      try {
-                        sessionStorage.removeItem(PENDING_REPORT_STORAGE_KEY);
-                      } catch {}
-                      const code = err?.code || '';
-                      const host = typeof window !== 'undefined' ? window.location.hostname : 'domain';
-                      if (code === 'auth/popup-closed-by-user') {
-                        setGmailGateError(
-                          isHi
-                            ? 'Google लॉगिन विंडो बंद हो गई। कृपया पुनः प्रयास करें या नीचे ईमेल / 1-क्लिक से तुरंत रिपोर्ट खोलें।'
-                            : 'Google sign-in popup was closed. Try again or continue with Email / 1-Click below.'
-                        );
-                      } else if (code === 'auth/unauthorized-domain') {
-                        setGmailGateError(
-                          isHi
-                            ? `यह डोमेन (${host}) Firebase Authorized Domains में नहीं जुड़ा है। आप नीचे ईमेल या 1-क्लिक विकल्प से तुरंत अपनी रिपोर्ट खोल सकते हैं।`
-                            : `Domain (${host}) is not in Firebase Authorized Domains. You can open your report immediately using Email or 1-Click Continue below.`
-                        );
-                      } else if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request') {
-                        setGmailGateError(
-                          isHi
-                            ? 'ब्राउज़र ने Google पॉपअप को ब्लॉक किया। कृपया नीचे ईमेल या 1-क्लिक विकल्प से अपनी रिपोर्ट खोलें।'
-                            : 'Browser blocked the Google sign-in popup. Use Email or 1-Click Continue below to unlock your report.'
-                        );
-                      } else if (code === 'auth/network-request-failed') {
-                        setGmailGateError(
-                          isHi
-                            ? 'नेटवर्क समस्या के कारण Google साइन-इन पूरा नहीं हो सका। आप नीचे ईमेल या 1-क्लिक से रिपोर्ट खोल सकते हैं।'
-                            : 'Network error during Google Sign-In. You can still unlock your report using Email or 1-Click Continue below.'
-                        );
-                      } else {
-                        setGmailGateError(
-                          isHi
-                            ? 'Google साइन-इन पूरा नहीं हो सका। कृपया नीचे ईमेल या त्वरित 1-क्लिक विकल्प से अपनी रिपोर्ट खोलें।'
-                            : 'Google Sign-In could not be completed. Use Email or 1-Click Continue below to open your report.'
-                        );
-                      }
-                      setShowEmailFallback(true);
-                    }
-                  } finally {
-                    setIsSigningInWithGmail(false);
-                  }
-                }}
-                className="w-full min-h-[50px] px-5 py-3 rounded-2xl bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] hover:opacity-95 border border-[#B88628] text-[#38210D] font-bold text-[16px] shadow-md flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60"
-              >
-                <LogIn className="w-5 h-5 text-[#38210D]" />
-                <span>
-                  {isSigningInWithGmail
-                    ? isHi
-                      ? 'साइन-इन हो रहा है...'
-                      : 'Signing in...'
-                    : isHi
-                    ? 'Gmail (Google) से साइन-इन करें व रिपोर्ट देखें'
-                    : 'Sign in with Gmail & Open Report'}
-                </span>
-              </button>
-
-              {!showEmailFallback ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowEmailFallback(true);
-                    setGmailGateError(null);
-                  }}
-                  className="w-full min-h-[44px] px-4 py-2 rounded-xl border border-[#DEC07C] bg-[#FAF0D7] hover:bg-[#F3E3C3] text-xs sm:text-sm font-bold text-[#4A2E16] flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Mail className="w-4 h-4 text-[#B88628]" />
-                  <span>
-                    {isHi ? 'या ईमेल / नाम से तुरंत रिपोर्ट खोलें' : 'Or Continue with Email / Quick Access'}
-                  </span>
-                </button>
-              ) : (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const cleanEmail = gateEmailInput.trim().toLowerCase();
-                    if (!cleanEmail || !cleanEmail.includes('@')) {
-                      setGmailGateError(
-                        isHi ? 'कृपया एक मान्य ईमेल पता दर्ज करें।' : 'Please enter a valid email address.'
-                      );
-                      return;
-                    }
-                    const cleanName = gateNameInput.trim() || cleanEmail.split('@')[0];
-                    setGmailGateError(null);
-                    loginWithGoogle({
-                      name: cleanName,
-                      email: cleanEmail
-                    });
-                  }}
-                  className="p-3.5 rounded-2xl bg-white/90 border border-[#DEC07C] space-y-2.5"
-                >
-                  <div className="text-xs font-bold text-[#4A2E16]">
-                    {isHi ? 'ईमेल द्वारा त्वरित प्रवेश (बिना पॉपअप)' : 'Quick Email Sign-In (No Popup Required)'}
-                  </div>
-                  <input
-                    type="text"
-                    value={gateNameInput}
-                    onChange={(e) => setGateNameInput(e.target.value)}
-                    placeholder={isHi ? 'आपका नाम (उदा. राहुल शर्मा)' : 'Your Name (e.g. Rahul Sharma)'}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#DEC07C]/70 bg-[#FDFBF5] text-sm text-[#4A2E16] focus:outline-none focus:border-[#B88628]"
-                  />
-                  <input
-                    type="email"
-                    required
-                    value={gateEmailInput}
-                    onChange={(e) => {
-                      setGateEmailInput(e.target.value);
-                      if (gmailGateError) setGmailGateError(null);
-                    }}
-                    placeholder="yourname@gmail.com"
-                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#DEC07C]/70 bg-[#FDFBF5] text-sm text-[#4A2E16] focus:outline-none focus:border-[#B88628]"
-                  />
-                  <button
-                    type="submit"
-                    className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#4A2E16] hover:bg-[#38210D] text-[#FAF0D7] text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <span>{isHi ? 'ईमेल से साइन-इन करें व रिपोर्ट देखें' : 'Continue & Open Report'}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </form>
-              )}
-
-              <button
-                type="button"
-                onClick={() => {
-                  setGmailGateError(null);
-                  loginWithGoogle({
-                    name: gateNameInput.trim() || 'Vedic Seeker',
-                    email: gateEmailInput.trim() || 'seeker.client@vedicwisdom.org'
-                  });
-                }}
-                className="w-full min-h-[42px] px-4 py-2 rounded-xl border border-[#DEC07C]/70 bg-white/80 hover:bg-[#FAF0D7] text-xs font-bold text-[#4A2E16] flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <Zap className="w-3.5 h-3.5 text-[#B88628]" />
-                <span>
-                  {isHi ? 'त्वरित अतिथि प्रवेश (1-क्लिक में रिपोर्ट खोलें)' : '1-Click Instant Guest Access (Open Report Now)'}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setIsGmailGateOpen(false);
-                  setGmailGateError(null);
-                }}
-                className="w-full min-h-[40px] py-2 rounded-xl text-sm font-semibold text-stone-600 dark:text-[#3B2410] hover:bg-stone-200/60 cursor-pointer"
-              >
-                {isHi ? 'वापस जाएं' : 'Go Back'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Sign-in gate disabled: reports open directly without Gmail/Sign-In modal */}
 
       {/* =================================================================
           MODAL 2: CLIENT WHATSAPP NUMBER CAPTURE BEFORE DOWNLOAD / SEND

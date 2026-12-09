@@ -5,6 +5,7 @@ import {
   checkGoogleRedirectResult,
   logoutFromFirebase, 
   onFirebaseAuthStateChanged,
+  deleteAllUserData,
   FirebaseUser 
 } from '../services/firebase.ts';
 
@@ -44,6 +45,9 @@ export interface AuthContextType {
   generateNewOtp: (phone: string) => string;
   triggerSessionExpiry: () => void;
   clearSessionExpiredNotification: () => void;
+  dataDeletionBanner: string | null;
+  clearDataDeletionBanner: () => void;
+  deleteAllAccountData: () => Promise<{ deletedCloudReports: number }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -94,6 +98,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [activeModalOptions, setActiveModalOptions] = useState<AuthModalOptions | null>(null);
   const [simulatedOtpCode, setSimulatedOtpCode] = useState('786921');
   const [sessionExpiredNotification, setSessionExpiredNotification] = useState<string | null>(null);
+  const [dataDeletionBanner, setDataDeletionBanner] = useState<string | null>(null);
 
   // Sync user state to sessionStorage and update rememberedUser in localStorage
   useEffect(() => {
@@ -432,6 +437,25 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setSessionExpiredNotification(null);
   };
 
+  const clearDataDeletionBanner = () => {
+    setDataDeletionBanner(null);
+  };
+
+  const deleteAllAccountData = async (): Promise<{ deletedCloudReports: number }> => {
+    const uid = user?.id;
+    const res = await deleteAllUserData(uid);
+    setUser(null);
+    setRememberedUser(null);
+    setIsAuthModalOpen(false);
+    setSessionExpiredNotification(null);
+    setDataDeletionBanner(
+      res.deletedCloudReports > 0
+        ? `All your Vastu records (${res.deletedCloudReports} cloud report(s)), local storage, and active session have been permanently deleted.`
+        : 'All your local Vastu drafts, saved reports, session data, and sign-in state have been permanently deleted.'
+    );
+    return res;
+  };
+
   const updateProfile = (updates: Partial<UserProfile>) => {
     setUser((prev) => (prev ? { ...prev, ...updates } : null));
   };
@@ -467,7 +491,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         updateProfile,
         generateNewOtp,
         triggerSessionExpiry,
-        clearSessionExpiredNotification
+        clearSessionExpiredNotification,
+        dataDeletionBanner,
+        clearDataDeletionBanner,
+        deleteAllAccountData
       }}
     >
       {children}

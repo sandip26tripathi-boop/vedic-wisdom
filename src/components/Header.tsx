@@ -1,9 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { SriYantraMotif } from './SriYantraMotif.tsx';
-import { 
-  Sun, 
-  Moon, 
-  LogOut
+import {
+  Sun,
+  Moon,
+  LogOut,
+  BookOpen,
+  GraduationCap,
+  Trash2,
+  Compass,
+  Menu,
+  ShieldCheck,
+  LayoutDashboard
 } from 'lucide-react';
 import { Language, Theme } from '../types/index.ts';
 import { useAuth } from '../context/AuthContext.tsx';
@@ -13,10 +20,12 @@ interface HeaderProps {
   onLanguageChange: (lang: Language) => void;
   currentTheme: Theme;
   onThemeToggle: () => void;
-  onOpenBooking?: (serviceType?: string) => void;
+  onNavigateHomeAudit?: () => void;
+  onOpenVastuGuidance?: () => void;
+  onOpenVastuCourses?: () => void;
+  onOpenUserManual?: () => void;
+  onOpenDeleteData?: () => void;
   onOpenDashboard?: () => void;
-  onOpenCopilot?: () => void;
-  onOpenGenerateReport?: () => void;
   onOpenCategoryDrawer?: () => void;
 }
 
@@ -25,7 +34,13 @@ export const Header: React.FC<HeaderProps> = ({
   onLanguageChange,
   currentTheme,
   onThemeToggle,
-  onOpenBooking
+  onNavigateHomeAudit,
+  onOpenVastuGuidance,
+  onOpenVastuCourses,
+  onOpenUserManual,
+  onOpenDeleteData,
+  onOpenDashboard,
+  onOpenCategoryDrawer
 }) => {
   const { user, isAuthenticated, logout } = useAuth();
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
@@ -54,23 +69,30 @@ export const Header: React.FC<HeaderProps> = ({
 
   const isHi = currentLang === 'hi';
 
+  const handleHomeClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (onNavigateHomeAudit) {
+      onNavigateHomeAudit();
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   return (
     <header className="sticky top-0 z-50 w-full backdrop-blur-xl bg-[#FFFDF8]/95 dark:bg-[#F3E6CE]/95 border-b border-[#DEC07C] shadow-[0_4px_20px_rgba(198,139,44,0.12)] transition-colors duration-300">
-      {/* Main Clean Navigation Bar */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-20">
-          
+        <div className="flex items-center justify-between h-16 sm:h-20 gap-2">
           {/* Brand Logo */}
-          <a 
-            href="#" 
-            onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            className="flex items-center space-x-3 group cursor-pointer"
+          <a
+            href="#vastu-audit"
+            onClick={handleHomeClick}
+            className="flex items-center space-x-2.5 group cursor-pointer shrink-0"
           >
             <div className="relative p-1 rounded-xl bg-gradient-to-br from-[#FAF0D7] via-[#F3E3C3] to-[#EFE0C2] border border-[#DEC07C] shadow-sm group-hover:border-[#B88628] transition-all">
               <SriYantraMotif className="w-8 h-8 sm:w-9 sm:h-9" animate={false} />
             </div>
             <div className="flex flex-col">
-              <span className="font-serif text-lg sm:text-xl font-bold tracking-wider text-[#4A2E16] flex items-center gap-1.5">
+              <span className="font-serif text-base sm:text-xl font-bold tracking-wider text-[#4A2E16] flex items-center gap-1">
                 VASTUVEDA <span className="text-[#B88628]">AI</span>
               </span>
               <span className="text-[10px] sm:text-[11px] font-semibold text-[#3B2410] tracking-wide uppercase">
@@ -79,15 +101,75 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </a>
 
-          {/* Right Controls: Language, Theme, & User Auth */}
-          <div className="flex items-center space-x-2 sm:space-x-3">
-            
+          {/* Pure Vedic Vastu Desktop Navigation Links */}
+          <nav
+            aria-label="Primary Vedic Vastu Navigation"
+            className="hidden lg:flex items-center space-x-1"
+          >
+            <button
+              type="button"
+              onClick={handleHomeClick}
+              className="px-3 py-2 rounded-xl text-xs font-bold text-[#4A2E16] hover:bg-[#FAF0D7] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Compass className="w-3.5 h-3.5 text-[#B88628]" />
+              <span>{isHi ? 'होम व वास्तु ऑडिट' : 'Home & Vastu Audit'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenVastuGuidance || handleHomeClick}
+              className="px-3 py-2 rounded-xl text-xs font-bold text-[#4A2E16] hover:bg-[#FAF0D7] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-[#B88628]" />
+              <span>{isHi ? '16-ज़ोन व 32-पद मार्गदर्शन' : 'Vedic Vastu Guidance'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenVastuCourses}
+              className="px-3 py-2 rounded-xl text-xs font-bold text-[#4A2E16] hover:bg-[#FAF0D7] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <GraduationCap className="w-3.5 h-3.5 text-[#B88628]" />
+              <span>{isHi ? 'वास्तु कोर्स' : 'Vastu Courses'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenUserManual}
+              className="px-3 py-2 rounded-xl text-xs font-bold text-[#4A2E16] bg-[#FAF0D7] border border-[#DEC07C] hover:bg-[#F3E3C3] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-[#B88628]" />
+              <span>{isHi ? 'उपयोग मार्गदर्शिका' : 'User Manual'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenDeleteData}
+              className="px-3 py-2 rounded-xl text-xs font-bold text-rose-800 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+              <span>{isHi ? 'गोपनीयता / डेटा हटाएं' : 'Privacy & Delete Data'}</span>
+            </button>
+          </nav>
+
+          {/* Right Controls: User Manual shortcut (mobile/tablet), Language, Theme, Profile, Drawer */}
+          <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenUserManual}
+              className="lg:hidden px-2.5 py-1.5 rounded-xl bg-[#FAF0D7] border border-[#DEC07C] text-[11px] font-bold text-[#4A2E16] inline-flex items-center gap-1 cursor-pointer"
+              aria-label="Open User Manual"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-[#B88628]" />
+              <span className="hidden sm:inline">{isHi ? 'मार्गदर्शिका' : 'Manual'}</span>
+            </button>
+
             {/* Quick Language Toggle */}
             <div className="flex items-center bg-[#FAF0D7] rounded-full p-0.5 border border-[#DEC07C]">
               <button
                 type="button"
                 onClick={() => onLanguageChange('en')}
-                className={`px-2.5 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${
+                className={`px-2 py-1 text-[11px] sm:text-xs font-bold rounded-full transition-all cursor-pointer ${
                   currentLang === 'en'
                     ? 'bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] text-[#38210D] border border-[#B88628] shadow-xs'
                     : 'text-[#3B2410] hover:bg-[#F3E3C3]'
@@ -98,7 +180,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => onLanguageChange('hi')}
-                className={`px-2.5 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${
+                className={`px-2 py-1 text-[11px] sm:text-xs font-bold rounded-full transition-all cursor-pointer ${
                   currentLang === 'hi'
                     ? 'bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] text-[#38210D] border border-[#B88628] shadow-xs'
                     : 'text-[#3B2410] hover:bg-[#F3E3C3]'
@@ -123,26 +205,26 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </button>
 
-            {/* User Profile Dropdown (shown only if a session already exists; Sign-In button disabled) */}
+            {/* User Profile Dropdown (shown when session exists) */}
             {isAuthenticated && user && (
               <div id="header-profile-dropdown-container" className="relative">
                 <button
                   type="button"
                   onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                  className="flex items-center space-x-2 p-1.5 sm:px-3 sm:py-1.5 rounded-full border border-[#DEC07C] bg-[#FAF0D7] hover:bg-[#F3E3C3] transition-all cursor-pointer"
+                  className="flex items-center space-x-1.5 p-1.5 sm:px-2.5 sm:py-1.5 rounded-full border border-[#DEC07C] bg-[#FAF0D7] hover:bg-[#F3E3C3] transition-all cursor-pointer"
                 >
                   {user.avatar ? (
-                    <img 
-                      src={user.avatar} 
-                      alt={user.name || 'User'} 
-                      className="w-6 h-6 rounded-full object-cover border border-[#B88628]" 
+                    <img
+                      src={user.avatar}
+                      alt={user.name || 'User'}
+                      className="w-6 h-6 rounded-full object-cover border border-[#B88628]"
                     />
                   ) : (
                     <div className="w-6 h-6 rounded-full bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] text-[#38210D] flex items-center justify-center font-bold text-xs">
                       {(user.name || user.email || 'U')[0].toUpperCase()}
                     </div>
                   )}
-                  <span className="hidden sm:inline text-xs font-semibold text-[#3B2410] max-w-[100px] truncate">
+                  <span className="hidden xl:inline text-xs font-semibold text-[#3B2410] max-w-[90px] truncate">
                     {user.name || 'Account'}
                   </span>
                 </button>
@@ -157,13 +239,39 @@ export const Header: React.FC<HeaderProps> = ({
                         {user.email}
                       </div>
                     </div>
+                    {onOpenDashboard && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProfileDropdownOpen(false);
+                          onOpenDashboard();
+                        }}
+                        className="w-full text-left p-2 rounded-xl hover:bg-[#FAF0D7] text-[#4A2E16] font-bold flex items-center space-x-2 transition-colors cursor-pointer mt-1"
+                      >
+                        <LayoutDashboard className="w-3.5 h-3.5 text-[#B88628]" />
+                        <span>{isHi ? 'मेरा वास्तु डैशबोर्ड' : 'My Vastu Dashboard'}</span>
+                      </button>
+                    )}
+                    {onOpenDeleteData && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProfileDropdownOpen(false);
+                          onOpenDeleteData();
+                        }}
+                        className="w-full text-left p-2 rounded-xl hover:bg-rose-50 text-rose-700 font-bold flex items-center space-x-2 transition-colors cursor-pointer mt-0.5"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>{isHi ? 'मेरा सारा डेटा हटाएं' : 'Delete All My Data'}</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
                         setProfileDropdownOpen(false);
                         logout();
                       }}
-                      className="w-full text-left p-2 rounded-xl hover:bg-[#FAF0D7] text-rose-700 flex items-center space-x-2 transition-colors cursor-pointer mt-1"
+                      className="w-full text-left p-2 rounded-xl hover:bg-[#FAF0D7] text-[#3B2410] flex items-center space-x-2 transition-colors cursor-pointer mt-0.5"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                       <span>{isHi ? 'साइन आउट' : 'Sign Out'}</span>
@@ -173,8 +281,18 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             )}
 
+            {/* Mobile Menu Drawer Trigger */}
+            {onOpenCategoryDrawer && (
+              <button
+                type="button"
+                onClick={onOpenCategoryDrawer}
+                className="lg:hidden p-2 rounded-xl border border-[#DEC07C] bg-[#FAF0D7] text-[#4A2E16] hover:bg-[#F3E3C3] cursor-pointer"
+                aria-label="Open Navigation Menu"
+              >
+                <Menu className="w-4 h-4" />
+              </button>
+            )}
           </div>
-
         </div>
       </div>
     </header>

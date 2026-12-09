@@ -204,7 +204,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
         <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2 text-left">
           <div className="flex items-center space-x-2 text-[11px] text-slate-600 dark:text-slate-400">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-            <span>{isHi ? "सत्यापित वास्तु एवं केपी जन्मपत्री कैलकुलेटर" : "Verified Spatial Vastu & KP Kundli Calculator"}</span>
+            <span>{isHi ? "सत्यापित 16-ज़ोन एवं 32-पद वास्तु कैलकुलेटर" : "Verified 16-Zone & 32-Pada Vastu Calculator"}</span>
           </div>
           <div className="flex items-center space-x-2 text-[11px] text-slate-600 dark:text-slate-400">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />

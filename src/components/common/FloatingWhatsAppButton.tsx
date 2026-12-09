@@ -4,12 +4,10 @@ import { Language } from '../../types/index.ts';
 
 interface FloatingWhatsAppButtonProps {
   currentLang?: Language;
-  onOpenConsultation?: () => void;
 }
 
 export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({
-  currentLang = 'en',
-  onOpenConsultation
+  currentLang = 'en'
 }) => {
   const isHi = currentLang === 'hi';
   const [showTooltip, setShowTooltip] = useState(false);

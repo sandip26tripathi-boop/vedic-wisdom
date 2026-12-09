@@ -134,7 +134,8 @@ const UNLOCKED_MODES = new Set<VastuPropertyMode>(['home', 'office']);
 
 interface SimplifiedVastuCheckerProps {
   currentLang: Language;
-  onOpenBooking?: (service?: string) => void;
+  onOpenUserManual?: () => void;
+  onOpenDeleteData?: () => void;
 }
 
 const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
@@ -209,7 +210,11 @@ const QUICK_FACING_OPTIONS = [
   { labelEn: 'North-West', labelHi: 'वायव्य (NW)', deg: 315 }
 ];
 
-export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ currentLang }) => {
+export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
+  currentLang,
+  onOpenUserManual,
+  onOpenDeleteData
+}) => {
   const isHi = currentLang === 'hi';
   const { user } = useAuth();
 
@@ -1041,6 +1046,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
 
   return (
     <section
+      id="vastu-audit"
       ref={checkerRef}
       className="w-full py-6 sm:py-10 px-3 sm:px-6 lg:px-8 pb-24 sm:pb-16 bg-[#FDFBF5] dark:bg-[#F3E6CE] text-[#4A2E16] dark:text-[#3B2410] transition-colors"
     >
@@ -1169,8 +1175,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
               </button>
             </div>
 
-            {/* Clarity Block 1: 4-Badge Pillar Strip */}
-            <div className="max-w-4xl mx-auto pt-4">
+            {/* Clarity Block 1: 4-Badge Pillar Strip (16-Zone & 32-Pada Guidance Anchor) */}
+            <div id="vastu-guidance" className="max-w-4xl mx-auto pt-4 scroll-mt-24">
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
                 {[
                   {
@@ -2298,6 +2304,28 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 >
                   {isHi ? '← और स्थान जोड़ें' : '← Edit / Add Zones'}
                 </button>
+
+                {onOpenDeleteData && (
+                  <button
+                    type="button"
+                    onClick={onOpenDeleteData}
+                    className="min-h-[48px] py-3 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-800 font-bold text-xs sm:text-sm transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
+                  >
+                    <Trash2 className="w-4 h-4 text-rose-600" />
+                    <span>{isHi ? 'मेरा सारा डेटा हटाएं' : 'Delete All My Data'}</span>
+                  </button>
+                )}
+
+                {onOpenUserManual && (
+                  <button
+                    type="button"
+                    onClick={onOpenUserManual}
+                    className="min-h-[48px] py-3 px-4 rounded-xl bg-[#FAF0D7] hover:bg-[#F3E3C3] border border-[#DEC07C] text-[#4A2E16] font-bold text-xs sm:text-sm transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
+                  >
+                    <BookOpen className="w-4 h-4 text-[#B88628]" />
+                    <span>{isHi ? 'उपयोग मार्गदर्शिका' : 'User Manual'}</span>
+                  </button>
+                )}
               </div>
 
               {isSavedToCloud && (

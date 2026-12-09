@@ -11,7 +11,10 @@ import {
   ArrowUp, 
   Lock, 
   Compass, 
-  CheckCircle2
+  CheckCircle2,
+  BookOpen,
+  GraduationCap,
+  Trash2
 } from 'lucide-react';
 import type { LegalDocType } from './legal/LegalModal.tsx';
 
@@ -22,11 +25,11 @@ interface FooterProps {
   onLanguageChange: (lang: Language) => void;
   currentTheme: Theme;
   onThemeToggle: () => void;
-  onOpenBooking?: (serviceType?: string) => void;
-  onScrollTo?: (elementId: string) => void;
   onOpenLegalDoc?: (doc: LegalDocType) => void;
-  onOpenCompassModal?: () => void;
   onOpenCookieSettings?: () => void;
+  onOpenUserManual?: () => void;
+  onOpenVastuCourses?: () => void;
+  onOpenDeleteData?: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
@@ -36,6 +39,9 @@ export const Footer: React.FC<FooterProps> = ({
   onThemeToggle,
   onOpenLegalDoc,
   onOpenCookieSettings,
+  onOpenUserManual,
+  onOpenVastuCourses,
+  onOpenDeleteData
 }) => {
   const isHi = currentLang === 'hi';
   const [internalLegalDoc, setInternalLegalDoc] = useState<LegalDocType | null>(null);
@@ -192,6 +198,42 @@ export const Footer: React.FC<FooterProps> = ({
             </h3>
             
             <ul className="space-y-1.5 text-[16px] sm:text-[17px]">
+              {onOpenUserManual && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenUserManual}
+                    className="min-h-[48px] w-full flex items-center gap-2 hover:text-[#B88628] transition-colors text-left cursor-pointer text-[#4A2E16] font-extrabold"
+                  >
+                    <BookOpen className="w-4 h-4 text-[#B88628] shrink-0" />
+                    <span>{isHi ? "उपयोग मार्गदर्शिका (User Manual)" : "User Manual (Step-by-Step Guide)"}</span>
+                  </button>
+                </li>
+              )}
+              {onOpenVastuCourses && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenVastuCourses}
+                    className="min-h-[48px] w-full flex items-center gap-2 hover:text-[#B88628] transition-colors text-left cursor-pointer text-[#4A2E16] font-bold"
+                  >
+                    <GraduationCap className="w-4 h-4 text-[#B88628] shrink-0" />
+                    <span>{isHi ? "वैदिक वास्तु पाठ्यक्रम" : "Vedic Vastu Shastra Courses"}</span>
+                  </button>
+                </li>
+              )}
+              {onOpenDeleteData && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenDeleteData}
+                    className="min-h-[48px] w-full flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-50/90 hover:bg-rose-100 border border-rose-300 text-rose-800 transition-colors text-left cursor-pointer font-extrabold text-[15px]"
+                  >
+                    <Trash2 className="w-4 h-4 text-rose-600 shrink-0" />
+                    <span>{isHi ? "मेरा सारा डेटा हटाएं (Delete All Data)" : "Delete All My Data"}</span>
+                  </button>
+                </li>
+              )}
               <li>
                 <button
                   type="button"

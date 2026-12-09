@@ -6,18 +6,14 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Language, Theme } from './types/index.ts';
 import { AuthProvider, useAuth } from './context/AuthContext.tsx';
-import { CartProvider, useCart } from './context/CartContext.tsx';
+import { CartProvider } from './context/CartContext.tsx';
 import { CurrencyProvider } from './context/CurrencyContext.tsx';
-import { useRequireAuth } from './hooks/useRequireAuth.ts';
 import { useAutoLogout } from './hooks/useAutoLogout.ts';
 import { Header } from './components/Header.tsx';
 import { SimplifiedVastuChecker } from './components/home/SimplifiedVastuChecker.tsx';
 import { Footer } from './components/Footer.tsx';
 import { SelfHealingBoundary } from './components/common/SelfHealingBoundary.tsx';
-import { DigitalReportItem, digitalReportsData } from './data/digitalReports.ts';
-import { Sparkles, ArrowLeft, ShieldCheck, AlertTriangle, X } from 'lucide-react';
-import { SriYantraMotif } from './components/SriYantraMotif.tsx';
-import { StatutoryDisclaimerBanner } from './components/common/StatutoryDisclaimerBanner.tsx';
+import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
 import type { LegalDocType } from './components/legal/LegalModal.tsx';
 import {
   CookieConsentBanner,
@@ -25,40 +21,39 @@ import {
   type CookieConsentRecord
 } from './components/legal/CookieConsentBanner.tsx';
 
-// Code-split heavy below-the-fold sections for instant initial render (95+ Mobile PageSpeed)
-const ExpertProfile = lazy(() => import('./components/trust/ExpertProfile.tsx').then(m => ({ default: m.ExpertProfile })));
-const FloorPlanUploadWizard = lazy(() => import('./components/intake/FloorPlanUploadWizard.tsx').then(m => ({ default: m.FloorPlanUploadWizard })));
-const ServiceGrid = lazy(() => import('./components/services/ServiceGrid.tsx').then(m => ({ default: m.ServiceGrid })));
-const TieredPricing = lazy(() => import('./components/pricing/TieredPricing.tsx').then(m => ({ default: m.TieredPricing })));
-const OfflineWorkflowSection = lazy(() => import('./components/OfflineWorkflowSection.tsx').then(m => ({ default: m.OfflineWorkflowSection })));
-const ConsultationsGrid = lazy(() => import('./components/ConsultationsGrid.tsx').then(m => ({ default: m.ConsultationsGrid })));
-const DigitalReportsSection = lazy(() => import('./components/DigitalReportsSection.tsx').then(m => ({ default: m.DigitalReportsSection })));
-const AstroToolsEngine = lazy(() => import('./components/AstroToolsEngine.tsx').then(m => ({ default: m.AstroToolsEngine })));
-const AcademyDirectory = lazy(() => import('./components/AcademyDirectory.tsx').then(m => ({ default: m.AcademyDirectory })));
-const LeadershipSection = lazy(() => import('./components/LeadershipSection.tsx').then(m => ({ default: m.LeadershipSection })));
-const CaseStudiesSection = lazy(() => import('./components/home/CaseStudiesSection.tsx').then(m => ({ default: m.CaseStudiesSection })));
-const BlogSection = lazy(() => import('./components/blog/BlogSection.tsx').then(m => ({ default: m.BlogSection })));
-const FAQSection = lazy(() => import('./components/home/FAQSection.tsx').then(m => ({ default: m.FAQSection })));
-const FloatingWhatsAppButton = lazy(() => import('./components/common/FloatingWhatsAppButton.tsx').then(m => ({ default: m.FloatingWhatsAppButton })));
-const BackToTopButton = lazy(() => import('./components/common/BackToTopButton.tsx').then(m => ({ default: m.BackToTopButton })));
-const MobileCategoryDrawer = lazy(() => import('./components/common/MobileCategoryDrawer.tsx').then(m => ({ default: m.MobileCategoryDrawer })));
-
-// Code-split heavy interactive modals & secondary views for 95+ Mobile Performance
-const BookingModal = lazy(() => import('./components/BookingModal.tsx').then(m => ({ default: m.BookingModal })));
-const ConsultationScopeModal = lazy(() => import('./components/ConsultationScopeModal.tsx').then(m => ({ default: m.ConsultationScopeModal })));
-const CourseEnrollModal = lazy(() => import('./components/CourseEnrollModal.tsx').then(m => ({ default: m.CourseEnrollModal })));
-const ReportOrderModal = lazy(() => import('./components/ReportOrderModal.tsx').then(m => ({ default: m.ReportOrderModal })));
-const AuthModal = lazy(() => import('./components/AuthModal.tsx').then(m => ({ default: m.AuthModal })));
-const ClientDashboard = lazy(() => import('./components/ClientDashboard.tsx').then(m => ({ default: m.ClientDashboard })));
-const AstroCopilot = lazy(() => import('./components/ai/AstroCopilot.tsx').then(m => ({ default: m.AstroCopilot })));
-const ReportForm = lazy(() => import('./components/reports/ReportForm.tsx').then(m => ({ default: m.ReportForm })));
-const ReportViewer = lazy(() => import('./components/reports/ReportViewer.tsx').then(m => ({ default: m.ReportViewer })));
-const CartDrawer = lazy(() => import('./components/cart/CartDrawer.tsx').then(m => ({ default: m.CartDrawer })));
-const CheckoutView = lazy(() => import('./components/cart/CheckoutView.tsx').then(m => ({ default: m.CheckoutView })));
-const SampleReportModal = lazy(() => import('./components/reports/SampleReportModal.tsx').then(m => ({ default: m.SampleReportModal })));
-const CompassCalibrationModal = lazy(() => import('./components/interactive/CompassCalibrationModal.tsx').then(m => ({ default: m.CompassCalibrationModal })));
-const LegalModal = lazy(() => import('./components/legal/LegalModal.tsx').then(m => ({ default: m.LegalModal })));
-const AuthGate = lazy(() => import('./components/auth/AuthGate.tsx').then(m => ({ default: m.AuthGate })));
+const FloatingWhatsAppButton = lazy(() =>
+  import('./components/common/FloatingWhatsAppButton.tsx').then((m) => ({
+    default: m.FloatingWhatsAppButton
+  }))
+);
+const BackToTopButton = lazy(() =>
+  import('./components/common/BackToTopButton.tsx').then((m) => ({ default: m.BackToTopButton }))
+);
+const MobileCategoryDrawer = lazy(() =>
+  import('./components/common/MobileCategoryDrawer.tsx').then((m) => ({
+    default: m.MobileCategoryDrawer
+  }))
+);
+const AuthModal = lazy(() =>
+  import('./components/AuthModal.tsx').then((m) => ({ default: m.AuthModal }))
+);
+const ClientDashboard = lazy(() =>
+  import('./components/ClientDashboard.tsx').then((m) => ({ default: m.ClientDashboard }))
+);
+const LegalModal = lazy(() =>
+  import('./components/legal/LegalModal.tsx').then((m) => ({ default: m.LegalModal }))
+);
+const UserManualModal = lazy(() =>
+  import('./components/legal/UserManualModal.tsx').then((m) => ({ default: m.UserManualModal }))
+);
+const VedicVastuCoursesModal = lazy(() =>
+  import('./components/courses/VedicVastuCoursesModal.tsx').then((m) => ({
+    default: m.VedicVastuCoursesModal
+  }))
+);
+const DeleteDataModal = lazy(() =>
+  import('./components/legal/DeleteDataModal.tsx').then((m) => ({ default: m.DeleteDataModal }))
+);
 
 function MainApp() {
   const [currentLang, setCurrentLang] = useState<Language>(() => {
@@ -70,64 +65,44 @@ function MainApp() {
     }
     return 'en';
   });
-  // Light / Dark Theme State with persistence in localStorage and system preferences
+
   const [currentTheme, setCurrentTheme] = useState<Theme>(() => {
     try {
       const saved = localStorage.getItem('vw_theme') as Theme | null;
       if (saved === 'dark' || saved === 'light') return saved;
-      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        return 'dark';
-      }
     } catch {
       // fallback
     }
     return 'light';
   });
-  const { requireAuth } = useRequireAuth();
-  const { user, isAuthenticated, isAuthModalOpen, sessionExpiredNotification, clearSessionExpiredNotification, openAuthModal, rememberedUser, reloginRememberedUser } = useAuth();
-  const { isCartOpen } = useCart();
 
-  // Session Inactivity Auto-Logout (15 minutes of inactivity triggers auto-signout)
+  const {
+    user,
+    isAuthModalOpen,
+    sessionExpiredNotification,
+    clearSessionExpiredNotification,
+    dataDeletionBanner,
+    clearDataDeletionBanner
+  } = useAuth();
+
   useAutoLogout({
-    timeoutMs: 15 * 60 * 1000 // 15-minute standard security timeout
+    timeoutMs: 15 * 60 * 1000
   });
-  
-  // Navigation View State: 'website' | 'dashboard' | 'generate-report' | 'checkout'
-  const [activeView, setActiveView] = useState<'website' | 'dashboard' | 'generate-report' | 'checkout'>('website');
 
-  // Automatically return to website view if session terminates while on dashboard
+  const [activeView, setActiveView] = useState<'website' | 'dashboard'>('website');
+
   useEffect(() => {
     if (!user && activeView === 'dashboard') {
       setActiveView('website');
     }
   }, [user, activeView]);
 
-  // AI Generated Report State (Module 1)
-  const [generatedReportData, setGeneratedReportData] = useState<any | null>(null);
-
-  // AstroCopilot Modal State
-  const [isCopilotOpen, setIsCopilotOpen] = useState(false);
-
-  // Category Directory Slide-Over Drawer State (Accessible on Mobile & Desktop)
   const [isCategoryDrawerOpen, setIsCategoryDrawerOpen] = useState(false);
-
-  // Modals state
-  const [isBookingOpen, setIsBookingOpen] = useState(false);
-  const [bookingServiceId, setBookingServiceId] = useState('industrial');
-
-  const [isScopeOpen, setIsScopeOpen] = useState(false);
-  const [scopeServiceId, setScopeServiceId] = useState('industrial');
-
-  const [isEnrollOpen, setIsEnrollOpen] = useState(false);
-  const [enrollCourseId, setEnrollCourseId] = useState('kpMastery');
-
-  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
-  const [selectedReport, setSelectedReport] = useState<DigitalReportItem | null>(digitalReportsData[0]);
-
-  // Elite Commercial Consultancy Modals
-  const [isSampleReportOpen, setIsSampleReportOpen] = useState(false);
-  const [isCompassModalOpen, setIsCompassModalOpen] = useState(false);
+  const [isUserManualOpen, setIsUserManualOpen] = useState(false);
+  const [isVastuCoursesOpen, setIsVastuCoursesOpen] = useState(false);
+  const [isDeleteDataOpen, setIsDeleteDataOpen] = useState(false);
   const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocType | null>(null);
+
   const [isCookieConsentOpen, setIsCookieConsentOpen] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY);
@@ -151,26 +126,24 @@ function MainApp() {
     setIsCookieConsentOpen(false);
   };
 
-  // Dynamic Bilingual SEO Meta Title, Description & html[lang]
   useEffect(() => {
     document.documentElement.lang = currentLang === 'hi' ? 'hi' : 'en';
     document.title =
       currentLang === 'hi'
         ? 'VastuVeda AI — Vedic Wisdom | घर और ऑफिस का वास्तु 2 मिनट में जांचें'
-        : 'VastuVeda AI — Vedic Wisdom | Check Home & Office Vastu in 2 Minutes';
+        : 'VastuVeda AI — Vedic Wisdom | Check Home, Office & Plot Vastu in 2 Minutes';
 
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute(
         'content',
         currentLang === 'hi'
-          ? 'VastuVeda AI — Vedic Wisdom: बिना तोड़-फोड़ घर व ऑफिस का वास्तु जांचें। 32-पद मुख्य द्वार विश्लेषण, फ्लोर प्लान विश्लेषक, ऊर्जा स्कैनर व हिंदी/अंग्रेजी पीडीएफ रिपोर्ट।'
-          : 'Check Home and Office Vastu in 2 minutes with VastuVeda AI — Vedic Wisdom. 32-Pada main entrance analysis, Floor Plan analyzer, Aura Energy Scanner & zero-demolition guidance.'
+          ? 'VastuVeda AI — Vedic Wisdom: बिना तोड़-फोड़ घर, ऑफिस व प्लॉट का शुद्ध वैदिक वास्तु जांचें। 16-ज़ोन पंचतत्व, 32-पद मुख्य द्वार विश्लेषण व 15-20 पेज PDF।'
+          : 'Check Home, Office, and Plot Vastu in 2 minutes with VastuVeda AI — Vedic Wisdom. 16-Zone Panchtatva harmony, 32-Pada Vastu Purusha Mandala & 15-20 Page PDF.'
       );
     }
   }, [currentLang]);
 
-  // Handle theme updates & persist to localStorage
   useEffect(() => {
     const root = document.documentElement;
     if (currentTheme === 'dark') {
@@ -191,411 +164,186 @@ function MainApp() {
     setCurrentTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
-  // Universal Gated Action Handlers
-  const handleOpenBooking = (serviceId: string = 'industrial') => {
-    requireAuth(() => {
-      setBookingServiceId(serviceId);
-      setIsBookingOpen(true);
-    }, {
-      message: currentLang === 'hi' 
-        ? 'परामर्श बुक करने के लिए कृपया अपना मोबाइल नंबर सत्यापित करें।' 
-        : 'Please authenticate & verify your mobile number to book your consultation.',
-      source: `booking-${serviceId}`
-    });
-  };
-
-  const handleOpenScope = (serviceId: string) => {
-    setScopeServiceId(serviceId);
-    setIsScopeOpen(true);
-  };
-
-  const handleOpenEnroll = (courseId: string) => {
-    requireAuth(() => {
-      setEnrollCourseId(courseId);
-      setIsEnrollOpen(true);
-    }, {
-      message: currentLang === 'hi' 
-        ? 'कोर्स में प्रवेश पाने के लिए कृपया अपना मोबाइल नंबर सत्यापित करें।' 
-        : 'Please authenticate & verify your mobile number to enroll in this academy program.',
-      source: `course-${courseId}`
-    });
-  };
-
-  const handleOpenReportModal = (report: DigitalReportItem) => {
-    requireAuth(() => {
-      setSelectedReport(report);
-      setIsReportModalOpen(true);
-    }, {
-      message: currentLang === 'hi' 
-        ? 'डिजिटल रिपोर्ट अनलॉक करने के लिए कृपया अपना मोबाइल नंबर सत्यापित करें।' 
-        : 'Please authenticate & verify your mobile number to order this digital report.',
-      source: `report-${report.id}`
-    });
-  };
-
-  const handleOpenGenerateReport = () => {
-    setGeneratedReportData(null);
-    setActiveView('generate-report');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleProceedToCheckout = () => {
-    requireAuth(() => {
-      setActiveView('checkout');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, {
-      message: currentLang === 'hi'
-        ? 'सुरक्षित चेकआउट हेतु कृपया अपना मोबाइल नंबर सत्यापित करें।'
-        : 'Please authenticate & verify your mobile number to proceed to secure checkout.',
-      source: 'cart-checkout'
-    });
-  };
-
-  const handleScrollTo = (elementId: string) => {
-    // If not in website view, switch back to website first then scroll
+  const scrollToSection = (elementId: string) => {
     if (activeView !== 'website') {
       setActiveView('website');
       setTimeout(() => {
-        const element = document.getElementById(elementId);
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 100);
+        const el = document.getElementById(elementId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        else window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 150);
       return;
     }
-
-    const element = document.getElementById(elementId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+    const el = document.getElementById(elementId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
   return (
-    <div className={`w-full max-w-full overflow-x-clip min-h-screen flex flex-col font-sans transition-colors duration-300 ${currentLang === 'hi' ? 'font-hindi' : ''} bg-[#FAF6F0] dark:bg-[#150B0E] text-stone-800 dark:text-stone-100`}>
-      
-      {/* Global Statutory Disclaimer Banner */}
-      <StatutoryDisclaimerBanner 
-        currentLang={currentLang}
-        onOpenDisclaimerModal={() => setActiveLegalDoc('disclaimer')}
-      />
-
-      {/* Inactivity Session Expired Floating Notification Toast */}
-      {sessionExpiredNotification && (
-        <div className="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 max-w-lg w-full px-4 animate-in slide-in-from-top-4 duration-300">
-          <div className="p-3.5 rounded-2xl bg-amber-500/95 dark:bg-amber-600/95 text-slate-950 shadow-2xl border border-amber-300 flex items-center justify-between gap-3 text-xs font-semibold backdrop-blur-sm">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-slate-950 shrink-0" />
+    <div className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col bg-[#FDFBF5] dark:bg-[#F3E6CE] text-[#3B2410] dark:text-[#3B2410] selection:bg-[#E5B95C]/30 selection:text-[#4A2E16]">
+      {/* Data Deletion Confirmation Banner */}
+      {dataDeletionBanner && (
+        <div
+          role="status"
+          className="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-lg animate-in fade-in slide-in-from-top-4 duration-200"
+        >
+          <div className="p-4 rounded-2xl bg-emerald-600 text-white shadow-2xl border border-emerald-400 flex items-center justify-between gap-3 text-xs sm:text-sm font-bold">
+            <div className="flex items-center gap-2.5">
+              <CheckCircle2 className="w-5 h-5 shrink-0" />
               <span>
                 {currentLang === 'hi'
-                  ? 'निष्क्रियता के कारण सत्र समाप्त हो गया है। कृपया पुनः लॉगिन करें।'
-                  : sessionExpiredNotification}
+                  ? 'आपका सारा वास्तु डेटा, रिपोर्ट्स और स्थानीय ब्राउज़र स्टोरेज स्थायी रूप से हटा दिया गया है।'
+                  : dataDeletionBanner}
               </span>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                onClick={() => {
-                  clearSessionExpiredNotification();
-                  if (rememberedUser) {
-                    reloginRememberedUser();
-                  } else {
-                    openAuthModal();
-                  }
-                }}
-                className="px-2.5 py-1 rounded-lg bg-slate-950 text-white text-[11px] font-bold hover:bg-slate-900 cursor-pointer shadow-xs"
-              >
-                {currentLang === 'hi' ? 'पुनः लॉगिन करें' : 'Log In Again'}
-              </button>
-              <button
-                onClick={clearSessionExpiredNotification}
-                className="p-1 text-slate-950 hover:opacity-70 cursor-pointer"
-                aria-label="Dismiss"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={clearDataDeletionBanner}
+              className="p-1 text-white hover:opacity-75 cursor-pointer shrink-0"
+              aria-label="Dismiss confirmation"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
         </div>
       )}
 
-      {/* VIEW 0: OFFICIAL ENCRYPTED CHECKOUT ROUTE */}
-      {activeView === 'checkout' ? (
-        <div className="w-full max-w-full overflow-x-clip min-h-screen flex flex-col">
-          <Header
-            currentLang={currentLang}
-            onLanguageChange={setCurrentLang}
-            currentTheme={currentTheme}
-            onThemeToggle={handleThemeToggle}
-            onOpenBooking={handleOpenBooking}
-            onOpenDashboard={() => setActiveView('dashboard')}
-            onOpenCopilot={() => setIsCopilotOpen(true)}
-            onOpenGenerateReport={handleOpenGenerateReport}
-            onOpenCategoryDrawer={() => setIsCategoryDrawerOpen(true)}
-          />
-
-          <main className="w-full max-w-full overflow-x-clip flex-1">
-            <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><div className="w-8 h-8 rounded-full border-2 border-[#D4AF37] border-t-transparent animate-spin" /></div>}>
-              <CheckoutView
-                currentLang={currentLang}
-                onReturnToWebsite={() => setActiveView('website')}
-                onOpenBooking={handleOpenBooking}
-              />
-            </Suspense>
-          </main>
-
-          <Footer
-            currentLang={currentLang}
-            onLanguageChange={setCurrentLang}
-            currentTheme={currentTheme}
-            onThemeToggle={handleThemeToggle}
-            onOpenBooking={handleOpenBooking}
-            onScrollTo={handleScrollTo}
-            onOpenLegalDoc={(doc) => setActiveLegalDoc(doc)}
-            onOpenCompassModal={() => setIsCompassModalOpen(true)}
-          />
+      {/* Session Expiry Toast Notification Banner */}
+      {sessionExpiredNotification && (
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md animate-in fade-in slide-in-from-top-4 duration-200">
+          <div className="p-3.5 rounded-2xl bg-amber-500 text-slate-950 shadow-2xl border border-amber-300 flex items-center justify-between text-xs font-bold">
+            <div className="flex items-center space-x-2">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>
+                {currentLang === 'hi'
+                  ? '15 मिनट की निष्क्रियता के कारण सत्र समाप्त हो गया। कृपया पुनः लॉगिन करें।'
+                  : sessionExpiredNotification}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={clearSessionExpiredNotification}
+              className="p-1 text-slate-950 hover:opacity-70 cursor-pointer"
+              aria-label="Dismiss"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
-      ) : activeView === 'dashboard' ? (
-        /* VIEW 1: PROTECTED ENTERPRISE CLIENT DASHBOARD */
-        <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 rounded-full border-2 border-[#D4AF37] border-t-transparent animate-spin" /></div>}>
+      )}
+
+      {activeView === 'dashboard' ? (
+        <Suspense
+          fallback={
+            <div className="min-h-screen flex items-center justify-center">
+              <div className="w-8 h-8 rounded-full border-2 border-[#B88628] border-t-transparent animate-spin" />
+            </div>
+          }
+        >
           <ClientDashboard
             currentLang={currentLang}
             onReturnToWebsite={() => setActiveView('website')}
-            onOpenBooking={handleOpenBooking}
-            onOpenGenerateReport={handleOpenGenerateReport}
+            onOpenUserManual={() => setIsUserManualOpen(true)}
+            onOpenVastuCourses={() => setIsVastuCoursesOpen(true)}
+            onOpenDeleteData={() => setIsDeleteDataOpen(true)}
           />
         </Suspense>
-      ) : activeView === 'generate-report' ? (
-        /* VIEW 2: MODULE 1 - AI DIGITAL REPORT GENERATION AGENT */
-        <div className="w-full max-w-full overflow-x-clip min-h-screen flex flex-col">
-          <Header
-            currentLang={currentLang}
-            onLanguageChange={setCurrentLang}
-            currentTheme={currentTheme}
-            onThemeToggle={handleThemeToggle}
-            onOpenBooking={handleOpenBooking}
-            onOpenDashboard={() => setActiveView('dashboard')}
-            onOpenCopilot={() => setIsCopilotOpen(true)}
-            onOpenGenerateReport={handleOpenGenerateReport}
-            onOpenCategoryDrawer={() => setIsCategoryDrawerOpen(true)}
-          />
-
-          <main className="w-full max-w-full overflow-x-clip flex-1 container mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            {/* Back to Website Button */}
-            <div className="max-w-4xl mx-auto mb-6 flex items-center justify-between">
-              <button
-                onClick={() => { setActiveView('website'); setGeneratedReportData(null); }}
-                className="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Return to Vedic Wisdom Platform</span>
-              </button>
-
-              <div className="hidden sm:flex items-center space-x-2 text-xs font-semibold text-[#B45309] dark:text-[#F3E5AB]">
-                <Sparkles className="w-4 h-4 text-[#D4AF37]" />
-                <span>Computational Vedic & KP Analytics Agent</span>
-              </div>
-            </div>
-
-            {/* Render Report Form or Generated Report Dossier */}
-            <Suspense fallback={<div className="py-20 flex items-center justify-center"><div className="w-8 h-8 rounded-full border-2 border-[#D4AF37] border-t-transparent animate-spin" /></div>}>
-              {generatedReportData ? (
-                <ReportViewer
-                  reportData={generatedReportData}
-                  currentLang={currentLang}
-                  onBack={() => setGeneratedReportData(null)}
-                  onOpenBooking={() => handleOpenBooking('astrology')}
-                />
-              ) : (
-                <ReportForm
-                  currentLang={currentLang}
-                  onReportGenerated={(data) => {
-                    setGeneratedReportData(data);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                />
-              )}
-            </Suspense>
-          </main>
-
-          <Footer
-            currentLang={currentLang}
-            onLanguageChange={setCurrentLang}
-            currentTheme={currentTheme}
-            onThemeToggle={handleThemeToggle}
-            onOpenBooking={handleOpenBooking}
-            onScrollTo={handleScrollTo}
-            onOpenLegalDoc={(doc) => setActiveLegalDoc(doc)}
-            onOpenCompassModal={() => setIsCompassModalOpen(true)}
-          />
-        </div>
       ) : (
-        /* VIEW 3: PUBLIC HIGH-CONVERTING VEDIC WISDOM PLATFORM */
         <>
-          {/* Primary Sticky Header */}
           <Header
             currentLang={currentLang}
             onLanguageChange={setCurrentLang}
             currentTheme={currentTheme}
             onThemeToggle={handleThemeToggle}
-            onOpenBooking={handleOpenBooking}
+            onNavigateHomeAudit={() => scrollToSection('vastu-audit')}
+            onOpenVastuGuidance={() => scrollToSection('vastu-guidance')}
+            onOpenVastuCourses={() => setIsVastuCoursesOpen(true)}
+            onOpenUserManual={() => setIsUserManualOpen(true)}
+            onOpenDeleteData={() => setIsDeleteDataOpen(true)}
             onOpenDashboard={() => setActiveView('dashboard')}
-            onOpenCopilot={() => setIsCopilotOpen(true)}
-            onOpenGenerateReport={handleOpenGenerateReport}
             onOpenCategoryDrawer={() => setIsCategoryDrawerOpen(true)}
           />
 
-          {/* Main Content Sections */}
           <main className="w-full max-w-full overflow-x-clip flex-1">
-            {/* SIMPLIFIED 3-STEP MAGIC VASTU CHECKER WITH SELF-HEALING BOUNDARY */}
             <SelfHealingBoundary moduleName="Vastu Checker" isHi={currentLang === 'hi'}>
               <SimplifiedVastuChecker
                 currentLang={currentLang}
-                onOpenBooking={handleOpenBooking}
+                onOpenUserManual={() => setIsUserManualOpen(true)}
+                onOpenDeleteData={() => setIsDeleteDataOpen(true)}
               />
             </SelfHealingBoundary>
           </main>
 
-          {/* Minimalist Footer */}
           <Footer
             currentLang={currentLang}
             onLanguageChange={setCurrentLang}
             currentTheme={currentTheme}
             onThemeToggle={handleThemeToggle}
-            onOpenBooking={handleOpenBooking}
-            onScrollTo={handleScrollTo}
             onOpenLegalDoc={(doc) => setActiveLegalDoc(doc)}
-            onOpenCompassModal={() => setIsCompassModalOpen(true)}
             onOpenCookieSettings={() => setIsCookieConsentOpen(true)}
+            onOpenUserManual={() => setIsUserManualOpen(true)}
+            onOpenVastuCourses={() => setIsVastuCoursesOpen(true)}
+            onOpenDeleteData={() => setIsDeleteDataOpen(true)}
           />
         </>
       )}
 
-      {/* Direct Pre-Filled WhatsApp Support & Consultation Desk */}
       <Suspense fallback={null}>
-        <FloatingWhatsAppButton 
-          currentLang={currentLang} 
-          onOpenConsultation={() => handleOpenBooking('general')}
-        />
-      </Suspense>
-
-      {/* Floating Back to Top Anchor Button */}
-      <Suspense fallback={null}>
+        <FloatingWhatsAppButton currentLang={currentLang} />
         <BackToTopButton currentLang={currentLang} />
-      </Suspense>
 
-      {/* Category Action Menu & Slide-Over Drawer (Mobile & Desktop) */}
-      <Suspense fallback={null}>
         <MobileCategoryDrawer
           currentLang={currentLang}
           onLanguageChange={setCurrentLang}
           currentTheme={currentTheme}
           onThemeToggle={handleThemeToggle}
-          onScrollTo={handleScrollTo}
-          onOpenCopilot={() => setIsCopilotOpen(true)}
-          onOpenBooking={handleOpenBooking}
-          onOpenGenerateReport={handleOpenGenerateReport}
+          onNavigateHomeAudit={() => scrollToSection('vastu-audit')}
+          onOpenVastuGuidance={() => scrollToSection('vastu-guidance')}
+          onOpenVastuCourses={() => setIsVastuCoursesOpen(true)}
+          onOpenUserManual={() => setIsUserManualOpen(true)}
+          onOpenDeleteData={() => setIsDeleteDataOpen(true)}
           isOpen={isCategoryDrawerOpen}
           onClose={() => setIsCategoryDrawerOpen(false)}
           onOpen={() => setIsCategoryDrawerOpen(true)}
         />
-      </Suspense>
 
-      {/* Modals & Slide-Overs wrapped in Suspense for Zero Initial Load Impact */}
-      <Suspense fallback={null}>
-        {/* Streaming AI AstroCopilot Assistant Modal */}
-        {isCopilotOpen && (
-          <AstroCopilot
-            isOpen={isCopilotOpen}
-            onClose={() => setIsCopilotOpen(false)}
-            currentLang={currentLang}
-          />
-        )}
-
-        {/* Global Slide-Over Cart Drawer (Lazy Loaded Only When Triggered) */}
-        {isCartOpen && (
-          <CartDrawer
-            currentLang={currentLang}
-            onProceedToCheckout={handleProceedToCheckout}
-            onExploreServices={() => handleScrollTo('consultations')}
-          />
-        )}
-
-        {/* Auth Modal with Google 1-Click Verification (Lazy Loaded Only When Open) */}
         {isAuthModalOpen && (
           <AuthModal
             currentLang={currentLang}
-            onSuccessRedirect={() => {
-              if (activeView === 'generate-report' || activeView === 'checkout') {
-                return;
-              }
-              setActiveView('dashboard');
-            }}
+            onSuccessRedirect={() => setActiveView('dashboard')}
           />
         )}
 
-        {/* Interactive Consultation Booking Modal */}
-        {isBookingOpen && (
-          <BookingModal
-            isOpen={isBookingOpen}
-            onClose={() => setIsBookingOpen(false)}
+        {isUserManualOpen && (
+          <UserManualModal
+            isOpen={isUserManualOpen}
+            onClose={() => setIsUserManualOpen(false)}
             currentLang={currentLang}
-            initialServiceId={bookingServiceId}
+            onLanguageChange={setCurrentLang}
+            onOpenDeleteData={() => setIsDeleteDataOpen(true)}
           />
         )}
 
-        {/* Consultation Scope Explainer Modal */}
-        {isScopeOpen && (
-          <ConsultationScopeModal
-            isOpen={isScopeOpen}
-            onClose={() => setIsScopeOpen(false)}
-            serviceId={scopeServiceId}
-            currentLang={currentLang}
-            onOpenBooking={handleOpenBooking}
-          />
-        )}
-
-        {/* Academy Course Enrollment Modal */}
-        {isEnrollOpen && (
-          <CourseEnrollModal
-            isOpen={isEnrollOpen}
-            onClose={() => setIsEnrollOpen(false)}
-            courseId={enrollCourseId}
+        {isVastuCoursesOpen && (
+          <VedicVastuCoursesModal
+            isOpen={isVastuCoursesOpen}
+            onClose={() => setIsVastuCoursesOpen(false)}
             currentLang={currentLang}
           />
         )}
 
-        {/* Digital Astro Report Order Modal */}
-        {isReportModalOpen && (
-          <ReportOrderModal
-            isOpen={isReportModalOpen}
-            onClose={() => setIsReportModalOpen(false)}
-            report={selectedReport}
+        {isDeleteDataOpen && (
+          <DeleteDataModal
+            isOpen={isDeleteDataOpen}
+            onClose={() => setIsDeleteDataOpen(false)}
             currentLang={currentLang}
+            onDeletedSuccess={() => setActiveView('website')}
           />
         )}
 
-        {/* Sample Report Preview Modal (Dual Tabs: 16-Zone Blueprint & KP Cycle Matrix) */}
-        {isSampleReportOpen && (
-          <SampleReportModal
-            isOpen={isSampleReportOpen}
-            onClose={() => setIsSampleReportOpen(false)}
-            currentLang={currentLang}
-            onOpenBooking={() => {
-              setIsSampleReportOpen(false);
-              handleOpenBooking('residential');
-            }}
-          />
-        )}
-
-        {/* Interactive 16-Zone Compass Calibration Modal */}
-        {isCompassModalOpen && (
-          <CompassCalibrationModal
-            isOpen={isCompassModalOpen}
-            onClose={() => setIsCompassModalOpen(false)}
-            currentLang={currentLang}
-          />
-        )}
-
-        {/* In-App Statutory Legal & DPDP Compliance Modal */}
         {activeLegalDoc && (
           <LegalModal
             isOpen={Boolean(activeLegalDoc)}
@@ -606,7 +354,6 @@ function MainApp() {
         )}
       </Suspense>
 
-      {/* International Cookie, Privacy & Traditional Knowledge Consent Pop-Up */}
       <CookieConsentBanner
         isOpen={isCookieConsentOpen}
         currentLang={currentLang}
@@ -625,7 +372,6 @@ function MainApp() {
           }
         }}
       />
-
     </div>
   );
 }

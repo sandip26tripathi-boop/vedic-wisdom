@@ -15,6 +15,7 @@ import {
   doc,
   addDoc, 
   setDoc,
+  deleteDoc,
   getDocs, 
   query, 
   orderBy, 
@@ -355,3 +356,53 @@ if (typeof window !== 'undefined') {
 }
 
 export type { FirebaseUser };
+
+/**
+ * Permanently erases all cloud reports stored in Firestore under /users/{uid}/reports,
+ * drains any IndexedDB offline sync queue, purges localStorage & sessionStorage, and signs out.
+ */
+export async function deleteAllUserData(userId?: string): Promise<{ deletedCloudReports: number }> {
+  let deletedCloudReports = 0;
+  const activeUid = auth.currentUser?.uid || userId;
+
+  if (auth.currentUser && activeUid && auth.currentUser.uid === activeUid) {
+    try {
+      const userReportsRef = collection(db, 'users', activeUid, 'reports');
+      const snapshot = await getDocs(userReportsRef);
+      if (!snapshot.empty) {
+        await Promise.all(
+          snapshot.docs.map(async (reportDoc) => {
+            await deleteDoc(reportDoc.ref);
+            deletedCloudReports += 1;
+          })
+        );
+      }
+    } catch (err) {
+      console.warn('Firestore delete reports error:', err);
+    }
+  }
+
+  try {
+    const queuedOps = await getQueuedOfflineOperations();
+    await Promise.all(queuedOps.map((op) => removeQueuedOfflineOperation(op.id)));
+  } catch {
+    // Ignore IndexedDB unavailability
+  }
+
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage.clear();
+      window.sessionStorage.clear();
+    }
+  } catch {
+    // Ignore storage access failures
+  }
+
+  try {
+    await signOut(auth);
+  } catch {
+    // Ignore if already signed out
+  }
+
+  return { deletedCloudReports };
+}

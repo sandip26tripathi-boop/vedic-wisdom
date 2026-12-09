@@ -146,6 +146,7 @@ service cloud.firestore {
       return hasRequiredFields(['reportId', 'overallScore', 'mode']) &&
         hasOnlyAllowedFields([
           'reportId',
+          'clientName',
           'overallScore',
           'mode',
           'gradeEn',
@@ -155,6 +156,12 @@ service cloud.firestore {
           'balancedItems',
           'attentionItems',
           'defectItems',
+          'entranceEvaluations',
+          'plotGeometry',
+          'zone16Breakdown',
+          'panchtatvaBalance',
+          'topTakeawaysEn',
+          'topTakeawaysHi',
           'expertAdvice',
           'floorPlanImageUrl',
           'totalTagged',
@@ -165,6 +172,7 @@ service cloud.firestore {
           'syncedFromOfflineQueue'
         ]) &&
         validStringLength(data, 'reportId', 1, 128) &&
+        isValidOptionalString(data, 'clientName', 0, 140) &&
         data.overallScore is number &&
         data.overallScore >= 0 &&
         data.overallScore <= 100 &&
@@ -176,6 +184,12 @@ service cloud.firestore {
         isValidOptionalList(data, 'balancedItems', 200) &&
         isValidOptionalList(data, 'attentionItems', 200) &&
         isValidOptionalList(data, 'defectItems', 200) &&
+        isValidOptionalList(data, 'entranceEvaluations', 50) &&
+        isValidOptionalMap(data, 'plotGeometry', 30) &&
+        isValidOptionalList(data, 'zone16Breakdown', 16) &&
+        isValidOptionalList(data, 'panchtatvaBalance', 10) &&
+        isValidOptionalList(data, 'topTakeawaysEn', 10) &&
+        isValidOptionalList(data, 'topTakeawaysHi', 10) &&
         isValidOptionalMap(data, 'expertAdvice', 20) &&
         isValidOptionalString(data, 'floorPlanImageUrl', 0, 500000) &&
         isValidOptionalNumber(data, 'totalTagged', 0, 500) &&

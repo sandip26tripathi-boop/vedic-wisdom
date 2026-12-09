@@ -156,6 +156,15 @@ async function withExponentialBackoff<T>(
   throw lastErr;
 }
 
+function sanitizeFirestoreReportPayload(reportData: any): Record<string, any> {
+  // Deep strip undefined fields that throw InvalidArgument errors in Firebase SDK
+  const cleaned = JSON.parse(JSON.stringify(reportData || {}));
+  if (typeof cleaned.floorPlanImageUrl === 'string' && cleaned.floorPlanImageUrl.length > 480_000) {
+    delete cleaned.floorPlanImageUrl;
+  }
+  return cleaned;
+}
+
 /**
  * Flush any offline-queued Vastu reports back to Firestore when connectivity returns.
  */
@@ -174,9 +183,15 @@ export async function flushPendingReports(uid: string): Promise<void> {
         continue;
       }
       try {
-        const userReportsRef = collection(db, 'users', uid, 'reports');
-        await addDoc(userReportsRef, {
-          ...item.reportData,
+        const cleaned = sanitizeFirestoreReportPayload(item.reportData);
+        const reportId =
+          typeof cleaned.reportId === 'string' && cleaned.reportId.length > 0
+            ? cleaned.reportId
+            : `vw_sync_${Date.now()}`;
+        const reportDocRef = doc(db, 'users', uid, 'reports', reportId);
+        await setDoc(reportDocRef, {
+          ...cleaned,
+          reportId,
           createdAt: serverTimestamp(),
           syncedFromOfflineQueue: true
         });
@@ -225,13 +240,15 @@ export async function saveVastuReportToFirestore(uid: string, reportData: any): 
   }
 
   try {
-    const reportId = typeof reportData?.reportId === 'string' && reportData.reportId.length > 0
-      ? reportData.reportId
-      : `vw_${Date.now()}`;
+    const cleaned = sanitizeFirestoreReportPayload(reportData);
+    const reportId =
+      typeof cleaned?.reportId === 'string' && cleaned.reportId.length > 0
+        ? cleaned.reportId
+        : `vw_${Date.now()}`;
     await withExponentialBackoff(async () => {
       const reportDocRef = doc(db, 'users', uid, 'reports', reportId);
       return setDoc(reportDocRef, {
-        ...reportData,
+        ...cleaned,
         reportId,
         createdAt: serverTimestamp(),
         savedAtClient: new Date().toISOString()

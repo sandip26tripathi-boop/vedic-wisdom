@@ -10,7 +10,6 @@ import {
   buildPanchtatvaRingChartSvg,
   buildEntrance32PadaArcSvg,
   buildPlotGeometrySvg,
-  buildVastuMandalaWatermarkSvg,
   svgStringToPngDataUrl
 } from './vastuChartSvgStrings';
 import { Language } from '../types';
@@ -60,8 +59,7 @@ function escapeHtml(str: string): string {
 function stampPageDecorations(
   doc: any,
   reportId: string,
-  includeRepeatingTopHeader: boolean,
-  watermarkPng: string | null
+  includeRepeatingTopHeader: boolean
 ): void {
   const pageWidth = 210;
   const pageHeight = 297;
@@ -70,25 +68,6 @@ function stampPageDecorations(
   // Sandalwood Cream (#FAF6F0) full-page background
   doc.setFillColor(250, 246, 240);
   doc.rect(0, 0, pageWidth, pageHeight, 'F');
-
-  // Centered Subtle Vastu Purusha Mandala SVG Watermark (0.07 opacity)
-  if (watermarkPng) {
-    doc.saveGraphicsState();
-    try {
-      const GState = (doc as any).GState;
-      if (GState) {
-        doc.setGState(new GState({ opacity: 0.07 }));
-      }
-    } catch {
-      // Fallback if GState unavailable
-    }
-    try {
-      doc.addImage(watermarkPng, 'PNG', 30, 73.5, 150, 150);
-    } catch {
-      // Skip if image fails
-    }
-    doc.restoreGraphicsState();
-  }
 
   // Repeating top header bar on pages 2+
   if (includeRepeatingTopHeader) {
@@ -111,6 +90,75 @@ function stampPageDecorations(
   }
 }
 
+function drawMandalaWatermarkOverlay(doc: any): void {
+  const GState = (doc as any).GState;
+  if (!GState) return; // Require alpha blending so overlay never obscures text
+
+  doc.saveGraphicsState();
+  try {
+    doc.setGState(new GState({ opacity: 0.075, 'stroke-opacity': 0.075 }));
+    const cx = 105;
+    const cy = 148.5;
+    const scale = 148 / 400; // 148mm centered sacred Mandala watermark
+    const ox = cx - 200 * scale;
+    const oy = cy - 200 * scale;
+    const pt = (v: number, offset: number) => offset + v * scale;
+
+    doc.setDrawColor(184, 134, 40);
+
+    // Concentric rings
+    doc.setLineWidth(0.45);
+    doc.circle(cx, cy, 184 * scale, 'S');
+    doc.setLineWidth(0.28);
+    doc.circle(cx, cy, 162 * scale, 'S');
+    doc.circle(cx, cy, 38 * scale, 'S');
+
+    // 32-Pada outer ticks
+    doc.setLineWidth(0.22);
+    for (let i = 0; i < 32; i++) {
+      const a = (i * 11.25 * Math.PI) / 180;
+      doc.line(
+        cx + 162 * scale * Math.cos(a),
+        cy + 162 * scale * Math.sin(a),
+        cx + 184 * scale * Math.cos(a),
+        cy + 184 * scale * Math.sin(a)
+      );
+    }
+
+    // 9x9 Vastu Purusha Mandala grid
+    const pad = 28;
+    const inner = 400 - pad * 2;
+    const step9 = inner / 9;
+    for (let i = 0; i <= 9; i++) {
+      const pos = pad + i * step9;
+      const major = i === 0 || i === 9 || i === 3 || i === 6;
+      doc.setLineWidth(major ? 0.35 : 0.18);
+      doc.line(pt(pos, ox), pt(pad, oy), pt(pos, ox), pt(400 - pad, oy));
+      doc.line(pt(pad, ox), pt(pos, oy), pt(400 - pad, ox), pt(pos, oy));
+    }
+
+    // Tilted inner diamond
+    doc.setLineWidth(0.3);
+    const dTop = pt(52, oy);
+    const dRight = pt(348, ox);
+    const dBottom = pt(348, oy);
+    const dLeft = pt(52, ox);
+    doc.line(cx, dTop, dRight, cy);
+    doc.line(dRight, cy, cx, dBottom);
+    doc.line(cx, dBottom, dLeft, cy);
+    doc.line(dLeft, cy, cx, dTop);
+
+    doc.setFont('times', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(184, 134, 40);
+    doc.text('VASTUVEDA', cx, cy + 1.4, { align: 'center' });
+  } catch {
+    // Gracefully skip if graphics state unsupported
+  } finally {
+    doc.restoreGraphicsState();
+  }
+}
+
 function stampFooterAndPageNumbers(doc: any): void {
   const totalPages = doc.getNumberOfPages();
   const pageWidth = 210;
@@ -119,6 +167,7 @@ function stampFooterAndPageNumbers(doc: any): void {
 
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
+    drawMandalaWatermarkOverlay(doc);
     doc.setDrawColor(212, 175, 55);
     doc.setLineWidth(0.35);
     doc.line(margin, pageHeight - 13.5, pageWidth - margin, pageHeight - 13.5);
@@ -155,21 +204,20 @@ async function generateHindiPdfWithDevanagari(
     day: 'numeric'
   });
 
-  // Pre-render pure SVG charts & Mandala Watermark to PNG Data URLs
-  const [gaugePng, bar16Png, panchtatvaPng, plotGeoPng, entranceArcPng, watermarkPng] =
+  // Pre-render pure SVG charts to PNG Data URLs (Mandala watermark rendered as crisp vector overlay)
+  const [gaugePng, bar16Png, panchtatvaPng, plotGeoPng, entranceArcPng] =
     await Promise.all([
-      svgStringToPngDataUrl(buildScoreGaugeSvg(report.overallScore, true), 440, 280),
-      svgStringToPngDataUrl(build16ZoneBarChartSvg(report.zone16Breakdown, true), 1280, 600),
-      svgStringToPngDataUrl(buildPanchtatvaRingChartSvg(report.panchtatvaBalance, true), 960, 520),
-      svgStringToPngDataUrl(buildPlotGeometrySvg(report.plotGeometry, true), 960, 520),
+      svgStringToPngDataUrl(buildScoreGaugeSvg(report.overallScore, true), 440, 280).catch(() => ''),
+      svgStringToPngDataUrl(build16ZoneBarChartSvg(report.zone16Breakdown, true), 1280, 600).catch(() => ''),
+      svgStringToPngDataUrl(buildPanchtatvaRingChartSvg(report.panchtatvaBalance, true), 960, 520).catch(() => ''),
+      svgStringToPngDataUrl(buildPlotGeometrySvg(report.plotGeometry, true), 960, 520).catch(() => ''),
       report.entranceEvaluations[0]?.entranceGeometry
         ? svgStringToPngDataUrl(
             buildEntrance32PadaArcSvg(report.entranceEvaluations[0].entranceGeometry, true),
             1040,
             480
-          )
-        : Promise.resolve(''),
-      svgStringToPngDataUrl(buildVastuMandalaWatermarkSvg(), 560, 560)
+          ).catch(() => '')
+        : Promise.resolve('')
     ]);
 
   let qrDataUrl = '';
@@ -491,7 +539,7 @@ async function generateHindiPdfWithDevanagari(
   `);
 
   // Render each block onto its own A4 PDF page with clean repeating headers, Mandala watermark & Page X of Y
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
   const margin = 15;
   const contentWidth = 210 - margin * 2;
   const maxContentH = 297 - 20 - 16; // top + bottom footer margin
@@ -507,7 +555,7 @@ async function generateHindiPdfWithDevanagari(
   try {
     for (let idx = 0; idx < pageBlocks.length; idx++) {
       if (idx > 0) doc.addPage();
-      stampPageDecorations(doc, report.reportId, idx > 0, watermarkPng || null);
+      stampPageDecorations(doc, report.reportId, idx > 0);
 
       host.innerHTML = `<div style="width:780px;background:#FAF6F0;padding:8px;box-sizing:border-box;">${pageBlocks[idx]}</div>`;
       const canvas = await html2canvas(host.firstElementChild as HTMLElement, {
@@ -528,7 +576,7 @@ async function generateHindiPdfWithDevanagari(
         drawW = contentWidth * scale;
       }
       const xOffset = margin + (contentWidth - drawW) / 2;
-      doc.addImage(imgData, 'JPEG', xOffset, topY, drawW, drawH);
+      doc.addImage(imgData, 'JPEG', xOffset, topY, drawW, drawH, undefined, 'FAST');
 
       // Clickable WhatsApp link on final page
       if (idx === pageBlocks.length - 1) {
@@ -561,7 +609,7 @@ export async function downloadComprehensiveVastuPdf(
   }
 
   // ENGLISH VECTOR 15-20 PAGE A4 DOSSIER
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
   const pageWidth = 210;
   const margin = 15;
   const contentWidth = pageWidth - margin * 2;
@@ -571,21 +619,20 @@ export async function downloadComprehensiveVastuPdf(
   const categoryName = catMeta ? sanitizeAsciiPdfText(catMeta.nameEn) : report.mode.toUpperCase();
   const clientDisplay = sanitizeAsciiPdfText(report.clientName || '');
 
-  // Pre-render pure SVG charts & centered Mandala Watermark
-  const [gaugePng, bar16Png, panchtatvaPng, plotGeoPng, entranceArcPng, watermarkPng] =
+  // Pre-render pure SVG charts (Mandala watermark rendered as crisp shared vector overlay)
+  const [gaugePng, bar16Png, panchtatvaPng, plotGeoPng, entranceArcPng] =
     await Promise.all([
-      svgStringToPngDataUrl(buildScoreGaugeSvg(report.overallScore, false), 440, 280),
-      svgStringToPngDataUrl(build16ZoneBarChartSvg(report.zone16Breakdown, false), 1280, 600),
-      svgStringToPngDataUrl(buildPanchtatvaRingChartSvg(report.panchtatvaBalance, false), 960, 520),
-      svgStringToPngDataUrl(buildPlotGeometrySvg(report.plotGeometry, false), 960, 520),
+      svgStringToPngDataUrl(buildScoreGaugeSvg(report.overallScore, false), 440, 280).catch(() => ''),
+      svgStringToPngDataUrl(build16ZoneBarChartSvg(report.zone16Breakdown, false), 1280, 600).catch(() => ''),
+      svgStringToPngDataUrl(buildPanchtatvaRingChartSvg(report.panchtatvaBalance, false), 960, 520).catch(() => ''),
+      svgStringToPngDataUrl(buildPlotGeometrySvg(report.plotGeometry, false), 960, 520).catch(() => ''),
       report.entranceEvaluations[0]?.entranceGeometry
         ? svgStringToPngDataUrl(
             buildEntrance32PadaArcSvg(report.entranceEvaluations[0].entranceGeometry, false),
             1040,
             480
-          )
-        : Promise.resolve(''),
-      svgStringToPngDataUrl(buildVastuMandalaWatermarkSvg(), 560, 560)
+          ).catch(() => '')
+        : Promise.resolve('')
     ]);
 
   let qrDataUrl = '';
@@ -601,7 +648,7 @@ export async function downloadComprehensiveVastuPdf(
 
   const startNewPage = (): number => {
     doc.addPage();
-    stampPageDecorations(doc, report.reportId, true, watermarkPng || null);
+    stampPageDecorations(doc, report.reportId, true);
     return 20;
   };
 
@@ -618,7 +665,7 @@ export async function downloadComprehensiveVastuPdf(
   // =========================================================================
   // PAGE 1: EXECUTIVE SUMMARY DASHBOARD (page-break-after immediately after)
   // =========================================================================
-  stampPageDecorations(doc, report.reportId, false, watermarkPng || null);
+  stampPageDecorations(doc, report.reportId, false);
 
   doc.setFillColor(74, 14, 23);
   doc.rect(0, 0, pageWidth, 34, 'F');
@@ -677,7 +724,7 @@ export async function downloadComprehensiveVastuPdf(
   doc.roundedRect(margin, y, contentWidth, 42, 3, 3, 'FD');
 
   if (gaugePng) {
-    doc.addImage(gaugePng, 'PNG', margin + 3, y + 3, 52, 35);
+    doc.addImage(gaugePng, 'PNG', margin + 3, y + 3, 52, 35, undefined, 'FAST');
   }
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12);
@@ -691,11 +738,11 @@ export async function downloadComprehensiveVastuPdf(
   doc.text(sumWrapped.slice(0, 5), margin + 58, y + 17.5);
 
   if (qrDataUrl) {
-    doc.addImage(qrDataUrl, 'PNG', pageWidth - margin - 31, y + 4.5, 27, 27);
+    doc.addImage(qrDataUrl, 'PNG', pageWidth - margin - 31, y + 4.5, 27, 27, undefined, 'FAST');
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(5.5);
     doc.setTextColor(74, 14, 23);
-    doc.text('SCAN TO VERIFY', pageWidth - margin - 17.5, y + 36, { align: 'center' });
+    doc.text('REPORT REFERENCE', pageWidth - margin - 17.5, y + 36, { align: 'center' });
   }
   y += 47;
 
@@ -778,15 +825,15 @@ export async function downloadComprehensiveVastuPdf(
   y = drawSectionBar('SPATIAL ANALYTICS DASHBOARD (16 ZONES, PANCHTATVA & 32-PADA)', y);
 
   if (bar16Png) {
-    doc.addImage(bar16Png, 'PNG', margin, y, contentWidth, 84);
+    doc.addImage(bar16Png, 'PNG', margin, y, contentWidth, 84, undefined, 'FAST');
     y += 88;
   }
   if (panchtatvaPng) {
-    doc.addImage(panchtatvaPng, 'PNG', margin, y, contentWidth, 82);
+    doc.addImage(panchtatvaPng, 'PNG', margin, y, contentWidth, 82, undefined, 'FAST');
     y += 86;
   }
   if (entranceArcPng) {
-    doc.addImage(entranceArcPng, 'PNG', margin, y, contentWidth, 74);
+    doc.addImage(entranceArcPng, 'PNG', margin, y, contentWidth, 74, undefined, 'FAST');
   }
 
   // =========================================================================
@@ -873,7 +920,7 @@ export async function downloadComprehensiveVastuPdf(
   y = drawSectionBar('PLOT GEOMETRY, BRAHMASTHAN CENTROID & CORNER DIAGNOSTICS', y);
 
   if (plotGeoPng) {
-    doc.addImage(plotGeoPng, 'PNG', margin, y, contentWidth, 92);
+    doc.addImage(plotGeoPng, 'PNG', margin, y, contentWidth, 92, undefined, 'FAST');
     y += 97;
   }
 
@@ -1001,10 +1048,22 @@ export async function downloadComprehensiveVastuPdf(
     y = startNewPage();
     y = drawSectionBar('ANNOTATED 16-ZONE FLOOR PLAN OVERLAY', y);
     try {
-      doc.addImage(report.floorPlanImageUrl, 'PNG', margin, y, contentWidth, 165);
+      const props = doc.getImageProperties(report.floorPlanImageUrl);
+      const maxW = contentWidth;
+      const maxH = 225;
+      const ratio = props?.width && props?.height ? props.width / props.height : maxW / 165;
+      let drawW = maxW;
+      let drawH = drawW / ratio;
+      if (drawH > maxH) {
+        drawH = maxH;
+        drawW = drawH * ratio;
+      }
+      const xOffset = margin + (contentWidth - drawW) / 2;
+      const imgType = report.floorPlanImageUrl.startsWith('data:image/png') ? 'PNG' : 'JPEG';
+      doc.addImage(report.floorPlanImageUrl, imgType, xOffset, y, drawW, drawH, undefined, 'FAST');
     } catch {
       try {
-        doc.addImage(report.floorPlanImageUrl, 'JPEG', margin, y, contentWidth, 165);
+        doc.addImage(report.floorPlanImageUrl, 'JPEG', margin, y, contentWidth, 140, undefined, 'FAST');
       } catch {
         // Ignore invalid image encoding
       }

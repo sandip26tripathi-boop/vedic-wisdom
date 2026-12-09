@@ -15,12 +15,12 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
-    const key_secret = process.env.RAZORPAY_KEY_SECRET || '2GD8iVdtLQBXjK0QyCYSQg6Q';
+    const key_secret = process.env.RAZORPAY_KEY_SECRET;
 
     if (!key_secret) {
-      return res.status(401).json({
+      return res.status(503).json({
         success: false,
-        message: 'Razorpay secret key not configured on server'
+        message: 'Razorpay secret key is not configured in server environment'
       });
     }
 

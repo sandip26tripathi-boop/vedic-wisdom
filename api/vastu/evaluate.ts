@@ -123,7 +123,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       verifiedZones[cleanId] = {
         degrees: norm,
         zone16: ZONES_16[zoneIdx],
-        ...(cleanId.includes('entrance') || cleanId.includes('gate')
+        ...(cleanId === 'sal_reception' || cleanId.includes('entrance') || cleanId.includes('gate')
           ? { padaStatus: PADA_32_STATUS[padaIdx] }
           : {})
       };

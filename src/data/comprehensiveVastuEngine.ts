@@ -2103,6 +2103,7 @@ export function evaluateTagItem(
     (meta as any).isEntrance ||
       id === 'entrance' ||
       id === 'office_entrance' ||
+      id === 'sal_reception' ||
       id.includes('entrance') ||
       id.includes('gate')
   );

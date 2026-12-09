@@ -80,22 +80,22 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-50 w-full backdrop-blur-xl bg-[#FFFDF8]/95 dark:bg-[#F3E6CE]/95 border-b border-[#DEC07C] shadow-[0_4px_20px_rgba(198,139,44,0.12)] transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-20 gap-2">
+      <div className="max-w-7xl mx-auto px-1.5 min-[360px]:px-2.5 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-14 sm:h-20 gap-1 sm:gap-2">
           {/* Brand Logo */}
           <a
             href="#vastu-audit"
             onClick={handleHomeClick}
-            className="flex items-center space-x-2.5 group cursor-pointer shrink-0"
+            className="flex items-center space-x-1.5 sm:space-x-2.5 group cursor-pointer min-w-0 shrink"
           >
-            <div className="relative p-1 rounded-xl bg-gradient-to-br from-[#FAF0D7] via-[#F3E3C3] to-[#EFE0C2] border border-[#DEC07C] shadow-sm group-hover:border-[#B88628] transition-all">
-              <SriYantraMotif className="w-8 h-8 sm:w-9 sm:h-9" animate={false} />
+            <div className="relative p-0.5 sm:p-1 rounded-lg sm:rounded-xl bg-gradient-to-br from-[#FAF0D7] via-[#F3E3C3] to-[#EFE0C2] border border-[#DEC07C] shadow-sm group-hover:border-[#B88628] transition-all shrink-0">
+              <SriYantraMotif className="w-6 h-6 sm:w-9 sm:h-9" animate={false} />
             </div>
-            <div className="flex flex-col">
-              <span className="font-serif text-base sm:text-xl font-bold tracking-wider text-[#4A2E16] flex items-center gap-1">
+            <div className="flex flex-col min-w-0">
+              <span className="font-serif text-[11.5px] min-[360px]:text-sm sm:text-xl font-bold tracking-tighter min-[360px]:tracking-tight sm:tracking-wider text-[#4A2E16] flex items-center gap-0.5 sm:gap-1 whitespace-nowrap">
                 VASTUVEDA <span className="text-[#B88628]">AI</span>
               </span>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-[#3B2410] tracking-wide uppercase">
+              <span className="text-[8.5px] min-[360px]:text-[9.5px] sm:text-[11px] font-semibold text-[#3B2410] tracking-wide uppercase truncate">
                 Vedic Wisdom
               </span>
             </div>
@@ -153,23 +153,26 @@ export const Header: React.FC<HeaderProps> = ({
           </nav>
 
           {/* Right Controls: User Manual shortcut (mobile/tablet), Language, Theme, Profile, Drawer */}
-          <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
+          <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
             <button
               type="button"
               onClick={onOpenUserManual}
-              className="lg:hidden px-2.5 py-1.5 rounded-xl bg-[#FAF0D7] border border-[#DEC07C] text-[11px] font-bold text-[#4A2E16] inline-flex items-center gap-1 cursor-pointer"
+              className={`lg:hidden p-1 min-[360px]:p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg sm:rounded-xl bg-[#FAF0D7] border border-[#DEC07C] text-[11px] font-bold text-[#4A2E16] items-center gap-1 cursor-pointer shrink-0 ${
+                isAuthenticated ? 'hidden min-[380px]:inline-flex' : 'inline-flex'
+              }`}
               aria-label="Open User Manual"
+              title={isHi ? 'उपयोग मार्गदर्शिका' : 'User Manual'}
             >
               <BookOpen className="w-3.5 h-3.5 text-[#B88628]" />
               <span className="hidden sm:inline">{isHi ? 'मार्गदर्शिका' : 'Manual'}</span>
             </button>
 
             {/* Quick Language Toggle */}
-            <div className="flex items-center bg-[#FAF0D7] rounded-full p-0.5 border border-[#DEC07C]">
+            <div className="flex items-center bg-[#FAF0D7] rounded-full p-0.5 border border-[#DEC07C] shrink-0">
               <button
                 type="button"
                 onClick={() => onLanguageChange('en')}
-                className={`px-2 py-1 text-[11px] sm:text-xs font-bold rounded-full transition-all cursor-pointer ${
+                className={`px-1 min-[360px]:px-1.5 py-0.5 sm:px-2 sm:py-1 text-[9.5px] min-[360px]:text-[10.5px] sm:text-xs font-bold rounded-full transition-all cursor-pointer ${
                   currentLang === 'en'
                     ? 'bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] text-[#38210D] border border-[#B88628] shadow-xs'
                     : 'text-[#3B2410] hover:bg-[#F3E3C3]'
@@ -180,7 +183,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => onLanguageChange('hi')}
-                className={`px-2 py-1 text-[11px] sm:text-xs font-bold rounded-full transition-all cursor-pointer ${
+                className={`px-1 min-[360px]:px-1.5 py-0.5 sm:px-2 sm:py-1 text-[9.5px] min-[360px]:text-[10.5px] sm:text-xs font-bold rounded-full transition-all cursor-pointer ${
                   currentLang === 'hi'
                     ? 'bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] text-[#38210D] border border-[#B88628] shadow-xs'
                     : 'text-[#3B2410] hover:bg-[#F3E3C3]'
@@ -194,33 +197,33 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onThemeToggle}
-              className="p-2 rounded-full border border-[#DEC07C] bg-[#FAF0D7] text-[#4A2E16] hover:bg-[#F3E3C3] transition-colors cursor-pointer"
+              className="p-1 min-[360px]:p-1.5 sm:p-2 rounded-full border border-[#DEC07C] bg-[#FAF0D7] text-[#4A2E16] hover:bg-[#F3E3C3] transition-colors cursor-pointer shrink-0"
               aria-label={currentTheme === 'dark' ? 'Switch to Bright Pearl Ivory Mode' : 'Switch to Warm Parchment Mode'}
               title={currentTheme === 'dark' ? 'Bright Ivory Mode' : 'Eye-Comfort Parchment Mode'}
             >
               {currentTheme === 'dark' ? (
-                <Sun className="w-4 h-4 text-[#B88628]" />
+                <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#B88628]" />
               ) : (
-                <Moon className="w-4 h-4 text-[#4A2E16]" />
+                <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#4A2E16]" />
               )}
             </button>
 
             {/* User Profile Dropdown (shown when session exists) */}
             {isAuthenticated && user && (
-              <div id="header-profile-dropdown-container" className="relative">
+              <div id="header-profile-dropdown-container" className="relative shrink-0">
                 <button
                   type="button"
                   onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                  className="flex items-center space-x-1.5 p-1.5 sm:px-2.5 sm:py-1.5 rounded-full border border-[#DEC07C] bg-[#FAF0D7] hover:bg-[#F3E3C3] transition-all cursor-pointer"
+                  className="flex items-center space-x-1.5 p-1 sm:px-2.5 sm:py-1.5 rounded-full border border-[#DEC07C] bg-[#FAF0D7] hover:bg-[#F3E3C3] transition-all cursor-pointer"
                 >
                   {user.avatar ? (
                     <img
                       src={user.avatar}
                       alt={user.name || 'User'}
-                      className="w-6 h-6 rounded-full object-cover border border-[#B88628]"
+                      className="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover border border-[#B88628]"
                     />
                   ) : (
-                    <div className="w-6 h-6 rounded-full bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] text-[#38210D] flex items-center justify-center font-bold text-xs">
+                    <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] text-[#38210D] flex items-center justify-center font-bold text-[10px] sm:text-xs">
                       {(user.name || user.email || 'U')[0].toUpperCase()}
                     </div>
                   )}
@@ -286,7 +289,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={onOpenCategoryDrawer}
-                className="lg:hidden p-2 rounded-xl border border-[#DEC07C] bg-[#FAF0D7] text-[#4A2E16] hover:bg-[#F3E3C3] cursor-pointer"
+                className="lg:hidden p-1 min-[360px]:p-1.5 sm:p-2 rounded-lg sm:rounded-xl border border-[#DEC07C] bg-[#FAF0D7] text-[#4A2E16] hover:bg-[#F3E3C3] cursor-pointer shrink-0"
                 aria-label="Open Navigation Menu"
               >
                 <Menu className="w-4 h-4" />

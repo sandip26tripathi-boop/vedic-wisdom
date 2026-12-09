@@ -1956,6 +1956,7 @@ export const SPECIALIZED_ITEMS: CatalogItemDef[] = [
     nameHi: 'रिसेप्शन',
     icon: 'Sparkles',
     element: 'Water',
+    isEntrance: true,
     idealZones: ['NE', 'N', 'E', 'NW'],
     neutralZones: ['ENE', 'W'],
     auspiciousNoteEn: 'Reception in NE/North attracts walk-in clients and memberships.',

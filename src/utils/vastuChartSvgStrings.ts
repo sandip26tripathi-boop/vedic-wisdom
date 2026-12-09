@@ -90,7 +90,7 @@ export function build16ZoneBarChartSvg(zones: Zone16ScoreItem[], isHi: boolean =
       <rect x="85" y="-7" width="8" height="8" rx="2" fill="#D4A23E" />
       <text x="97" y="0" font-family="sans-serif" font-size="8.5" font-weight="700" fill="#4A2E16">${isHi ? 'सामान्य (55–74)' : 'Samanya (55–74)'}</text>
       <rect x="195" y="-7" width="8" height="8" rx="2" fill="#C84B31" />
-      <text x="207" y="0" font-family="sans-serif" font-size="8.5" font-weight="700" fill="#4A2E16">${isHi ? 'ध्यान योग्य (<55)' : 'Dhyan Yogya (<55)'}</text>
+      <text x="207" y="0" font-family="sans-serif" font-size="8.5" font-weight="700" fill="#4A2E16">${esc(isHi ? 'ध्यान योग्य (<55)' : 'Dhyan Yogya (<55)')}</text>
     </g>
   </svg>`;
 }

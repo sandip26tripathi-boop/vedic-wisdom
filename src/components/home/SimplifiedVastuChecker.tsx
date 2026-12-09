@@ -136,7 +136,20 @@ const VedicVastuCoursesPanel = lazy(() =>
   }))
 );
 
-const UNLOCKED_MODES = new Set<VastuPropertyMode>(['home', 'office']);
+const UNLOCKED_MODES = new Set<VastuPropertyMode>([
+  'home',
+  'office',
+  'shop',
+  'plot',
+  'hospital',
+  'restaurant',
+  'factory',
+  'hotel',
+  'school',
+  'warehouse',
+  'salon',
+  'farmhouse'
+]);
 
 interface SimplifiedVastuCheckerProps {
   currentLang: Language;
@@ -271,10 +284,11 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
   // Direction Lock Mode: Slow Compass Only
   const [lockMode, setLockMode] = useState<'quick' | 'compass' | 'satellite'>('compass');
 
-  // Smoothed & Throttled Sensor Readings (900ms interval + 3° dead-band + circular sin/cos alpha=0.03)
+  // Smoothed & Throttled Sensor Readings (1100ms UI interval + 4° dead-band + circular sin/cos alpha=0.03)
   const [liveHeading, setLiveHeading] = useState<number>(0);
   const [isSensorActive, setIsSensorActive] = useState<boolean>(false);
   const [sensorPermissionError, setSensorPermissionError] = useState<string | null>(null);
+  const [isRelativeSensorOnly, setIsRelativeSensorOnly] = useState<boolean>(false);
   const [calibrationOffset, setCalibrationOffset] = useState<number>(0);
 
   // 2-Second Averager Lock State
@@ -300,11 +314,14 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
   // Circular Vector Filter Refs (heavy damping alpha = 0.03)
   const sinSmoothRef = useRef<number>(0);
   const cosSmoothRef = useRef<number>(1);
+  const hasSeededFilterRef = useRef<boolean>(false);
+  const isCapturingLockRef = useRef<boolean>(false);
   const displayedHeadingRef = useRef<number>(0);
   const hasAbsoluteSensorRef = useRef<boolean>(false);
   const hasReceivedSensorEventRef = useRef<boolean>(false);
   const captureSamplesRef = useRef<{ sin: number; cos: number }[]>([]);
   const checkerRef = useRef<HTMLDivElement>(null);
+  const skipFirstDraftSaveRef = useRef<boolean>(true);
 
   // Pre-fill Client Name if authenticated user exists
   useEffect(() => {
@@ -346,6 +363,10 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
   }, []);
 
   useEffect(() => {
+    if (skipFirstDraftSaveRef.current) {
+      skipFirstDraftSaveRef.current = false;
+      return;
+    }
     try {
       const draft = {
         clientName,
@@ -446,12 +467,38 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
     setIsSensorActive(true);
   };
 
-  // True Magnetic Heading + Screen Orientation Compensation + Circular Vector (alpha = 0.03) + 900ms Throttle + 3° Dead-Band
+  // Sync isCapturingLock ref so toggle never tears down active orientation listeners mid-capture
+  useEffect(() => {
+    isCapturingLockRef.current = isCapturingLock;
+  }, [isCapturingLock]);
+
+  // True Magnetic Heading + Screen Orientation Compensation + Circular Vector (alpha = 0.03) + 1100ms Throttle + 4° Dead-Band
   useEffect(() => {
     if (!isSensorActive || isFrozen) return;
 
-    const processHeadingSample = (rawDeg: number) => {
+    hasSeededFilterRef.current = false;
+    hasAbsoluteSensorRef.current = false;
+    setIsRelativeSensorOnly(false);
+
+    let relativeWarnTimer: number | undefined;
+
+    const processHeadingSample = (rawDeg: number, isAbsoluteSource: boolean) => {
       hasReceivedSensorEventRef.current = true;
+      if (isAbsoluteSource) {
+        hasAbsoluteSensorRef.current = true;
+        setIsRelativeSensorOnly(false);
+        if (relativeWarnTimer !== undefined) {
+          window.clearTimeout(relativeWarnTimer);
+          relativeWarnTimer = undefined;
+        }
+      } else if (!hasAbsoluteSensorRef.current && relativeWarnTimer === undefined) {
+        relativeWarnTimer = window.setTimeout(() => {
+          if (!hasAbsoluteSensorRef.current && hasReceivedSensorEventRef.current) {
+            setIsRelativeSensorOnly(true);
+          }
+        }, 1500);
+      }
+
       const screenAngle =
         typeof window !== 'undefined'
           ? (window.screen?.orientation?.angle ?? (window as any).orientation ?? 0)
@@ -461,32 +508,39 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
       const rawSin = Math.sin(normRad);
       const rawCos = Math.cos(normRad);
 
-      // Heavy oil-damped circular vector low-pass filter (damping = 0.03)
-      const alpha = 0.03;
-      sinSmoothRef.current = sinSmoothRef.current * (1 - alpha) + rawSin * alpha;
-      cosSmoothRef.current = cosSmoothRef.current * (1 - alpha) + rawCos * alpha;
+      if (!hasSeededFilterRef.current) {
+        // Seed circular filter on first sample to avoid 0-deg origin lag and 180-deg cancellation
+        sinSmoothRef.current = rawSin;
+        cosSmoothRef.current = rawCos;
+        hasSeededFilterRef.current = true;
+        const initDeg = Math.round(compensatedDeg) % 360;
+        displayedHeadingRef.current = initDeg;
+        setLiveHeading(initDeg);
+      } else {
+        // Heavy oil-damped circular vector low-pass filter (damping = 0.03)
+        const alpha = 0.03;
+        sinSmoothRef.current = sinSmoothRef.current * (1 - alpha) + rawSin * alpha;
+        cosSmoothRef.current = cosSmoothRef.current * (1 - alpha) + rawCos * alpha;
+      }
 
-      if (isCapturingLock) {
+      if (isCapturingLockRef.current) {
         captureSamplesRef.current.push({ sin: rawSin, cos: rawCos });
       }
     };
 
     const handleAbsoluteOrientation = (e: DeviceOrientationEvent) => {
       if (e.alpha !== null && !Number.isNaN(e.alpha)) {
-        hasAbsoluteSensorRef.current = true;
-        processHeadingSample((360 - e.alpha) % 360);
+        processHeadingSample((360 - e.alpha) % 360, true);
       }
     };
 
     const handleOrientation = (e: DeviceOrientationEvent) => {
       if ((e as any).webkitCompassHeading !== undefined && (e as any).webkitCompassHeading !== null) {
-        hasAbsoluteSensorRef.current = true;
-        processHeadingSample((e as any).webkitCompassHeading);
-      } else if ((e as any).absolute === true && e.alpha !== null) {
-        hasAbsoluteSensorRef.current = true;
-        processHeadingSample((360 - e.alpha) % 360);
-      } else if (!hasAbsoluteSensorRef.current && e.alpha !== null) {
-        processHeadingSample((360 - e.alpha) % 360);
+        processHeadingSample((e as any).webkitCompassHeading, true);
+      } else if ((e as any).absolute === true && e.alpha !== null && !Number.isNaN(e.alpha)) {
+        processHeadingSample((360 - e.alpha) % 360, true);
+      } else if (!hasAbsoluteSensorRef.current && e.alpha !== null && !Number.isNaN(e.alpha)) {
+        processHeadingSample((360 - e.alpha) % 360, false);
       }
     };
 
@@ -495,6 +549,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
 
     // 1100ms (1.1s) slow display throttle + 4° dead-band threshold (zero wobble)
     const uiInterval = window.setInterval(() => {
+      if (!hasSeededFilterRef.current) return;
       const angleRad = Math.atan2(sinSmoothRef.current, cosSmoothRef.current);
       const nextDeg = ((Math.round((angleRad * 180) / Math.PI) % 360) + 360) % 360;
       const diff = ((nextDeg - displayedHeadingRef.current + 540) % 360) - 180;
@@ -509,8 +564,11 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
       window.removeEventListener('deviceorientationabsolute' as any, handleAbsoluteOrientation, true);
       window.removeEventListener('deviceorientation', handleOrientation, true);
       window.clearInterval(uiInterval);
+      if (relativeWarnTimer !== undefined) {
+        window.clearTimeout(relativeWarnTimer);
+      }
     };
-  }, [isSensorActive, isFrozen, isCapturingLock]);
+  }, [isSensorActive, isFrozen]);
 
   const rawActiveHeading = isFrozen
     ? frozenHeading
@@ -1101,8 +1159,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
 
             <p className="text-sm sm:text-base md:text-[17px] leading-relaxed text-[#3B2410] max-w-3xl mx-auto font-medium">
               {isHi
-                ? 'अपनी प्रॉपर्टी का प्रकार चुनें, 3 ज़ीरो-डिफ्लेक्शन सटीक तरीकों (क्विक फेसिंग, 500ms ऑयल-डैम्प्ड कंपास या सैटेलाइट रूफटॉप व्यू) से ट्रू नॉर्थ सेट करें, और तुरंत पंचतत्व एवं 32-पद वास्तु संतुलन PDF रिपोर्ट प्राप्त करें।'
-                : 'Choose your property type, calibrate True North via 3 zero-deflection precision modes (Quick Facing, 500ms Oil-Damped Compass, or Satellite Rooftop View), and generate an instant Panchtatva & 32-Pada Spatial Harmony PDF.'}
+                ? 'अपनी प्रॉपर्टी का प्रकार चुनें, 3 ज़ीरो-डिफ्लेक्शन सटीक तरीकों (क्विक फेसिंग, 1100ms ऑयल-डैम्प्ड कंपास या सैटेलाइट रूफटॉप व्यू) से ट्रू नॉर्थ सेट करें, और तुरंत पंचतत्व एवं 32-पद वास्तु संतुलन PDF रिपोर्ट प्राप्त करें।'
+                : 'Choose your property type, calibrate True North via 3 zero-deflection precision modes (Quick Facing, 1100ms Oil-Damped Compass, or Satellite Rooftop View), and generate an instant Panchtatva & 32-Pada Spatial Harmony PDF.'}
             </p>
 
             {/* Primary CTA + Secondary "View Sample Report" Button */}
@@ -1174,10 +1232,10 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                 <Layers className="w-5 h-5 shrink-0" />
                 <span>
                   {isHi
-                    ? 'अन्य वास्तु क्षेत्र (दुकान, प्लॉट, अस्पताल, फैक्ट्री...)'
+                    ? 'अन्य 10 वास्तु क्षेत्र (दुकान, प्लॉट, अस्पताल, फैक्ट्री...)'
                     : 'More Vastu Sections (Shop, Plot, Hospital, Factory...)'}
                 </span>
-                <Lock className="w-4 h-4 text-[#B45309] dark:text-[#DEC07C] shrink-0" />
+                <ArrowRight className="w-4 h-4 text-[#B45309] shrink-0" />
               </button>
             </div>
 
@@ -1312,12 +1370,12 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#4A2E16] dark:text-[#3B2410]">
-                  {isHi ? 'अन्य वास्तु क्षेत्र (आगामी संस्करण)' : 'More Vastu Sections (Upcoming Release)'}
+                  {isHi ? 'सभी 10 विशेष वास्तु क्षेत्र चुनें' : 'Specialized Vastu Property Categories'}
                 </h2>
                 <p className="text-[16px] sm:text-[17px] leading-[1.6] text-stone-700 dark:text-[#3B2410] mt-1">
                   {isHi
-                    ? 'ये विशेष मॉड्यूल अगले अपडेट में अनलॉक किए जाएंगे। अभी होम वास्तु और ऑफिस वास्तु 100% सक्रिय हैं।'
-                    : 'These specialized modules are locked for our upcoming release. Home Vastu and Office Vastu are 100% active right now.'}
+                    ? 'दुकान, प्लॉट, अस्पताल, रेस्टोरेंट, फैक्ट्री, होटल, स्कूल, गोदाम, सैलून और फार्महाउस में से किसी भी श्रेणी का तुरंत वास्तु ऑडिट शुरू करें।'
+                    : 'Launch an instant 16-Zone Panchtatva & 32-Pada audit for Shop, Plot, Hospital, Restaurant, Factory, Hotel, School, Warehouse, Salon, or Farmhouse.'}
                 </p>
               </div>
               <button
@@ -1375,42 +1433,39 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 text-left">
-              {secondaryCategories.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() =>
-                    setLockedModuleNotice({
-                      nameEn: cat.nameEn,
-                      nameHi: cat.nameHi
-                    })
-                  }
-                  aria-label={`${isHi ? cat.nameHi : cat.nameEn} — ${isHi ? 'अगले संस्करण में उपलब्ध' : 'Available in Next Release'}`}
-                  className="p-5 rounded-2xl bg-white/75 dark:bg-[#FAF0D7]/80 border-2 border-[#DEC07C]/30 dark:border-stone-800 hover:border-[#DEC07C] shadow-sm transition-all cursor-pointer flex flex-col justify-between opacity-90 hover:opacity-100"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <div className="p-2.5 rounded-xl bg-[#FDFBF5] dark:bg-[#FAF0D7] text-[#8B6F21] dark:text-[#DEC07C]">
-                        {renderIcon(cat.icon, 'w-5 h-5')}
+              {secondaryCategories.map((cat) => {
+                const isCatUnlocked = UNLOCKED_MODES.has(cat.id);
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => handleStartVastuCheck(cat.id)}
+                    aria-label={`${isHi ? cat.nameHi : cat.nameEn} — ${isCatUnlocked ? (isHi ? 'जांच शुरू करें' : 'Start Vastu Check') : (isHi ? 'लॉक' : 'Locked')}`}
+                    className="p-5 rounded-2xl bg-[#FFFDF8] border-2 border-[#DEC07C]/50 hover:border-[#B88628] shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <div className="p-2.5 rounded-xl bg-[#FAF0D7] text-[#8B6F21]">
+                          {renderIcon(cat.icon, 'w-5 h-5')}
+                        </div>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-[11px] font-bold text-emerald-800">
+                          <span>{isHi ? cat.itemCountLabelHi : cat.itemCountLabelEn}</span>
+                        </span>
                       </div>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100/90 dark:bg-[#F3E6CE]/70 border border-[#DEC07C]/50 text-[11px] font-bold text-[#7A5608] dark:text-[#D4AF5A]">
-                        <Lock className="w-3 h-3 shrink-0" />
-                        <span>{isHi ? 'अगले संस्करण में' : 'Next Release'}</span>
-                      </span>
+                      <div className="font-serif text-[18px] font-bold text-[#4A2E16]">
+                        {isHi ? cat.nameHi : cat.nameEn}
+                      </div>
+                      <div className="text-[14px] leading-[1.5] text-[#3B2410]/85 mt-1.5 line-clamp-2">
+                        {isHi ? cat.descHi : cat.descEn}
+                      </div>
                     </div>
-                    <div className="font-serif text-[18px] font-bold text-[#4A2E16] dark:text-[#3B2410]">
-                      {isHi ? cat.nameHi : cat.nameEn}
+                    <div className="mt-4 pt-2.5 border-t border-[#DEC07C]/60 text-[13px] font-extrabold text-[#4A2E16] inline-flex items-center gap-1.5">
+                      <span>{isHi ? 'जांच शुरू करें' : 'Start Vastu Check'}</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#B88628] shrink-0" />
                     </div>
-                    <div className="text-[14px] leading-[1.5] text-stone-600 dark:text-[#3B2410] mt-1.5 line-clamp-2">
-                      {isHi ? cat.descHi : cat.descEn}
-                    </div>
-                  </div>
-                  <div className="mt-4 pt-2.5 border-t border-stone-200/80 dark:border-stone-800 text-[13px] font-bold text-[#8B6F21] dark:text-[#DEC07C] inline-flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5 shrink-0" />
-                    <span>{isHi ? 'अगले संस्करण में उपलब्ध' : 'Available in Next Release'}</span>
-                  </div>
-                </button>
-              ))}
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
@@ -1818,6 +1873,14 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                   </button>
                 )}
 
+                {isRelativeSensorOnly && !useManualCompass && (
+                  <p className="text-[11px] font-bold text-rose-800 bg-rose-50 border border-rose-300 px-3 py-2 rounded-xl max-w-md mx-auto">
+                    {isHi
+                      ? 'सावधानी: यह ब्राउज़र केवल रिलेटिव (Relative) मूवमेंट दे रहा है — चुंबकीय उत्तर नहीं। सटीक दिशा के लिए कृपया मैन्युअल डायल चुनें।'
+                      : 'Warning: Relative motion sensor only (not North-referenced). Please use the Manual Dial with a verified compass reference.'}
+                  </p>
+                )}
+
                 {useManualCompass && (
                   <div className="w-full max-w-xs space-y-1.5 pt-1">
                     <input
@@ -1841,6 +1904,12 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                 <Lock className="w-5 h-5 text-[#4A2E16]" />
                 <span>{isHi ? 'केंद्र लॉक करें और ज़ोन चुनें' : 'Lock Center & Start Walk'}</span>
               </button>
+
+              <p className="text-[11px] leading-relaxed text-[#3B2410]/85 max-w-xl mx-auto p-2.5 rounded-xl bg-[#FAF0D7]/70 border border-[#DEC07C]">
+                {isHi
+                  ? 'सटीकता नोट: स्मार्टफोन मैग्नेटोमीटर (1100ms ऑयल-डैम्प्ड रीडिंग) चुंबकीय उत्तर दिखाता है और यह सर्वे-ग्रेड उपकरण नहीं है। लोहे/चुंबक से दूर रहें अथवा स्वतंत्र रूप से सत्यापित भौगोलिक उत्तर (Geographic True North) के लिए सैटेलाइट रूफटॉप व्यू या मैन्युअल डिग्री का उपयोग करें।'
+                  : 'Accuracy Notice: Smartphone magnetometers (1100ms oil-damped polling) measure local magnetic heading, not survey-grade Geographic True North. Keep clear of metal/magnets, or use Satellite Rooftop / Manual Degrees for independently verified True North.'}
+              </p>
             </div>
           </div>
           </SelfHealingBoundary>
@@ -2706,7 +2775,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
       {/* Bottom Mobile Quick Navigation */}
       <nav
         aria-label="Vastu Quick Navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 bg-[#FDFBF5]/95 dark:bg-[#F3E6CE]/95 backdrop-blur-xl border-t border-[#DEC07C] dark:border-stone-800 px-3 py-2 shadow-2xl sm:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 bg-[#FDFBF5]/95 dark:bg-[#F3E6CE]/95 backdrop-blur-xl border-t border-[#DEC07C] dark:border-stone-800 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:hidden print:hidden"
       >
         <div className="max-w-md mx-auto grid grid-cols-3 gap-2">
           <button

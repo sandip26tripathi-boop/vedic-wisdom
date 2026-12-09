@@ -46,9 +46,9 @@ const CHAPTERS: ManualChapter[] = [
     titleEn: 'Calibrating True North (3 Precision Modes)',
     titleHi: 'सटीक उत्तर दिशा (True North) कैलिब्रेट करना',
     summaryEn:
-      'Choose Quick Facing, 500ms Oil-Damped Compass, or Satellite Rooftop View for zero-deflection directional alignment.',
+      'Choose Quick Facing, 1100ms Oil-Damped Compass, or Satellite Rooftop View for zero-deflection directional alignment.',
     summaryHi:
-      'सटीक दिशा मापने के लिए क्विक फेसिंग, 500ms ऑयल-डैम्प्ड कंपास या सैटेलाइट रूफटॉप व्यू का उपयोग करें।',
+      'सटीक दिशा मापने के लिए क्विक फेसिंग, 1100ms ऑयल-डैम्प्ड कंपास या सैटेलाइट रूफटॉप व्यू का उपयोग करें।',
     stepsEn: [
       'Hold your phone completely flat (parallel to the floor) near the center of the room or main threshold.',
       'Stay at least 3–4 feet away from iron grills, heavy electronics, magnets, and magnetic phone cases to avoid compass deflection.',
@@ -68,14 +68,14 @@ const CHAPTERS: ManualChapter[] = [
       <polygon points="62,85 68,55 62,61 56,55" fill="#4A2E16"/>
       <text x="62" y="21" text-anchor="middle" font-size="9" font-weight="800" fill="#B91C1C">N 0°</text>
       <text x="62" y="99" text-anchor="middle" font-size="8" font-weight="700" fill="#4A2E16">S 180°</text>
-      <text x="160" y="34" text-anchor="middle" font-size="9" font-weight="800" fill="#4A2E16">500ms Damping</text>
+      <text x="160" y="34" text-anchor="middle" font-size="9" font-weight="800" fill="#4A2E16">1100ms Damping</text>
       <rect x="115" y="42" width="90" height="20" rx="6" fill="#FFFDF8" stroke="#DEC07C"/>
       <text x="160" y="55" text-anchor="middle" font-size="8.5" font-weight="700" fill="#065F46">Keep Away from Metal</text>
       <rect x="115" y="68" width="90" height="20" rx="6" fill="#F3E3C3" stroke="#B88628"/>
       <text x="160" y="81" text-anchor="middle" font-size="8.5" font-weight="700" fill="#4A2E16">Lock 2s Vector Avg</text>
     </svg>`,
-    tipEn: 'Note: Indoors near reinforced concrete columns, Quick Facing or Satellite Rooftop gives the highest repeatability.',
-    tipHi: 'नोट: भारी आरसीसी कॉलम वाले कमरे के भीतर Quick Facing या Satellite Rooftop व्यू सबसे सटीक परिणाम देता है।'
+    tipEn: 'Sensor Disclaimer: Smartphone compass sensors measure local magnetic north (not survey-grade Geographic True North). Indoors near steel/RCC, prefer Satellite Rooftop or Quick Facing.',
+    tipHi: 'सेंसर अस्वीकरण: मोबाइल कंपास चुंबकीय उत्तर मापता है (यह सर्वे-ग्रेड उपकरण नहीं है)। आरसीसी या धातु के पास सटीक भौगोलिक उत्तर के लिए Satellite Rooftop या Quick Facing चुनें।'
   },
   {
     id: 'plot-shape-and-size',

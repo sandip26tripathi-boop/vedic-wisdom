@@ -90,11 +90,20 @@ export async function signInWithGoogleFirebase(): Promise<FirebaseUser> {
     return result.user;
   } catch (err: any) {
     const code = err?.code || '';
-    if (
+    const isMobileUa =
+      typeof navigator !== 'undefined' &&
+      /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(navigator.userAgent);
+    const shouldRedirect =
       code === 'auth/popup-blocked' ||
       code === 'auth/operation-not-supported-in-this-environment' ||
-      code === 'auth/cancelled-popup-request'
-    ) {
+      code === 'auth/cancelled-popup-request' ||
+      (isMobileUa &&
+        code !== 'auth/unauthorized-domain' &&
+        (code === 'auth/popup-closed-by-user' ||
+          code === 'auth/internal-error' ||
+          code === 'auth/network-request-failed'));
+
+    if (shouldRedirect) {
       await signInWithRedirect(auth, provider);
       throw new Error('REDIRECT_INITIATED');
     }

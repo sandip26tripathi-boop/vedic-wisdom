@@ -117,8 +117,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({
           </h1>
           <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto leading-relaxed">
             {isHi 
-              ? "स्थानिक वास्तु अंकेक्षण, केपी ज्योतिष गणना एवं विशेषज्ञ परामर्श तक पहुंचने हेतु कृपया Google से लॉगिन करें।"
-              : "Please sign in with your Google account to access authentic spatial Vastu audits, KP astrology calculations, and consultations."}
+              ? "स्थानिक वास्तु अंकेक्षण एवं वैदिक वास्तु मार्गदर्शन तक पहुंचने हेतु कृपया Google से लॉगिन करें।"
+              : "Please sign in with your Google account to access spatial Vastu audits and Vedic Wisdom tools."}
           </p>
         </div>
 
@@ -212,7 +212,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
           </div>
           <div className="flex items-center space-x-2 text-[11px] text-slate-600 dark:text-slate-400">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-            <span>{isHi ? "पं. रवींद्र पाठक एवं संदीप त्रिपाठी जी का मार्गदर्शन" : "Advisory by Pt. Ravindra Pathak & Sandeep Tripathi"}</span>
+            <span>{isHi ? "VastuVeda AI — वैदिक विज़डम द्वारा प्रमाणित मार्गदर्शन" : "Guided by VastuVeda AI — Vedic Wisdom"}</span>
           </div>
         </div>
 

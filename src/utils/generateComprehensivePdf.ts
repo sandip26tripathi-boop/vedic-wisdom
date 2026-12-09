@@ -1,8 +1,18 @@
 import {
   ComprehensiveReportResult,
   PROPERTY_CATEGORIES,
+  EvaluatedItem,
   sanitizeReportText
 } from '../data/comprehensiveVastuEngine';
+import {
+  buildScoreGaugeSvg,
+  build16ZoneBarChartSvg,
+  buildPanchtatvaRingChartSvg,
+  buildEntrance32PadaArcSvg,
+  buildPlotGeometrySvg,
+  buildVastuMandalaWatermarkSvg,
+  svgStringToPngDataUrl
+} from './vastuChartSvgStrings';
 import { Language } from '../types';
 
 const ADVISORY_EN =
@@ -11,9 +21,28 @@ const ADVISORY_EN =
 const ADVISORY_HI =
   'उपाय एवं सामग्री संबंधी महत्वपूर्ण नोट: इस रिपोर्ट से संबंधित सटीक वास्तु समाधान एवं शास्त्रोक्त विधि से अभिमंत्रित (Energized) वास्तु सामग्री के लिए कृपया सीधे वैदिक विज़डम के वास्तु विशेषज्ञ डेस्क (WhatsApp: +91 9039757766) से प्रमाणित सामग्री प्राप्त करके ही उपयोग करें।';
 
+const CLASSICAL_PRINCIPLES_EN = [
+  {
+    title: '1. Space & Brahmasthan Equilibrium',
+    body: 'The geometric centroid (Brahmasthan) represents Akash Tatva. Keeping the center light, unobstructed, and free of heavy columns preserves holistic energy circulation across all 16 directional vectors.'
+  },
+  {
+    title: '2. Panchtatva Elemental Resonance',
+    body: 'Each direction resonates with one of the Five Great Elements: Water (N-NE), Air (E-ESE), Fire (SE-SSE), Earth (S-SW), and Space/Metal (W-NW). Color, lighting, and functional activity must harmonize with the local element rather than conflict with it.'
+  },
+  {
+    title: '3. 32-Pada Threshold Precision',
+    body: 'According to the classical Vastu Purusha Mandala, each quadrant wall houses 8 cosmic Padas (11.25 degrees each). Only the N3-N4, E3-E4, S3-S4, and W3-W4 threshold segments sustain unperturbed supportive inflow.'
+  },
+  {
+    title: '4. Zero-Demolition Directional Harmonization',
+    body: 'Imbalances caused by elemental clashes or corner cuts/extensions can be neutralized through Vedic Vastu color balancing, light modulation, and authentic Abhimantrit Vastu Samagri sourced through Vedic Wisdom.'
+  }
+];
+
 function sanitizeAsciiPdfText(text: string): string {
   return sanitizeReportText(text)
-    .replace(/[\u0900-\u097F]/g, '') // Strip Devanagari bytes from English vector PDF
+    .replace(/[\u0900-\u097F]/g, '')
     .replace(/[^\x20-\x7E\u00A0-\u00FF]/g, ' ')
     .replace(/\(\s*\)/g, '')
     .replace(/\s{2,}/g, ' ')
@@ -31,7 +60,8 @@ function escapeHtml(str: string): string {
 function stampPageDecorations(
   doc: any,
   reportId: string,
-  includeRepeatingTopHeader: boolean
+  includeRepeatingTopHeader: boolean,
+  watermarkPng: string | null
 ): void {
   const pageWidth = 210;
   const pageHeight = 297;
@@ -41,48 +71,44 @@ function stampPageDecorations(
   doc.setFillColor(250, 246, 240);
   doc.rect(0, 0, pageWidth, pageHeight, 'F');
 
+  // Centered Subtle Vastu Purusha Mandala SVG Watermark (0.07 opacity)
+  if (watermarkPng) {
+    doc.saveGraphicsState();
+    try {
+      const GState = (doc as any).GState;
+      if (GState) {
+        doc.setGState(new GState({ opacity: 0.07 }));
+      }
+    } catch {
+      // Fallback if GState unavailable
+    }
+    try {
+      doc.addImage(watermarkPng, 'PNG', 30, 73.5, 150, 150);
+    } catch {
+      // Skip if image fails
+    }
+    doc.restoreGraphicsState();
+  }
+
   // Repeating top header bar on pages 2+
   if (includeRepeatingTopHeader) {
     doc.setFillColor(74, 14, 23);
-    doc.rect(0, 0, pageWidth, 14, 'F');
+    doc.rect(0, 0, pageWidth, 13.5, 'F');
     doc.setFillColor(212, 175, 55);
-    doc.rect(0, 14, pageWidth, 1.2, 'F');
+    doc.rect(0, 13.5, pageWidth, 1.1, 'F');
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8.5);
     doc.setTextColor(250, 246, 240);
-    doc.text('VastuVeda AI  •  Vedic Wisdom', margin, 9.2);
+    doc.text('VastuVeda AI  •  Vedic Wisdom', margin, 8.8);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.5);
     doc.setTextColor(243, 229, 171);
-    doc.text(`Report ID: ${reportId}  |  WhatsApp: +91 9039757766`, pageWidth - margin, 9.2, {
+    doc.text(`Report ID: ${reportId}  |  WhatsApp: +91 9039757766`, pageWidth - margin, 8.8, {
       align: 'right'
     });
   }
-
-  // Diagonal Watermark (VASTUVEDA AI • VEDIC WISDOM)
-  doc.saveGraphicsState();
-  try {
-    const GState = (doc as any).GState;
-    if (GState) {
-      doc.setGState(new GState({ opacity: 0.055 }));
-    }
-  } catch {
-    // fallback if GState unavailable
-  }
-  doc.setTextColor(180, 130, 70);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10);
-
-  const cols = [20, 118];
-  const rows = [60, 132, 204, 268];
-  for (const r of rows) {
-    for (const c of cols) {
-      doc.text('VASTUVEDA AI • VEDIC WISDOM', c, r, { angle: 30 });
-    }
-  }
-  doc.restoreGraphicsState();
 }
 
 function stampFooterAndPageNumbers(doc: any): void {
@@ -91,731 +117,1047 @@ function stampFooterAndPageNumbers(doc: any): void {
   const pageHeight = 297;
   const margin = 15;
 
-  for (let p = 1; p <= totalPages; p++) {
-    doc.setPage(p);
-    doc.saveGraphicsState();
-    const footerY = pageHeight - 17;
-    doc.setFillColor(244, 237, 226);
-    doc.rect(0, footerY, pageWidth, 17, 'F');
+  for (let i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
     doc.setDrawColor(212, 175, 55);
     doc.setLineWidth(0.35);
-    doc.line(0, footerY, pageWidth, footerY);
+    doc.line(margin, pageHeight - 13.5, pageWidth - margin, pageHeight - 13.5);
 
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(6.8);
+    doc.setFontSize(7.2);
     doc.setTextColor(74, 14, 23);
     doc.text(
       'VastuVeda AI — Vedic Wisdom  |  WhatsApp: +91 9039757766  |  https://vedic-wisdom-coral.vercel.app',
       margin,
-      footerY + 5.2
+      pageHeight - 8.2
     );
 
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(7);
-    doc.setTextColor(74, 14, 23);
-    doc.text(`Page ${p} of ${totalPages}`, pageWidth - margin, footerY + 5.2, { align: 'right' });
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(5.6);
-    doc.setTextColor(70, 58, 50);
-    doc.text(
-      'Traditional Knowledge Disclaimer: Vastu Shastra is a traditional cultural knowledge system; not a substitute for architectural, structural, medical, or legal advice.',
-      margin,
-      footerY + 10.2
-    );
-    doc.text(
-      'Developed By: Vedic Wisdom  |  Office: 121, Maple Heights, Hoshangabad Road, Bhopal, MP, India',
-      margin,
-      footerY + 14
-    );
-    doc.restoreGraphicsState();
+    doc.setTextColor(120, 82, 20);
+    doc.text(`Page ${i} of ${totalPages}`, pageWidth - margin, pageHeight - 8.2, { align: 'right' });
   }
 }
 
+/**
+ * Generates clean Devanagari-capable Hindi 15-20 Page PDF Dossier via block-by-block HTML Canvas.
+ * Every major page/section block renders cleanly onto A4 pages with zero mid-card slicing.
+ */
 async function generateHindiPdfWithDevanagari(
   report: ComprehensiveReportResult,
-  qrDataUrl: string | null
+  jsPDF: any,
+  html2canvas: any
 ): Promise<void> {
-  const { default: jsPDF } = await import('jspdf');
-  const { default: html2canvas } = await import('html2canvas');
-
   const catMeta = PROPERTY_CATEGORIES.find((c) => c.id === report.mode);
-  const catTitleHi = catMeta ? catMeta.nameHi : 'वास्तु रिपोर्ट';
-  const dateStr = new Date().toLocaleDateString('hi-IN', {
-    day: 'numeric',
+  const categoryName = catMeta ? catMeta.nameHi : report.mode;
+  const dateStr = new Date(report.evaluatedAt).toLocaleDateString('hi-IN', {
+    year: 'numeric',
     month: 'short',
-    year: 'numeric'
+    day: 'numeric'
   });
 
-  const blocksHtml: string[] = [];
+  // Pre-render pure SVG charts & Mandala Watermark to PNG Data URLs
+  const [gaugePng, bar16Png, panchtatvaPng, plotGeoPng, entranceArcPng, watermarkPng] =
+    await Promise.all([
+      svgStringToPngDataUrl(buildScoreGaugeSvg(report.overallScore, true), 440, 280),
+      svgStringToPngDataUrl(build16ZoneBarChartSvg(report.zone16Breakdown, true), 1280, 600),
+      svgStringToPngDataUrl(buildPanchtatvaRingChartSvg(report.panchtatvaBalance, true), 960, 520),
+      svgStringToPngDataUrl(buildPlotGeometrySvg(report.plotGeometry, true), 960, 520),
+      report.entranceEvaluations[0]?.entranceGeometry
+        ? svgStringToPngDataUrl(
+            buildEntrance32PadaArcSvg(report.entranceEvaluations[0].entranceGeometry, true),
+            1040,
+            480
+          )
+        : Promise.resolve(''),
+      svgStringToPngDataUrl(buildVastuMandalaWatermarkSvg(), 560, 560)
+    ]);
 
-  // Block 1: Branded Header + Prepared For + Score Summary
-  blocksHtml.push(`
-    <div data-pdf-block="true" style="background:#FFFFFF;border:1.5px solid #DEC07C;border-radius:12px;overflow:hidden;">
-      <div style="background:#4A0E17;color:#FAF6F0;padding:16px 20px;border-bottom:3px solid #D4AF37;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+  let qrDataUrl = '';
+  try {
+    const QRCode = await import('qrcode');
+    qrDataUrl = await QRCode.toDataURL(
+      `https://vedic-wisdom-coral.vercel.app/?report=${report.reportId}&score=${report.overallScore}&mode=${report.mode}`,
+      { width: 120, margin: 1, color: { dark: '#4A0E17', light: '#FFFFFF' } }
+    );
+  } catch {
+    qrDataUrl = '';
+  }
+
+  const clientDisplay = sanitizeReportText(report.clientName || '').trim();
+  const pageBlocks: string[] = [];
+
+  // PAGE 1: Executive Summary Dashboard (standalone full-page block)
+  const entranceQuickVerdict = report.entranceEvaluations[0]
+    ? `${report.entranceEvaluations[0].directionNameHi} (${Math.round(
+        report.entranceEvaluations[0].degrees
+      )}°) • ${
+        (report.entranceEvaluations[0].touchedPadas || [])
+          .map((p) => `${p.code} ${p.devtaNameHi}${typeof p.overlapPercent === 'number' ? ` (${p.overlapPercent}%)` : ''}`)
+          .join(', ')
+      }`
+    : 'मुख्य द्वार टैग नहीं किया गया';
+
+  pageBlocks.push(`
+    <div class="pdf-page-block">
+      <div style="background:#4A0E17;border-bottom:4px solid #D4AF37;border-radius:14px;padding:18px 22px;color:#FAF6F0;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <div style="font-size:19px;font-weight:800;letter-spacing:0.4px;">VastuVeda AI — Vedic Wisdom</div>
-          <div style="font-size:11.5px;color:#F3E5AB;font-weight:700;margin-top:2px;">${escapeHtml(catTitleHi)} • 32-पद व पंचतत्व वास्तु विश्लेषण रिपोर्ट</div>
-          <div style="font-size:10px;color:#F5EBE0;margin-top:2px;">Developed By: Vedic Wisdom • WhatsApp: +91 9039757766</div>
+          <div style="font-size:21px;font-weight:900;color:#F3E5AB;">VastuVeda AI — Vedic Wisdom</div>
+          <div style="font-size:11.5px;color:#E8D5B5;margin-top:4px;">वैदिक वास्तु शास्त्र • 16-ज़ोन पंचतत्व एवं 32-पद वास्तु पुरुष मंडल डोजियर</div>
         </div>
-        <div style="text-align:right;font-size:10.5px;">
-          <div style="color:#FDE047;font-weight:800;">रिपोर्ट आईडी: ${escapeHtml(report.reportId)}</div>
-          <div style="margin-top:2px;">दिनांक: ${escapeHtml(dateStr)}</div>
+        <div style="text-align:right;font-size:10.5px;color:#F3E5AB;">
+          <div><strong>ID:</strong> ${escapeHtml(report.reportId)}</div>
+          <div>${escapeHtml(dateStr)}</div>
+          <div>WhatsApp: +91 9039757766</div>
         </div>
       </div>
 
       ${
-        report.clientName
-          ? `<div style="background:#FAF0D7;border-bottom:1px solid #DEC07C;padding:9px 20px;font-size:12.5px;font-weight:800;color:#4A2E16;">
-              रिपोर्ट तैयार की गई (Prepared For): <span style="color:#4A0E17;">${escapeHtml(report.clientName)}</span>
-            </div>`
+        clientDisplay
+          ? `<div style="background:#FAF0D7;border:2px solid #B88628;border-radius:10px;padding:10px 16px;margin-bottom:12px;font-size:14px;font-weight:800;color:#4A0E17;">
+               रिपोर्ट तैयार की गई (Prepared For): <span style="color:#8B4513;">${escapeHtml(clientDisplay)}</span>
+               <span style="float:right;font-size:11.5px;color:#3B2410;">${escapeHtml(categoryName)}</span>
+             </div>`
           : ''
       }
 
-      <div style="padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;">
-        <div style="background:#4A0E17;color:#FFFFFF;border-radius:10px;padding:10px 16px;text-align:center;min-width:90px;">
-          <div style="font-size:22px;font-weight:800;color:#FDE047;">${report.overallScore}/100</div>
-          <div style="font-size:9px;color:#F3E5AB;font-weight:700;">वास्तु स्कोर</div>
-        </div>
+      <div style="background:#FFFDF8;border:2px solid #B88628;border-radius:12px;padding:14px 18px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:14px;">
         <div style="flex:1;">
-          <div style="font-size:14.5px;font-weight:800;color:#4A0E17;">${escapeHtml(report.gradeHi)}</div>
-          <div style="font-size:10.5px;color:#4B5563;margin-top:3px;line-height:1.45;">${escapeHtml(report.summaryHi)}</div>
-          <div style="font-size:10px;color:#8B4513;font-weight:700;margin-top:5px;">
-            कुल जांचे गए स्थान: ${report.totalTagged} | शुभ: ${report.balancedItems.length} | सामान्य: ${report.attentionItems.length} | अशुभ: ${report.defectItems.length}
+          <div style="font-size:11px;font-weight:800;color:#8B4513;margin-bottom:4px;">
+            ${escapeHtml(report.plotGeometry.shapeLabelHi)} • ${report.plotGeometry.lengthFt} × ${report.plotGeometry.widthFt} ft
           </div>
+          <div style="font-size:18px;font-weight:900;color:#4A0E17;margin-bottom:5px;">${escapeHtml(sanitizeReportText(report.gradeHi))}</div>
+          <div style="font-size:12px;line-height:1.5;color:#3B2410;">${escapeHtml(sanitizeReportText(report.summaryHi))}</div>
         </div>
-        ${
-          qrDataUrl
-            ? `<div style="text-align:center;background:#FFF;padding:4px;border:1px solid #E5E7EB;border-radius:8px;">
-                <img src="${qrDataUrl}" style="width:62px;height:62px;display:block;" />
-                <div style="font-size:7.5px;font-weight:700;color:#4A0E17;margin-top:2px;">सत्यापन हेतु स्कैन</div>
-               </div>`
-            : ''
-        }
+        ${gaugePng ? `<img src="${gaugePng}" style="width:155px;height:auto;flex-shrink:0;" />` : ''}
+        ${qrDataUrl ? `<img src="${qrDataUrl}" style="width:68px;height:68px;border:1px solid #DEC07C;border-radius:8px;padding:3px;background:#fff;" />` : ''}
+      </div>
+
+      <div style="background:#FFFDF8;border:1.5px solid #DEC07C;border-radius:12px;padding:12px 16px;margin-bottom:12px;">
+        <div style="font-size:13px;font-weight:800;color:#4A0E17;margin-bottom:8px;">मुख्य 3 निष्कर्ष (Top 3 Key Takeaways)</div>
+        ${report.topTakeawaysHi
+          .map(
+            (t, idx) =>
+              `<div style="font-size:11.5px;line-height:1.45;color:#3B2410;background:#FAF0D7;border-radius:8px;padding:7px 10px;margin-bottom:6px;"><strong>${idx + 1}.</strong> ${escapeHtml(sanitizeReportText(t))}</div>`
+          )
+          .join('')}
+      </div>
+
+      <div style="background:#FFFDF8;border:1.5px solid #DEC07C;border-radius:12px;padding:12px 16px;margin-bottom:12px;">
+        <div style="font-size:13px;font-weight:800;color:#4A0E17;margin-bottom:8px;">ट्रैफिक-लाइट रूम स्टेटस (Traffic-Light Summary)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          ${report.balancedItems
+            .map(
+              (i) =>
+                `<span style="background:#D1FAE5;border:1px solid #10B981;color:#065F46;padding:4px 10px;border-radius:999px;font-size:10.5px;font-weight:800;">● ${escapeHtml(i.nameHi)} (उत्तम)</span>`
+            )
+            .join('')}
+          ${report.attentionItems
+            .map(
+              (i) =>
+                `<span style="background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;padding:4px 10px;border-radius:999px;font-size:10.5px;font-weight:800;">● ${escapeHtml(i.nameHi)} (सामान्य)</span>`
+            )
+            .join('')}
+          ${report.defectItems
+            .map(
+              (i) =>
+                `<span style="background:#FFE4E6;border:1px solid #F43F5E;color:#9F1239;padding:4px 10px;border-radius:999px;font-size:10.5px;font-weight:800;">● ${escapeHtml(i.nameHi)} (ध्यान योग्य)</span>`
+            )
+            .join('')}
+        </div>
+      </div>
+
+      <div style="background:#FAF0D7;border:2px solid #B88628;border-radius:10px;padding:10px 14px;font-size:11.5px;color:#4A0E17;">
+        <strong>32-पद मुख्य द्वार त्वरित परिणाम:</strong> ${escapeHtml(sanitizeReportText(entranceQuickVerdict))}
       </div>
     </div>
   `);
 
-  // Block 2: Annotated Floor Plan (if present)
-  if (report.floorPlanImageUrl) {
-    blocksHtml.push(`
-      <div data-pdf-block="true" style="background:#FFFFFF;border:1.5px solid #DEC07C;border-radius:12px;padding:12px;text-align:center;">
-        <div style="font-size:12px;font-weight:800;color:#4A0E17;margin-bottom:6px;">16-ज़ोन वास्तु चक्र एवं पिन किया गया फ्लोर प्लान</div>
-        <img src="${report.floorPlanImageUrl}" style="max-width:100%;max-height:340px;object-fit:contain;border-radius:8px;border:1px solid #E5E7EB;" />
+  // PAGE 2: Visual Analytics Charts
+  pageBlocks.push(`
+    <div class="pdf-page-block">
+      <div style="background:#4A0E17;color:#FAF6F0;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:800;margin-bottom:14px;">
+        दृश्य वास्तु विश्लेषण चार्ट (Pure-SVG Analytical Charts)
       </div>
-    `);
-  }
+      ${bar16Png ? `<div style="background:#FFFDF8;border:1.5px solid #DEC07C;border-radius:12px;padding:10px;margin-bottom:14px;"><img src="${bar16Png}" style="width:100%;height:auto;" /></div>` : ''}
+      ${panchtatvaPng ? `<div style="background:#FFFDF8;border:1.5px solid #DEC07C;border-radius:12px;padding:10px;margin-bottom:14px;"><img src="${panchtatvaPng}" style="width:100%;height:auto;" /></div>` : ''}
+      ${entranceArcPng ? `<div style="background:#FFFDF8;border:1.5px solid #DEC07C;border-radius:12px;padding:10px;"><img src="${entranceArcPng}" style="width:100%;height:auto;" /></div>` : ''}
+    </div>
+  `);
 
-  // Block 3+: Dedicated Main Entrance 32-Pada Evaluation Cards (each Pada atomic so never sliced!)
-  if (report.entranceEvaluations && report.entranceEvaluations.length > 0) {
-    for (const ent of report.entranceEvaluations) {
-      const padas = ent.touchedPadas || [];
-      padas.forEach((p, idx) => {
-        const headingPrefix =
-          idx === 0
-            ? `<div style="margin-bottom:8px;padding-bottom:6px;border-bottom:1.5px solid #DEC07C;">
-                <div style="font-size:13.5px;font-weight:800;color:#4A0E17;">मुख्य द्वार 32-पद महावास्तु मूल्यांकन (Main Entrance 32-Pada Analysis)</div>
-                <div style="font-size:10px;color:#4A2E16;margin-top:2px;">${escapeHtml(ent.nameHi)}: ${escapeHtml(ent.directionNameHi)} • ${Math.round(ent.degrees)}° (${padas.length} पद स्पर्शित)</div>
-              </div>`
-            : '';
-
-        const cardBg = p.isBeneficial ? '#ECFDF5' : '#FEF2F2';
-        const cardBorder = p.isBeneficial ? '#34D399' : '#FCA5A5';
-        const badgeBg = p.isBeneficial ? '#059669' : '#DC2626';
-        const badgeText = p.isBeneficial ? 'लाभदायक पद (Auspicious)' : 'हानिकारक पद (Imbalanced)';
-
-        blocksHtml.push(`
-          <div data-pdf-block="true" style="background:#FFFFFF;border:1.5px solid #B88628;border-radius:10px;padding:11px 13px;">
-            ${headingPrefix}
-            <div style="background:${cardBg};border:1.5px solid ${cardBorder};border-radius:8px;padding:10px 12px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
-                <div>
-                  <div style="font-size:13px;font-weight:800;color:#4A2E16;">${escapeHtml(p.code)} – ${escapeHtml(p.devtaName)} (${escapeHtml(p.devtaNameHi)})</div>
-                  <div style="font-size:10px;font-weight:600;color:#57534E;">${escapeHtml(p.quadrant)} दिशा • ${escapeHtml(p.degreeRange)}</div>
+  // PAGE 3: 32-Pada Entrance Deep Dive
+  pageBlocks.push(`
+    <div class="pdf-page-block">
+      <div style="background:#4A0E17;color:#FAF6F0;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:800;margin-bottom:14px;">
+        मुख्य द्वार 32-पद वास्तु पुरुष मंडल विश्लेषण (Main Entrance 32-Pada Deep Dive)
+      </div>
+      <div style="font-size:12px;color:#3B2410;background:#FAF0D7;border:1px solid #DEC07C;border-radius:10px;padding:10px 14px;margin-bottom:12px;">
+        वैदिक वास्तु शास्त्र के अनुसार प्रत्येक दिशा में केवल 2 विशिष्ट पद (N3, N4, E3, E4, S3, S4, W3, W4) ही पूर्णतः लाभदायक माने जाते हैं। शेष पद अपने गुणधर्म के अनुसार असंतुलन उत्पन्न कर सकते हैं।
+      </div>
+      ${
+        report.entranceEvaluations.length > 0
+          ? report.entranceEvaluations
+              .map(
+                (ent) => `
+            <div style="margin-bottom:14px;">
+              <div style="font-size:13px;font-weight:800;color:#4A0E17;margin-bottom:8px;">
+                ${escapeHtml(ent.nameHi)} — ${escapeHtml(ent.directionNameHi)} (${Math.round(ent.degrees)}°)
+                ${ent.entranceGeometry ? ` • चौड़ाई: ${ent.entranceGeometry.doorWidthFt} ft (${ent.entranceGeometry.angularSpanDeg}°)` : ''}
+              </div>
+              ${(ent.touchedPadas || [])
+                .map(
+                  (p) => `
+                <div style="background:${p.isBeneficial ? '#F0FDF4' : '#FFF1F2'};border:1.5px solid ${p.isBeneficial ? '#10B981' : '#F43F5E'};border-radius:10px;padding:11px 14px;margin-bottom:9px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                    <strong style="font-size:13px;color:#4A0E17;">${escapeHtml(p.code)} – ${escapeHtml(p.devtaName)} (${escapeHtml(p.devtaNameHi)}) • ${escapeHtml(p.degreeRange)}</strong>
+                    <span style="padding:3px 9px;border-radius:999px;font-size:10px;font-weight:800;background:${p.isBeneficial ? '#059669' : '#E11D48'};color:#fff;">
+                      ${p.isBeneficial ? 'लाभदायक पद' : 'हानिकारक पद'}${typeof p.overlapPercent === 'number' ? ` (${p.overlapPercent}%)` : ''}
+                    </span>
+                  </div>
+                  <div style="font-size:11.5px;color:#3B2410;margin-bottom:4px;"><strong>पद की विशेषता:</strong> ${escapeHtml(sanitizeReportText(p.characteristicsHi))}</div>
+                  <div style="font-size:11.5px;color:${p.isBeneficial ? '#064E3B' : '#881337'};font-weight:700;">${escapeHtml(sanitizeReportText(p.effectHi))}</div>
                 </div>
-                <span style="background:${badgeBg};color:#FFFFFF;padding:3px 10px;border-radius:999px;font-size:10px;font-weight:800;">${badgeText}</span>
+              `
+                )
+                .join('')}
+            </div>
+          `
+              )
+              .join('')
+          : `<div style="padding:18px;background:#FFFDF8;border:1px solid #DEC07C;border-radius:12px;font-size:12px;color:#4A0E17;">मुख्य द्वार की दिशा टैग करके सटीक 32-पद विश्लेषण देखा जा सकता है।</div>`
+      }
+    </div>
+  `);
+
+  // PAGE 4: Plot Geometry & Brahmasthan Analysis
+  pageBlocks.push(`
+    <div class="pdf-page-block">
+      <div style="background:#4A0E17;color:#FAF6F0;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:800;margin-bottom:14px;">
+        प्लॉट ज्यामिति, ब्रह्मस्थान एवं कटे/बढ़े कोनों का विश्लेषण
+      </div>
+      ${plotGeoPng ? `<div style="background:#FFFDF8;border:1.5px solid #DEC07C;border-radius:12px;padding:10px;margin-bottom:14px;"><img src="${plotGeoPng}" style="width:100%;height:auto;" /></div>` : ''}
+      <div style="background:#FFFDF8;border:1.5px solid #DEC07C;border-radius:12px;padding:14px;font-size:12px;line-height:1.6;color:#3B2410;margin-bottom:12px;">
+        <strong>गणना सारांश:</strong> ${escapeHtml(sanitizeReportText(report.plotGeometry.summaryHi))}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="background:#FFFDF8;border:1.5px solid #DEC07C;border-radius:10px;padding:12px;font-size:11.5px;">
+          <strong style="color:#4A0E17;">प्लॉट माप (Dimensions):</strong><br/>
+          ${report.plotGeometry.lengthFt} ft × ${report.plotGeometry.widthFt} ft (क्षेत्रफल: ${report.plotGeometry.areaSqFt} sq.ft)<br/>
+          लंबाई-चौड़ाई अनुपात: ${report.plotGeometry.aspectRatio}:1
+        </div>
+        <div style="background:#FFFDF8;border:1.5px solid #DEC07C;border-radius:10px;padding:12px;font-size:11.5px;">
+          <strong style="color:#4A0E17;">कमी / विस्तार वाले ज़ोन:</strong><br/>
+          कमी (Deficient): ${report.plotGeometry.deficientZones.join(', ') || 'कोई नहीं'}<br/>
+          विस्तार (Extended): ${report.plotGeometry.extendedZones.join(', ') || 'कोई नहीं'}
+        </div>
+      </div>
+    </div>
+  `);
+
+  // PAGES 5-12: 16 Vedic Zones Breakdown (Strictly 2 zones per page = 8 pages!)
+  for (let i = 0; i < report.zone16Breakdown.length; i += 2) {
+    const pair = report.zone16Breakdown.slice(i, i + 2);
+    pageBlocks.push(`
+      <div class="pdf-page-block">
+        <div style="background:#4A0E17;color:#FAF6F0;padding:10px 16px;border-radius:10px;font-size:13.5px;font-weight:800;margin-bottom:16px;">
+          16 वैदिक वास्तु ज़ोन विस्तृत विश्लेषण (${i + 1}–${Math.min(i + 2, 16)} / 16)
+        </div>
+        ${pair
+          .map(
+            (z) => `
+          <div style="background:#FFFDF8;border:2px solid #DEC07C;border-radius:14px;padding:18px;margin-bottom:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #DEC07C;padding-bottom:10px;margin-bottom:12px;">
+              <div>
+                <div style="font-size:17px;font-weight:900;color:#4A0E17;">${escapeHtml(z.code)} — ${escapeHtml(z.nameHi)} (${escapeHtml(z.nameEn)})</div>
+                <div style="font-size:11.5px;color:#8B4513;font-weight:700;">कोण विस्तार: ${escapeHtml(z.degreeRange)} • तत्व: ${escapeHtml(z.element)}</div>
               </div>
-              <div style="font-size:10.5px;color:#3B2410;line-height:1.45;margin-bottom:5px;">
-                <strong>पद की विशेषता:</strong> ${escapeHtml(p.characteristicsHi)}
-              </div>
-              <div style="font-size:10.5px;color:#1F2937;background:#FFFFFF;border:1px solid ${cardBorder};border-radius:6px;padding:6px 8px;line-height:1.45;">
-                ${escapeHtml(p.effectHi)}
+              <div style="text-align:right;">
+                <div style="font-size:20px;font-weight:900;color:${z.score >= 70 ? '#065F46' : z.score >= 50 ? '#92400E' : '#9F1239'};">${z.score}/100</div>
+                <div style="font-size:10.5px;font-weight:800;color:#3B2410;">प्लॉट क्षेत्र अनुपात: ${z.geometryRatio}× (${z.geometryStatus === 'deficient' ? 'कमी' : z.geometryStatus === 'extended' ? 'विस्तार' : 'संतुलित'})</div>
               </div>
             </div>
+            <div style="font-size:12.5px;line-height:1.6;color:#3B2410;margin-bottom:10px;">
+              <strong>वैदिक गुणधर्म एवं जीवन प्रभाव:</strong> ${escapeHtml(sanitizeReportText(z.attributeHi))}
+            </div>
+            <div style="background:#FAF0D7;border:1px solid #DEC07C;border-radius:10px;padding:10px 14px;font-size:12px;color:#4A0E17;">
+              <strong>सर्वोत्तम उपयोग (Optimal Purpose):</strong> ${escapeHtml(sanitizeReportText(z.idealUseHi))}
+            </div>
           </div>
-        `);
-      });
-    }
-  }
-
-  // Zone Cards (Defect + Neutral + Balanced — atomic per card, no DIY remedies list)
-  const allItems = [...report.defectItems, ...report.attentionItems, ...report.balancedItems];
-  allItems.forEach((item, idx) => {
-    const isBalanced = item.status === 'balanced';
-    const isNeutral = item.status === 'needs_attention';
-    const borderColor = isBalanced ? '#A7F3D0' : isNeutral ? '#FCD34D' : '#FECACA';
-    const statusColor = isBalanced ? '#065F46' : isNeutral ? '#B45309' : '#B91C1C';
-    const statusBg = isBalanced ? '#D1FAE5' : isNeutral ? '#FEF3C7' : '#FEE2E2';
-    const statusLabel = isBalanced ? 'शुभ (अनुकूल)' : isNeutral ? 'सामान्य' : 'अशुभ (दोषपूर्ण)';
-
-    const touchedPadaLabel =
-      item.touchedPadas && item.touchedPadas.length > 0
-        ? item.touchedPadas.map((p) => `${p.code} (${p.devtaNameHi})`).join(', ')
-        : item.padaInfo
-        ? `${item.padaInfo.code} (${item.padaInfo.devtaNameHi})`
-        : '';
-
-    const sectionTitle =
-      idx === 0
-        ? `<div style="font-size:12.5px;font-weight:800;color:#4A0E17;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #DEC07C;">स्थानिक ज़ोन एवं पंचतत्व मूल्यांकन (Zone-by-Zone Diagnostics)</div>`
-        : '';
-
-    const energyHtml = item.energyReading
-      ? `<div style="margin-top:6px;padding:6px 8px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:6px;font-size:10px;color:#78350F;">
-          <strong>लाइव ऊर्जा एवं आभा स्कैन:</strong> ${item.energyReading.energyPercent}% |
-          <strong>तनाव:</strong> ${item.energyReading.stressLevel === 'low' ? 'निम्न' : item.energyReading.stressLevel === 'moderate' ? 'मध्यम' : 'उच्च'} |
-          <strong>रोशनी:</strong> ${item.energyReading.luminancePercent}%
-        </div>`
-      : '';
-
-    blocksHtml.push(`
-      <div data-pdf-block="true" style="background:#FFFFFF;border:1.5px solid ${borderColor};border-radius:10px;padding:11px 13px;">
-        ${sectionTitle}
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
-          <div>
-            <div style="font-size:12.5px;font-weight:700;color:#1E1B18;">${escapeHtml(item.nameHi)}</div>
-            <div style="font-size:10.5px;font-weight:600;color:#8B4513;">${escapeHtml(item.directionNameHi)} • ${Math.round(item.degrees)}°${touchedPadaLabel ? ` • पद: ${escapeHtml(touchedPadaLabel)}` : ''}</div>
-          </div>
-          <span style="background:${statusBg};color:${statusColor};padding:3px 10px;border-radius:999px;font-size:10px;font-weight:700;">${statusLabel}</span>
-        </div>
-        <div style="font-size:10.5px;color:#374151;line-height:1.45;margin-bottom:6px;">${escapeHtml(item.diagnosticHi)}</div>
-        <div style="font-size:10px;color:#4A0E17;font-weight:600;background:#FAF6F0;padding:6px 8px;border-radius:6px;">
-          पंचतत्व स्थिति: ${escapeHtml(item.panchtatvaConflictHi)} | दिशात्मक रंग: ${escapeHtml(item.colorBalancingHi)}
-        </div>
-        ${energyHtml}
+        `
+          )
+          .join('')}
       </div>
     `);
-  });
+  }
 
-  // Summary Block (Balanced & Areas Requiring Balancing)
-  const ea = report.expertAdvice;
-  const renderList = (arr: string[], emptyMsg: string) =>
-    arr.length > 0
-      ? arr.map((l) => `<li style="margin-bottom:3px;">• ${escapeHtml(sanitizeReportText(l))}</li>`).join('')
-      : `<li>${escapeHtml(emptyMsg)}</li>`;
+  // Room-by-Room Cards (2 items per page so never sliced!)
+  if (report.floorPlanImageUrl) {
+    pageBlocks.push(`
+      <div class="pdf-page-block">
+        <div style="background:#4A0E17;color:#FAF6F0;padding:10px 16px;border-radius:10px;font-size:13.5px;font-weight:800;margin-bottom:14px;">
+          पिन किया गया 16-ज़ोन फ्लोर प्लान
+        </div>
+        <div style="background:#FFFDF8;border:2px solid #DEC07C;border-radius:14px;padding:14px;text-align:center;">
+          <img src="${report.floorPlanImageUrl}" style="max-width:100%;max-height:680px;border-radius:10px;object-fit:contain;" />
+        </div>
+      </div>
+    `);
+  }
 
-  blocksHtml.push(`
-    <div data-pdf-block="true" style="background:#FFFFFF;border:1.5px solid #4A0E17;border-radius:12px;padding:13px;">
-      <div style="font-size:13.5px;font-weight:800;color:#4A0E17;border-bottom:1px solid #DEC07C;padding-bottom:6px;margin-bottom:8px;">
-        वास्तु विश्लेषण सारांश — VastuVeda AI (Vedic Wisdom)
+  const allItems: EvaluatedItem[] = [
+    ...report.defectItems,
+    ...report.attentionItems,
+    ...report.balancedItems
+  ];
+  for (let i = 0; i < allItems.length; i += 2) {
+    const pair = allItems.slice(i, i + 2);
+    pageBlocks.push(`
+      <div class="pdf-page-block">
+        <div style="background:#4A0E17;color:#FAF6F0;padding:10px 16px;border-radius:10px;font-size:13.5px;font-weight:800;margin-bottom:14px;">
+          कमरे एवं स्थान-वार विस्तृत ऑडिट (${i + 1}–${Math.min(i + 2, allItems.length)} / ${allItems.length})
+        </div>
+        ${pair
+          .map((item) => {
+            const color = item.status === 'balanced' ? '#059669' : item.status === 'needs_attention' ? '#D97706' : '#E11D48';
+            const badge = item.status === 'balanced' ? 'उत्तम / शुभ' : item.status === 'needs_attention' ? 'सामान्य' : 'सुधार योग्य';
+            return `
+            <div style="background:#FFFDF8;border:2px solid ${color};border-radius:14px;padding:16px;margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #DEC07C;padding-bottom:8px;margin-bottom:10px;">
+                <div>
+                  <div style="font-size:15px;font-weight:900;color:#4A0E17;">${escapeHtml(item.nameHi)}</div>
+                  <div style="font-size:11.5px;font-weight:700;color:#8B4513;">${escapeHtml(item.directionNameHi)} • ${Math.round(item.degrees)}°</div>
+                </div>
+                <span style="background:${color};color:#fff;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:800;">${badge}</span>
+              </div>
+              <div style="font-size:12px;line-height:1.55;color:#3B2410;margin-bottom:10px;">${escapeHtml(sanitizeReportText(item.diagnosticHi))}</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div style="background:#FAF0D7;border-radius:8px;padding:9px;font-size:11px;color:#4A0E17;">
+                  <strong>पंचतत्व स्थिति:</strong><br/>${escapeHtml(sanitizeReportText(item.panchtatvaConflictHi))}
+                </div>
+                <div style="background:#FAF0D7;border-radius:8px;padding:9px;font-size:11px;color:#4A0E17;">
+                  <strong>रंग सामंजस्य:</strong><br/>${escapeHtml(sanitizeReportText(item.colorBalancingHi))}
+                </div>
+              </div>
+            </div>`;
+          })
+          .join('')}
       </div>
-      <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;padding:9px;margin-bottom:8px;">
-        <div style="font-size:11px;font-weight:800;color:#065F46;margin-bottom:4px;">1. आपके घर/प्रॉपर्टी में क्या-क्या संतुलित है:</div>
-        <ul style="margin:0;padding-left:10px;list-style:none;font-size:10px;color:#1F2937;">
-          ${renderList(ea.wellBalancedHi, 'अधिक शुभ स्थान देखने के लिए अन्य कमरे भी जोड़ें।')}
-        </ul>
+    `);
+  }
+
+  // FINAL PAGE 1: Vedic Harmony Principles
+  pageBlocks.push(`
+    <div class="pdf-page-block">
+      <div style="background:#4A0E17;color:#FAF6F0;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:800;margin-bottom:16px;">
+        वैदिक वास्तु संतुलन के शास्त्रीय सिद्धांत (Vedic Spatial Harmony Principles)
       </div>
-      <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:9px;">
-        <div style="font-size:11px;font-weight:800;color:#991B1B;margin-bottom:4px;">2. कहाँ-कहाँ पर विशेषज्ञ सुधार की ज़रूरत है:</div>
-        <ul style="margin:0;padding-left:10px;list-style:none;font-size:10px;color:#1F2937;">
-          ${renderList(ea.treatmentNeededHi, 'उत्तम! किसी बड़े सुधार की आवश्यकता नहीं है।')}
-        </ul>
+      ${CLASSICAL_PRINCIPLES_EN.map(
+        (pr) => `
+        <div style="background:#FFFDF8;border:1.5px solid #DEC07C;border-radius:12px;padding:14px 16px;margin-bottom:12px;">
+          <div style="font-size:13.5px;font-weight:800;color:#4A0E17;margin-bottom:5px;">${escapeHtml(pr.title)}</div>
+          <div style="font-size:12px;line-height:1.6;color:#3B2410;">${escapeHtml(pr.body)}</div>
+        </div>
+      `
+      ).join('')}
+    </div>
+  `);
+
+  // FINAL PAGE 2: Diagnostic Summary + Important Advisory Note (EN + HI)
+  pageBlocks.push(`
+    <div class="pdf-page-block">
+      <div style="background:#4A0E17;color:#FAF6F0;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:800;margin-bottom:14px;">
+        अंतिम वास्तु निष्कर्ष एवं महत्वपूर्ण निर्देश (Final Summary & Advisory)
+      </div>
+      <div style="background:#F0FDF4;border:1.5px solid #10B981;border-radius:12px;padding:14px;margin-bottom:12px;">
+        <div style="font-size:13px;font-weight:800;color:#065F46;margin-bottom:6px;">1. पहले से संतुलित एवं शुभ क्षेत्र:</div>
+        ${(report.expertAdvice.wellBalancedHi.length ? report.expertAdvice.wellBalancedHi : ['संतुलित क्षेत्रों को देखने के लिए अन्य कमरे टैप करें।'])
+          .map((l) => `<div style="font-size:11.5px;color:#064E3B;margin-bottom:4px;">• ${escapeHtml(sanitizeReportText(l))}</div>`)
+          .join('')}
+      </div>
+      <div style="background:#FFF1F2;border:1.5px solid #F43F5E;border-radius:12px;padding:14px;margin-bottom:14px;">
+        <div style="font-size:13px;font-weight:800;color:#9F1239;margin-bottom:6px;">2. सुधार योग्य मुख्य क्षेत्र:</div>
+        ${(report.expertAdvice.treatmentNeededHi.length ? report.expertAdvice.treatmentNeededHi : ['बधाई! कोई प्रमुख वास्तु असंतुलन नहीं मिला।'])
+          .map((l) => `<div style="font-size:11.5px;color:#881337;margin-bottom:4px;">• ${escapeHtml(sanitizeReportText(l))}</div>`)
+          .join('')}
+      </div>
+      <div style="background:linear-gradient(135deg,#FAF0D7,#EFE0C2);border:2.5px solid #B88628;border-radius:14px;padding:18px;">
+        <div style="font-size:14px;font-weight:900;color:#4A0E17;margin-bottom:8px;">महत्वपूर्ण निर्देश (Important Advisory Note)</div>
+        <div style="font-size:12px;font-weight:700;color:#3B2410;line-height:1.65;margin-bottom:10px;">${escapeHtml(ADVISORY_HI)}</div>
+        <div style="font-size:11.5px;font-weight:700;color:#4A0E17;line-height:1.55;border-top:1px solid #DEC07C;padding-top:9px;">${escapeHtml(ADVISORY_EN)}</div>
+        <div style="margin-top:12px;background:#059669;color:#ffffff;display:inline-block;padding:8px 16px;border-radius:10px;font-size:12px;font-weight:800;">
+          WhatsApp विशेषज्ञ डेस्क: +91 9039757766
+        </div>
       </div>
     </div>
   `);
 
-  // Highlighted Important Advisory Note Block (Replaces DIY Remedies List)
-  blocksHtml.push(`
-    <div data-pdf-block="true" style="background:linear-gradient(135deg,#FAF0D7,#F3E3C3);border:2px solid #B88628;border-radius:12px;padding:14px 16px;">
-      <div style="font-size:13px;font-weight:800;color:#4A0E17;margin-bottom:6px;">
-        महत्वपूर्ण निर्देश (Important Advisory Note)
-      </div>
-      <div style="font-size:10.5px;color:#3B2410;line-height:1.5;font-weight:600;margin-bottom:6px;">
-        ${escapeHtml(ADVISORY_HI)}
-      </div>
-      <div style="font-size:10px;color:#4A2E16;line-height:1.45;font-weight:600;padding-top:6px;border-top:1px solid #DEC07C;">
-        ${escapeHtml(ADVISORY_EN)}
-      </div>
-    </div>
-  `);
+  // Render each block onto its own A4 PDF page with clean repeating headers, Mandala watermark & Page X of Y
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const margin = 15;
+  const contentWidth = 210 - margin * 2;
+  const maxContentH = 297 - 20 - 16; // top + bottom footer margin
 
-  const stage = document.createElement('div');
-  stage.style.position = 'fixed';
-  stage.style.left = '-9999px';
-  stage.style.top = '0';
-  stage.style.width = '680px'; // maps cleanly to 180mm (210mm A4 - 30mm margins)
-  stage.style.background = '#FAF6F0';
-  stage.style.color = '#1E1B18';
-  stage.style.fontFamily = "'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif";
-  stage.style.padding = '0';
-  stage.style.boxSizing = 'border-box';
-  stage.innerHTML = blocksHtml.join('\n');
-
-  document.body.appendChild(stage);
+  const host = document.createElement('div');
+  host.style.position = 'fixed';
+  host.style.left = '-10000px';
+  host.style.top = '0';
+  host.style.width = '780px';
+  host.style.fontFamily = "'Noto Sans Devanagari', 'Segoe UI', Arial, sans-serif";
+  document.body.appendChild(host);
 
   try {
-    if (document.fonts && document.fonts.ready) {
-      await document.fonts.ready;
-    }
+    for (let idx = 0; idx < pageBlocks.length; idx++) {
+      if (idx > 0) doc.addPage();
+      stampPageDecorations(doc, report.reportId, idx > 0, watermarkPng || null);
 
-    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-    const margin = 15;
-    const contentWidthMm = 210 - margin * 2; // 180mm
-    const firstPageTopY = 15;
-    const nextPageTopY = 20;
-    const maxBottomY = 276;
-
-    stampPageDecorations(pdf, report.reportId, false);
-    let currentY = firstPageTopY;
-
-    const blockEls = Array.from(stage.querySelectorAll('[data-pdf-block="true"]')) as HTMLElement[];
-    for (let i = 0; i < blockEls.length; i++) {
-      const el = blockEls[i];
-      const canvas = await html2canvas(el, {
+      host.innerHTML = `<div style="width:780px;background:#FAF6F0;padding:8px;box-sizing:border-box;">${pageBlocks[idx]}</div>`;
+      const canvas = await html2canvas(host.firstElementChild as HTMLElement, {
         scale: 2,
         useCORS: true,
         backgroundColor: '#FAF6F0'
       });
 
-      const imgData = canvas.toDataURL('image/jpeg', 0.94);
-      const blockHeightMm = (canvas.height * contentWidthMm) / canvas.width;
-
-      // Never slice a block across pages: move entire block to next page if it won't fit
-      if (currentY + blockHeightMm > maxBottomY && currentY > nextPageTopY + 2) {
-        pdf.addPage();
-        stampPageDecorations(pdf, report.reportId, true);
-        currentY = nextPageTopY;
+      const imgData = canvas.toDataURL('image/jpeg', 0.92);
+      const naturalH = (canvas.height * contentWidth) / canvas.width;
+      const topY = idx === 0 ? 12 : 17.5;
+      const availableH = 297 - topY - 15.5;
+      let drawW = contentWidth;
+      let drawH = naturalH;
+      if (drawH > availableH) {
+        const scale = availableH / drawH;
+        drawH = availableH;
+        drawW = contentWidth * scale;
       }
+      const xOffset = margin + (contentWidth - drawW) / 2;
+      doc.addImage(imgData, 'JPEG', xOffset, topY, drawW, drawH);
 
-      // Guard if a single block is taller than full printable height
-      if (blockHeightMm > maxBottomY - nextPageTopY) {
-        const scaleFit = (maxBottomY - currentY) / blockHeightMm;
-        const scaledW = contentWidthMm * scaleFit;
-        const scaledH = maxBottomY - currentY;
-        const offsetX = margin + (contentWidthMm - scaledW) / 2;
-        pdf.addImage(imgData, 'JPEG', offsetX, currentY, scaledW, scaledH);
-        currentY += scaledH + 3.5;
-      } else {
-        pdf.addImage(imgData, 'JPEG', margin, currentY, contentWidthMm, blockHeightMm);
-        currentY += blockHeightMm + 3.5;
+      // Clickable WhatsApp link on final page
+      if (idx === pageBlocks.length - 1) {
+        const waUrl = `https://wa.me/919039757766?text=${encodeURIComponent(
+          `Namaste Vedic Wisdom Specialist Desk, Report ${report.reportId} (${report.overallScore}/100).`
+        )}`;
+        doc.link(margin, topY + drawH - 22, contentWidth, 20, { url: waUrl });
       }
+      void maxContentH;
     }
-
-    stampFooterAndPageNumbers(pdf);
-    pdf.save(`VastuVeda-AI-${catMeta ? catMeta.id : report.mode}-HI-${report.reportId}.pdf`);
   } finally {
-    document.body.removeChild(stage);
+    document.body.removeChild(host);
   }
+
+  stampFooterAndPageNumbers(doc);
+  doc.save(`VastuVeda-AI-${catMeta ? catMeta.id : report.mode}-HI-${report.reportId}.pdf`);
 }
 
 export async function downloadComprehensiveVastuPdf(
   report: ComprehensiveReportResult,
-  lang: Language = 'en'
+  currentLang: Language
 ): Promise<void> {
-  const QRCode = await import('qrcode');
+  const { jsPDF } = await import('jspdf');
+  const html2canvasMod = await import('html2canvas');
+  const html2canvas = html2canvasMod.default;
 
-  let qrDataUrl: string | null = null;
-  try {
-    qrDataUrl = await QRCode.toDataURL(
-      `https://vedic-wisdom-coral.vercel.app/?report=${report.reportId}&score=${report.overallScore}&mode=${report.mode}`,
-      { width: 140, margin: 1, color: { dark: '#4A0E17', light: '#FAF6F0' } }
-    );
-  } catch {
-    qrDataUrl = null;
-  }
-
-  if (lang === 'hi') {
-    await generateHindiPdfWithDevanagari(report, qrDataUrl);
+  if (currentLang === 'hi') {
+    await generateHindiPdfWithDevanagari(report, jsPDF, html2canvas);
     return;
   }
 
-  // English Vector PDF with 15mm A4 margins, repeating headers, page numbers & zero mid-card splits
-  const { default: jsPDF } = await import('jspdf');
+  // ENGLISH VECTOR 15-20 PAGE A4 DOSSIER
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const pageWidth = 210;
   const margin = 15;
-  const contentWidth = pageWidth - margin * 2; // 180mm
-  const maxBodyY = 274;
+  const contentWidth = pageWidth - margin * 2;
+  const maxBodyY = 278;
 
-  const startNewPage = () => {
+  const catMeta = PROPERTY_CATEGORIES.find((c) => c.id === report.mode);
+  const categoryName = catMeta ? sanitizeAsciiPdfText(catMeta.nameEn) : report.mode.toUpperCase();
+  const clientDisplay = sanitizeAsciiPdfText(report.clientName || '');
+
+  // Pre-render pure SVG charts & centered Mandala Watermark
+  const [gaugePng, bar16Png, panchtatvaPng, plotGeoPng, entranceArcPng, watermarkPng] =
+    await Promise.all([
+      svgStringToPngDataUrl(buildScoreGaugeSvg(report.overallScore, false), 440, 280),
+      svgStringToPngDataUrl(build16ZoneBarChartSvg(report.zone16Breakdown, false), 1280, 600),
+      svgStringToPngDataUrl(buildPanchtatvaRingChartSvg(report.panchtatvaBalance, false), 960, 520),
+      svgStringToPngDataUrl(buildPlotGeometrySvg(report.plotGeometry, false), 960, 520),
+      report.entranceEvaluations[0]?.entranceGeometry
+        ? svgStringToPngDataUrl(
+            buildEntrance32PadaArcSvg(report.entranceEvaluations[0].entranceGeometry, false),
+            1040,
+            480
+          )
+        : Promise.resolve(''),
+      svgStringToPngDataUrl(buildVastuMandalaWatermarkSvg(), 560, 560)
+    ]);
+
+  let qrDataUrl = '';
+  try {
+    const QRCode = await import('qrcode');
+    qrDataUrl = await QRCode.toDataURL(
+      `https://vedic-wisdom-coral.vercel.app/?report=${report.reportId}&score=${report.overallScore}&mode=${report.mode}`,
+      { width: 120, margin: 1, color: { dark: '#4A0E17', light: '#FFFFFF' } }
+    );
+  } catch {
+    qrDataUrl = '';
+  }
+
+  const startNewPage = (): number => {
     doc.addPage();
-    stampPageDecorations(doc, report.reportId, true);
-    return 21;
+    stampPageDecorations(doc, report.reportId, true, watermarkPng || null);
+    return 20;
   };
 
-  // Page 1 decoration
-  stampPageDecorations(doc, report.reportId, false);
+  const drawSectionBar = (title: string, yPos: number): number => {
+    doc.setFillColor(74, 14, 23);
+    doc.roundedRect(margin, yPos, contentWidth, 9.5, 2, 2, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.setTextColor(250, 246, 240);
+    doc.text(title, margin + 4, yPos + 6.3);
+    return yPos + 13;
+  };
 
-  // Page 1 Header Banner
+  // =========================================================================
+  // PAGE 1: EXECUTIVE SUMMARY DASHBOARD (page-break-after immediately after)
+  // =========================================================================
+  stampPageDecorations(doc, report.reportId, false, watermarkPng || null);
+
   doc.setFillColor(74, 14, 23);
   doc.rect(0, 0, pageWidth, 34, 'F');
   doc.setFillColor(212, 175, 55);
-  doc.rect(0, 34, pageWidth, 2, 'F');
+  doc.rect(0, 34, pageWidth, 1.4, 'F');
 
-  const catMeta = PROPERTY_CATEGORIES.find((c) => c.id === report.mode);
-  const catTitle = catMeta ? catMeta.nameEn.toUpperCase() : report.mode.toUpperCase();
-
-  doc.setTextColor(250, 246, 240);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(14.5);
-  doc.text('VASTUVEDA AI — VEDIC WISDOM', margin, 12.5);
-
-  doc.setFontSize(8.2);
+  doc.setFontSize(17.5);
   doc.setTextColor(243, 229, 171);
-  doc.text(`${catTitle} VASTU & 32-PADA DIAGNOSTIC REPORT`, margin, 19.5);
+  doc.text('VastuVeda AI  —  Vedic Wisdom', margin, 14);
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7.5);
-  doc.setTextColor(240, 230, 215);
-  doc.text('Developed By: Vedic Wisdom  |  Official Vastu Specialist Desk', margin, 26);
+  doc.setFontSize(8.5);
+  doc.setTextColor(250, 246, 240);
+  doc.text('Vedic Vastu Shastra  •  32-Pada Vastu Purusha Mandala  •  16-Zone Panchtatva Dossier', margin, 21);
 
-  const dateStr = new Date().toLocaleDateString('en-IN', {
-    day: 'numeric',
+  const dateStr = new Date(report.evaluatedAt).toLocaleDateString('en-IN', {
+    year: 'numeric',
     month: 'short',
-    year: 'numeric'
+    day: 'numeric'
   });
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8);
-  doc.setTextColor(253, 224, 71);
-  doc.text(`Report ID: ${report.reportId}`, pageWidth - margin, 12.5, { align: 'right' });
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(250, 246, 240);
-  doc.text(`Date: ${dateStr}`, pageWidth - margin, 19.5, { align: 'right' });
-  doc.text('WhatsApp: +91 9039757766', pageWidth - margin, 26, { align: 'right' });
-
-  let y = 41;
-
-  // Prepared For Client Name Banner (if present)
-  if (report.clientName) {
-    doc.setFillColor(250, 240, 215);
-    doc.setDrawColor(184, 134, 40);
-    doc.setLineWidth(0.4);
-    doc.roundedRect(margin, y, contentWidth, 10, 2, 2, 'FD');
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9.5);
-    doc.setTextColor(74, 14, 23);
-    doc.text(sanitizeAsciiPdfText(`Prepared For: ${report.clientName}`), margin + 4, y + 6.5);
-    y += 13.5;
-  }
-
-  // Score Summary Box + QR Code
-  doc.setFillColor(255, 255, 255);
-  doc.setDrawColor(220, 210, 195);
-  doc.setLineWidth(0.4);
-  doc.roundedRect(margin, y, contentWidth, 35, 3, 3, 'FD');
-
-  doc.setFillColor(74, 14, 23);
-  doc.roundedRect(margin + 4, y + 4.5, 34, 26, 2, 2, 'F');
-  doc.setTextColor(255, 255, 255);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(16.5);
-  doc.text(`${report.overallScore}/100`, margin + 21, y + 17.5, { align: 'center' });
-  doc.setFontSize(6.3);
-  doc.setTextColor(243, 229, 171);
-  doc.text('VASTU SCORE', margin + 21, y + 24, { align: 'center' });
-
-  const textMaxWidth = qrDataUrl ? contentWidth - 78 : contentWidth - 48;
-  if (qrDataUrl) {
-    doc.addImage(qrDataUrl, 'PNG', pageWidth - margin - 28, y + 3.5, 24, 24);
-    doc.setFontSize(5.3);
-    doc.setTextColor(110, 100, 90);
-    doc.text('SCAN TO VERIFY', pageWidth - margin - 16, y + 31.5, { align: 'center' });
-  }
-
-  doc.setTextColor(74, 14, 23);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(11);
-  doc.text(sanitizeAsciiPdfText(report.gradeEn), margin + 43, y + 11);
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7.6);
-  doc.setTextColor(70, 70, 70);
-  const summaryLines = doc.splitTextToSize(sanitizeAsciiPdfText(report.summaryEn), textMaxWidth);
-  doc.text(summaryLines, margin + 43, y + 17);
-
-  doc.setFontSize(7);
-  doc.setTextColor(120, 100, 70);
+  doc.setFontSize(7.8);
+  doc.setTextColor(212, 175, 55);
   doc.text(
-    `Evaluated: ${report.totalTagged}  |  Auspicious: ${report.balancedItems.length}  |  Neutral: ${report.attentionItems.length}  |  Imbalanced: ${report.defectItems.length}`,
-    margin + 43,
-    y + 31
+    `Report ID: ${report.reportId}   |   Category: ${categoryName}   |   Date: ${dateStr}   |   WhatsApp: +91 9039757766`,
+    margin,
+    29
   );
 
-  y += 40;
+  let y = 40;
 
-  // Annotated Floor Plan (with clean page-break guard)
-  if (report.floorPlanImageUrl) {
-    try {
-      const imgProps = doc.getImageProperties(report.floorPlanImageUrl);
-      const maxImgW = contentWidth - 8;
-      const maxImgH = 88;
-      const ratio = Math.min(maxImgW / imgProps.width, maxImgH / imgProps.height);
-      const drawW = imgProps.width * ratio;
-      const drawH = imgProps.height * ratio;
-      const boxH = drawH + 11;
-
-      if (y + boxH > maxBodyY) {
-        y = startNewPage();
-      }
-
-      const drawX = margin + (contentWidth - drawW) / 2;
-      doc.setFillColor(255, 255, 255);
-      doc.setDrawColor(220, 210, 195);
-      doc.roundedRect(margin, y, contentWidth, boxH, 3, 3, 'FD');
-
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8);
-      doc.setTextColor(74, 14, 23);
-      doc.text('ANNOTATED 16-ZONE VASTU FLOOR PLAN', margin + 4, y + 6);
-
-      doc.addImage(report.floorPlanImageUrl, 'JPEG', drawX, y + 8.5, drawW, drawH);
-      y += boxH + 4;
-    } catch {
-      // skip if invalid image
-    }
+  if (clientDisplay) {
+    doc.setFillColor(250, 240, 215);
+    doc.setDrawColor(184, 134, 40);
+    doc.setLineWidth(0.5);
+    doc.roundedRect(margin, y, contentWidth, 11.5, 2, 2, 'FD');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10.5);
+    doc.setTextColor(74, 14, 23);
+    doc.text(`Prepared For: ${clientDisplay}`, margin + 4, y + 7.5);
+    doc.setFontSize(8.5);
+    doc.setTextColor(120, 82, 20);
+    doc.text(
+      `${sanitizeAsciiPdfText(report.plotGeometry.shapeLabelEn)}  •  ${report.plotGeometry.lengthFt} x ${report.plotGeometry.widthFt} ft`,
+      pageWidth - margin - 4,
+      y + 7.5,
+      { align: 'right' }
+    );
+    y += 15;
   }
 
-  // Dedicated Main Entrance 32-Pada Evaluation Cards
-  if (report.entranceEvaluations && report.entranceEvaluations.length > 0) {
+  // Score Banner + Gauge + QR
+  doc.setFillColor(255, 253, 248);
+  doc.setDrawColor(184, 134, 40);
+  doc.setLineWidth(0.55);
+  doc.roundedRect(margin, y, contentWidth, 42, 3, 3, 'FD');
+
+  if (gaugePng) {
+    doc.addImage(gaugePng, 'PNG', margin + 3, y + 3, 52, 35);
+  }
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  doc.setTextColor(74, 14, 23);
+  doc.text(sanitizeAsciiPdfText(report.gradeEn), margin + 58, y + 11);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(59, 36, 16);
+  const sumWrapped = doc.splitTextToSize(sanitizeAsciiPdfText(report.summaryEn), qrDataUrl ? 88 : 112);
+  doc.text(sumWrapped.slice(0, 5), margin + 58, y + 17.5);
+
+  if (qrDataUrl) {
+    doc.addImage(qrDataUrl, 'PNG', pageWidth - margin - 31, y + 4.5, 27, 27);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(5.5);
+    doc.setTextColor(74, 14, 23);
+    doc.text('SCAN TO VERIFY', pageWidth - margin - 17.5, y + 36, { align: 'center' });
+  }
+  y += 47;
+
+  // Top 3 Key Takeaways on Page 1
+  doc.setFillColor(255, 253, 248);
+  doc.setDrawColor(212, 175, 55);
+  doc.roundedRect(margin, y, contentWidth, 48, 2.5, 2.5, 'FD');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  doc.setTextColor(74, 14, 23);
+  doc.text('TOP 3 KEY TAKEAWAYS (EXECUTIVE HIGHLIGHTS)', margin + 4, y + 7);
+  let ty = y + 13;
+  report.topTakeawaysEn.slice(0, 3).forEach((t, idx) => {
+    const lines = doc.splitTextToSize(`${idx + 1}. ${sanitizeAsciiPdfText(t)}`, contentWidth - 10);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.8);
+    doc.setTextColor(45, 30, 15);
+    doc.text(lines.slice(0, 2), margin + 4.5, ty);
+    ty += lines.slice(0, 2).length * 4 + 2.5;
+  });
+  y += 52;
+
+  // Traffic-Light Room Status Summary Grid on Page 1
+  doc.setFillColor(255, 253, 248);
+  doc.setDrawColor(212, 175, 55);
+  doc.roundedRect(margin, y, contentWidth, 50, 2.5, 2.5, 'FD');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  doc.setTextColor(74, 14, 23);
+  doc.text('TRAFFIC-LIGHT ROOM STATUS OVERVIEW', margin + 4, y + 7);
+
+  const colW = (contentWidth - 12) / 3;
+  const renderBucket = (title: string, items: EvaluatedItem[], colIdx: number, rgb: [number, number, number]) => {
+    const bx = margin + 4 + colIdx * (colW + 2);
+    doc.setFillColor(rgb[0], rgb[1], rgb[2]);
+    doc.roundedRect(bx, y + 11, colW, 7, 1.5, 1.5, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.3);
+    doc.setTextColor(255, 255, 255);
+    doc.text(`${title} (${items.length})`, bx + 2.5, y + 15.8);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(45, 30, 15);
+    const listText = items.slice(0, 6).map((it) => `• ${sanitizeAsciiPdfText(it.nameEn)}`);
+    if (items.length > 6) listText.push(`+ ${items.length - 6} more`);
+    if (listText.length === 0) listText.push('None');
+    doc.text(listText, bx + 2, y + 23);
+  };
+  renderBucket('UTTAM / BALANCED', report.balancedItems, 0, [5, 150, 105]);
+  renderBucket('SAMANYA / NEUTRAL', report.attentionItems, 1, [217, 119, 6]);
+  renderBucket('DHYAN YOGYA / PRIORITY', report.defectItems, 2, [225, 29, 72]);
+  y += 55;
+
+  // Quick 32-Pada Verdict Banner on Page 1
+  doc.setFillColor(250, 240, 215);
+  doc.setDrawColor(184, 134, 40);
+  doc.roundedRect(margin, y, contentWidth, 24, 2.5, 2.5, 'FD');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.8);
+  doc.setTextColor(74, 14, 23);
+  doc.text('32-PADA MAIN ENTRANCE QUICK VERDICT', margin + 4, y + 7);
+  const ent0 = report.entranceEvaluations[0];
+  const verdictLine = ent0
+    ? `${sanitizeAsciiPdfText(ent0.directionNameEn)} (${Math.round(ent0.degrees)} deg) | Width: ${
+        ent0.entranceGeometry?.doorWidthFt || 3.5
+      } ft | Padas: ${(ent0.touchedPadas || [])
+        .map((p) => `${p.code} ${p.devtaName} (${p.overlapPercent || 100}% - ${p.isBeneficial ? 'Auspicious' : 'Imbalanced'})`)
+        .join(', ')}`
+    : 'Tag Main Entrance to view exact 32-Pada Vastu Purusha Mandala door overlap percentages.';
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.6);
+  doc.setTextColor(59, 36, 16);
+  doc.text(doc.splitTextToSize(sanitizeAsciiPdfText(verdictLine), contentWidth - 8).slice(0, 3), margin + 4, y + 13);
+
+  // =========================================================================
+  // PAGE 2: VISUAL ANALYTICS CHARTS (3 Pure-SVG Charts)
+  // =========================================================================
+  y = startNewPage();
+  y = drawSectionBar('SPATIAL ANALYTICS DASHBOARD (16 ZONES, PANCHTATVA & 32-PADA)', y);
+
+  if (bar16Png) {
+    doc.addImage(bar16Png, 'PNG', margin, y, contentWidth, 84);
+    y += 88;
+  }
+  if (panchtatvaPng) {
+    doc.addImage(panchtatvaPng, 'PNG', margin, y, contentWidth, 82);
+    y += 86;
+  }
+  if (entranceArcPng) {
+    doc.addImage(entranceArcPng, 'PNG', margin, y, contentWidth, 74);
+  }
+
+  // =========================================================================
+  // PAGE 3: 32-PADA VASTU PURUSHA MANDALA ENTRANCE DEEP DIVE
+  // =========================================================================
+  y = startNewPage();
+  y = drawSectionBar('MAIN ENTRANCE 32-PADA VASTU PURUSHA MANDALA EVALUATION', y);
+
+  doc.setFont('helvetica', 'italic');
+  doc.setFontSize(7.8);
+  doc.setTextColor(74, 14, 23);
+  doc.text(
+    'Classical Principle: Only N3, N4, E3, E4, S3, S4, W3, and W4 are auspicious thresholds. Remaining 24 Padas create directional imbalances.',
+    margin,
+    y
+  );
+  y += 6;
+
+  if (report.entranceEvaluations.length > 0) {
     for (const ent of report.entranceEvaluations) {
-      const padas = ent.touchedPadas || [];
-      if (padas.length === 0) continue;
-
-      const firstPadaChar = doc.splitTextToSize(
-        `Characteristics: ${sanitizeAsciiPdfText(padas[0].characteristicsEn)}`,
-        contentWidth - 12
-      );
-      const firstPadaEff = doc.splitTextToSize(
-        sanitizeAsciiPdfText(padas[0].effectEn),
-        contentWidth - 12
-      );
-      const minHeadingPlusFirstHeight = 14 + 14 + firstPadaChar.length * 3.6 + firstPadaEff.length * 3.6;
-
-      // break-after: avoid on heading
-      if (y + minHeadingPlusFirstHeight > maxBodyY) {
-        y = startNewPage();
-      }
-
-      doc.setFillColor(74, 14, 23);
-      doc.roundedRect(margin, y, contentWidth, 9.5, 2, 2, 'F');
-      doc.setTextColor(250, 246, 240);
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(9);
+      doc.setFontSize(9.2);
+      doc.setTextColor(74, 14, 23);
       doc.text(
-        sanitizeAsciiPdfText(
-          `MAIN ENTRANCE 32-PADA ANALYSIS — ${ent.nameEn} (${Math.round(ent.degrees)}° • ${padas.length} Pada${padas.length > 1 ? 's' : ''})`
-        ),
-        margin + 4,
-        y + 6.3
+        `${sanitizeAsciiPdfText(ent.nameEn)} - ${sanitizeAsciiPdfText(ent.directionNameEn)} (${Math.round(ent.degrees)} deg)  |  Door Width: ${
+          ent.entranceGeometry?.doorWidthFt || 3.5
+        } ft (${ent.entranceGeometry?.angularSpanDeg || 13} deg span)`,
+        margin,
+        y
       );
-      y += 12;
+      y += 6;
 
-      for (const p of padas) {
-        const charLines = doc.splitTextToSize(
-          `Characteristics: ${sanitizeAsciiPdfText(p.characteristicsEn)}`,
-          contentWidth - 10
-        );
-        const effLines = doc.splitTextToSize(sanitizeAsciiPdfText(p.effectEn), contentWidth - 10);
-        const cardH = 15 + charLines.length * 3.6 + effLines.length * 3.6;
+      for (const p of ent.touchedPadas || []) {
+        const charText = `Characteristics: ${sanitizeAsciiPdfText(p.characteristicsEn)}`;
+        const effText = `${p.isBeneficial ? 'Benefit' : 'Effect / Imbalance'}: ${sanitizeAsciiPdfText(p.effectEn)}`;
+        const charLines = doc.splitTextToSize(charText, contentWidth - 10);
+        const effLines = doc.splitTextToSize(effText, contentWidth - 10);
+        const cardH = 17 + charLines.length * 3.8 + effLines.length * 3.8;
 
         if (y + cardH > maxBodyY) {
           y = startNewPage();
         }
-
         doc.setFillColor(p.isBeneficial ? 236 : 254, p.isBeneficial ? 253 : 242, p.isBeneficial ? 245 : 242);
-        doc.setDrawColor(p.isBeneficial ? 52 : 248, p.isBeneficial ? 211 : 113, p.isBeneficial ? 153 : 113);
-        doc.setLineWidth(0.45);
+        doc.setDrawColor(p.isBeneficial ? 16 : 220, p.isBeneficial ? 185 : 38, p.isBeneficial ? 129 : 38);
+        doc.setLineWidth(0.5);
         doc.roundedRect(margin, y, contentWidth, cardH, 2.5, 2.5, 'FD');
 
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(9);
-        doc.setTextColor(74, 46, 22);
+        doc.setTextColor(74, 14, 23);
         doc.text(
-          sanitizeAsciiPdfText(`${p.code} - ${p.devtaName} (${p.quadrant} • ${p.degreeRange})`),
+          `${p.code} - ${p.devtaName}  (${p.quadrant} Quadrant | ${p.degreeRange} | Overlap: ${p.overlapPercent || 100}%)`,
           margin + 4,
-          y + 6
+          y + 6.5
         );
 
-        doc.setFontSize(7.5);
-        doc.setTextColor(p.isBeneficial ? 6 : 185, p.isBeneficial ? 95 : 28, p.isBeneficial ? 70 : 28);
-        doc.text(
-          p.isBeneficial ? 'AUSPICIOUS / BENEFICIAL' : 'INAUSPICIOUS / IMBALANCED',
-          pageWidth - margin - 4,
-          y + 6,
-          { align: 'right' }
-        );
+        doc.setFillColor(p.isBeneficial ? 5 : 190, p.isBeneficial ? 150 : 18, p.isBeneficial ? 105 : 60);
+        doc.roundedRect(pageWidth - margin - 40, y + 2.5, 36, 5.5, 1.5, 1.5, 'F');
+        doc.setFontSize(6.5);
+        doc.setTextColor(255, 255, 255);
+        doc.text(p.isBeneficial ? 'AUSPICIOUS' : 'IMBALANCED', pageWidth - margin - 22, y + 6.2, { align: 'center' });
 
-        let curY = y + 10.8;
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(7.4);
-        doc.setTextColor(55, 45, 38);
-        doc.text(charLines, margin + 4, curY);
-        curY += charLines.length * 3.6 + 1.5;
-
+        doc.setFontSize(7.6);
+        doc.setTextColor(45, 45, 45);
+        doc.text(charLines, margin + 4, y + 12.5);
         doc.setFont('helvetica', 'bold');
-        doc.setTextColor(p.isBeneficial ? 6 : 153, p.isBeneficial ? 95 : 27, p.isBeneficial ? 70 : 27);
-        doc.text(effLines, margin + 4, curY);
+        doc.setTextColor(p.isBeneficial ? 6 : 153, p.isBeneficial ? 78 : 27, p.isBeneficial ? 59 : 27);
+        doc.text(effLines, margin + 4, y + 13.5 + charLines.length * 3.8);
 
-        y += cardH + 3.5;
+        y += cardH + 4;
+      }
+    }
+  } else {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.text('Main Entrance was not tagged in this run. Tag Main Entrance to calculate 32-Pada door overlap percentages.', margin, y + 6);
+  }
+
+  // =========================================================================
+  // PAGE 4: PLOT GEOMETRY, BRAHMASTHAN & ELEMENTAL DISTRIBUTION
+  // =========================================================================
+  y = startNewPage();
+  y = drawSectionBar('PLOT GEOMETRY, BRAHMASTHAN CENTROID & CORNER DIAGNOSTICS', y);
+
+  if (plotGeoPng) {
+    doc.addImage(plotGeoPng, 'PNG', margin, y, contentWidth, 92);
+    y += 97;
+  }
+
+  doc.setFillColor(255, 253, 248);
+  doc.setDrawColor(184, 134, 40);
+  doc.roundedRect(margin, y, contentWidth, 34, 2.5, 2.5, 'FD');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.setTextColor(74, 14, 23);
+  doc.text('GEOMETRIC CENTROID & BOUNDING SUMMARY', margin + 4, y + 7);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.8);
+  doc.setTextColor(50, 35, 20);
+  doc.text(doc.splitTextToSize(sanitizeAsciiPdfText(report.plotGeometry.summaryEn), contentWidth - 8), margin + 4, y + 13);
+  y += 39;
+
+  doc.setFillColor(250, 240, 215);
+  doc.roundedRect(margin, y, contentWidth, 42, 2.5, 2.5, 'FD');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.setTextColor(74, 14, 23);
+  doc.text('PLOT QUANTITATIVE METRICS & ELEMENT SCORE TABLE', margin + 4, y + 7);
+  let ey = y + 13;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.6);
+  doc.text(
+    `Shape: ${sanitizeAsciiPdfText(report.plotGeometry.shapeLabelEn)} | Dimensions: ${report.plotGeometry.lengthFt} x ${report.plotGeometry.widthFt} ft (${report.plotGeometry.areaSqFt} sq.ft) | Aspect Ratio: ${report.plotGeometry.aspectRatio}:1`,
+    margin + 4,
+    ey
+  );
+  ey += 6;
+  doc.text(
+    `Deficient Zones (<0.78x): ${report.plotGeometry.deficientZones.join(', ') || 'None'}   |   Extended Zones (>1.25x): ${report.plotGeometry.extendedZones.join(', ') || 'None'}`,
+    margin + 4,
+    ey
+  );
+  ey += 8;
+  report.panchtatvaBalance.forEach((el, i) => {
+    const col = i % 2 === 0 ? margin + 4 : margin + contentWidth / 2 + 2;
+    const rowY = ey + Math.floor(i / 2) * 5.2;
+    doc.text(`• ${sanitizeAsciiPdfText(el.nameEn)} Element: ${el.score}/100 (${el.sharePct}% share • ${sanitizeAsciiPdfText(el.statusEn)})`, col, rowY);
+  });
+
+  // =========================================================================
+  // PAGES 5-12: COMPLETE 16 VEDIC ZONES BREAKDOWN (2 Zones Per Page = 8 Pages)
+  // =========================================================================
+  for (let i = 0; i < report.zone16Breakdown.length; i += 2) {
+    y = startNewPage();
+    y = drawSectionBar(`16 VEDIC VASTU ZONES BREAKDOWN  —  ZONES ${i + 1} & ${Math.min(i + 2, 16)} OF 16`, y);
+
+    const pair = report.zone16Breakdown.slice(i, i + 2);
+    for (const z of pair) {
+      const boxH = 104;
+      doc.setFillColor(255, 253, 248);
+      doc.setDrawColor(184, 134, 40);
+      doc.setLineWidth(0.5);
+      doc.roundedRect(margin, y, contentWidth, boxH, 3, 3, 'FD');
+
+      // Zone Header Strip
+      doc.setFillColor(250, 240, 215);
+      doc.roundedRect(margin + 2, y + 2, contentWidth - 4, 16, 2, 2, 'F');
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11.5);
+      doc.setTextColor(74, 14, 23);
+      doc.text(`${z.code}  —  ${sanitizeAsciiPdfText(z.nameEn)}`, margin + 6, y + 9);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.8);
+      doc.setTextColor(120, 82, 20);
+      doc.text(`Degree Span: ${z.degreeRange}   |   Presiding Element: ${z.element}   |   Plot Geometry Ratio: ${z.geometryRatio}x (${z.geometryStatus.toUpperCase()})`, margin + 6, y + 15);
+
+      // Score Pill
+      const scColor: [number, number, number] = z.score >= 70 ? [5, 150, 105] : z.score >= 50 ? [217, 119, 6] : [190, 18, 60];
+      doc.setFillColor(scColor[0], scColor[1], scColor[2]);
+      doc.roundedRect(pageWidth - margin - 32, y + 5, 26, 9, 2, 2, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(255, 255, 255);
+      doc.text(`${z.score}/100`, pageWidth - margin - 19, y + 11, { align: 'center' });
+
+      // Body sections inside zone card
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(74, 14, 23);
+      doc.text('Classical Directional Attributes & Energetic Role:', margin + 6, y + 27);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.2);
+      doc.setTextColor(45, 30, 15);
+      const attrLines = doc.splitTextToSize(sanitizeAsciiPdfText(z.attributeEn), contentWidth - 12);
+      doc.text(attrLines, margin + 6, y + 33);
+
+      doc.setFillColor(248, 244, 236);
+      doc.setDrawColor(222, 192, 124);
+      doc.roundedRect(margin + 6, y + 58, contentWidth - 12, 20, 2, 2, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(74, 14, 23);
+      doc.text('Optimal Functional Placement:', margin + 10, y + 64.5);
+      doc.setFont('helvetica', 'normal');
+      doc.text(doc.splitTextToSize(sanitizeAsciiPdfText(z.idealUseEn), contentWidth - 20), margin + 10, y + 70.5);
+
+      doc.setFont('helvetica', 'italic');
+      doc.setFontSize(7.5);
+      doc.setTextColor(95, 70, 40);
+      doc.text(
+        z.geometryStatus === 'deficient'
+          ? 'Spatial Note: Zone exhibits geometric contraction/cut — strengthen via Vedic element & Samagri alignment.'
+          : z.geometryStatus === 'extended'
+          ? 'Spatial Note: Zone exhibits angular projection — harmonize activity load & elemental color balance.'
+          : 'Spatial Note: Zone maintains balanced radial proportions relative to the Brahmasthan centroid.',
+        margin + 6,
+        y + 90
+      );
+
+      y += boxH + 10;
+    }
+  }
+
+  // =========================================================================
+  // ANNOTATED FLOOR PLAN PAGE (if provided)
+  // =========================================================================
+  if (report.floorPlanImageUrl) {
+    y = startNewPage();
+    y = drawSectionBar('ANNOTATED 16-ZONE FLOOR PLAN OVERLAY', y);
+    try {
+      doc.addImage(report.floorPlanImageUrl, 'PNG', margin, y, contentWidth, 165);
+    } catch {
+      try {
+        doc.addImage(report.floorPlanImageUrl, 'JPEG', margin, y, contentWidth, 165);
+      } catch {
+        // Ignore invalid image encoding
       }
     }
   }
 
-  // Zone-by-Zone Diagnostic Cards (No DIY Remedies List, Zero Mid-Card Splitting)
+  // =========================================================================
+  // PAGES 13-17: ROOM-BY-ROOM TAGGED DIAGNOSTICS (Never cut across pages!)
+  // =========================================================================
+  y = startNewPage();
+  y = drawSectionBar('ROOM-BY-ROOM TAGGED SPATIAL AUDIT', y);
+
   const allItems = [...report.defectItems, ...report.attentionItems, ...report.balancedItems];
-  if (allItems.length > 0) {
-    if (y + 38 > maxBodyY) {
+  for (const item of allItems) {
+    const diagText = sanitizeAsciiPdfText(item.diagnosticEn);
+    const diagLines = doc.splitTextToSize(diagText, contentWidth - 10);
+    const elementText = `Panchtatva: ${sanitizeAsciiPdfText(item.panchtatvaConflictEn)}`;
+    const colorText = `Color Harmony: ${sanitizeAsciiPdfText(item.colorBalancingEn)}`;
+    const elLines = doc.splitTextToSize(elementText, contentWidth / 2 - 8);
+    const colLines = doc.splitTextToSize(colorText, contentWidth / 2 - 8);
+    const cardH = 22 + diagLines.length * 4 + Math.max(elLines.length, colLines.length) * 3.8;
+
+    if (y + cardH > maxBodyY) {
       y = startNewPage();
     }
+
+    const borderRgb: [number, number, number] =
+      item.status === 'balanced' ? [5, 150, 105] : item.status === 'needs_attention' ? [217, 119, 6] : [190, 18, 60];
+
+    doc.setFillColor(255, 253, 248);
+    doc.setDrawColor(borderRgb[0], borderRgb[1], borderRgb[2]);
+    doc.setLineWidth(0.5);
+    doc.roundedRect(margin, y, contentWidth, cardH, 2.5, 2.5, 'FD');
+
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9.5);
     doc.setTextColor(74, 14, 23);
-    doc.text('ZONE-BY-ZONE PANCHTATVA DIAGNOSTICS', margin, y + 4);
-    y += 7;
-  }
-
-  for (const item of allItems) {
-    const isBalanced = item.status === 'balanced';
-    const isNeutral = item.status === 'needs_attention';
-    const statusLabel = isBalanced ? 'AUSPICIOUS' : isNeutral ? 'NEUTRAL / AVERAGE' : 'INAUSPICIOUS';
-
-    const diagLines = doc.splitTextToSize(sanitizeAsciiPdfText(item.diagnosticEn), contentWidth - 10);
-    const energyExtraHeight = item.energyReading ? 6 : 0;
-    const cardHeight = 19 + energyExtraHeight + diagLines.length * 3.7;
-
-    if (y + cardHeight > maxBodyY) {
-      y = startNewPage();
-    }
-
-    doc.setFillColor(255, 255, 255);
-    if (isBalanced) doc.setDrawColor(167, 243, 208);
-    else if (isNeutral) doc.setDrawColor(252, 211, 77);
-    else doc.setDrawColor(254, 202, 202);
-    doc.roundedRect(margin, y, contentWidth, cardHeight, 2.5, 2.5, 'FD');
-
-    if (isBalanced) doc.setTextColor(6, 95, 70);
-    else if (isNeutral) doc.setTextColor(180, 83, 9);
-    else doc.setTextColor(185, 28, 28);
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.8);
-
-    const touchedPadaNote =
-      item.touchedPadas && item.touchedPadas.length > 0
-        ? ` [Padas: ${item.touchedPadas.map((p) => `${p.code} ${p.devtaName}`).join(', ')}]`
-        : item.padaInfo
-        ? ` [Pada: ${item.padaInfo.code} - ${item.padaInfo.devtaName}]`
-        : '';
-
     doc.text(
-      sanitizeAsciiPdfText(`${item.nameEn} - ${item.directionNameEn} (${Math.round(item.degrees)}°)${touchedPadaNote}`),
+      `${sanitizeAsciiPdfText(item.nameEn)}  —  ${sanitizeAsciiPdfText(item.directionNameEn)} (${Math.round(item.degrees)} deg)`,
       margin + 4,
-      y + 5.8
+      y + 7
     );
 
-    doc.setFontSize(7.2);
-    doc.text(statusLabel, pageWidth - margin - 4, y + 5.8, { align: 'right' });
+    doc.setFillColor(borderRgb[0], borderRgb[1], borderRgb[2]);
+    doc.roundedRect(pageWidth - margin - 34, y + 3, 30, 5.5, 1.5, 1.5, 'F');
+    doc.setFontSize(6.5);
+    doc.setTextColor(255, 255, 255);
+    doc.text(
+      item.status === 'balanced' ? 'AUSPICIOUS' : item.status === 'needs_attention' ? 'NEUTRAL' : 'IMBALANCED',
+      pageWidth - margin - 19,
+      y + 6.7,
+      { align: 'center' }
+    );
 
-    let curY = y + 10.8;
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(7);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.8);
+    doc.setTextColor(45, 30, 15);
+    doc.text(diagLines, margin + 4, y + 13);
+
+    const gridY = y + 15 + diagLines.length * 4;
+    doc.setFontSize(7.2);
     doc.setTextColor(74, 14, 23);
-    doc.text(
-      sanitizeAsciiPdfText(`Panchtatva: ${item.panchtatvaConflictEn}  |  Color Harmony: ${item.colorBalancingEn}`),
-      margin + 4,
-      curY
-    );
+    doc.text(elLines, margin + 4, gridY);
+    doc.text(colLines, margin + contentWidth / 2 + 2, gridY);
 
-    if (item.energyReading) {
-      const er = item.energyReading;
-      curY += 4.3;
-      doc.setTextColor(146, 64, 14);
-      doc.text(
-        sanitizeAsciiPdfText(
-          `Energy Aura Scan: ${er.energyPercent}% (${er.energyState.toUpperCase()})  |  Stress: ${er.stressLevel.toUpperCase()}  |  Light: ${er.luminancePercent}%`
-        ),
-        margin + 4,
-        curY
-      );
-    }
-
-    curY += 4.5;
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7.2);
-    doc.setTextColor(60, 60, 60);
-    doc.text(diagLines, margin + 4, curY);
-
-    y += cardHeight + 3.2;
+    y += cardH + 5;
   }
 
-  // Summary Section (Balanced & Requiring Balancing — No DIY Checklist)
-  const ea = report.expertAdvice;
-  const balancedList = ea.wellBalancedEn.length > 0 ? ea.wellBalancedEn : ['Tag additional zones to view balanced highlights.'];
-  const treatmentList = ea.treatmentNeededEn.length > 0 ? ea.treatmentNeededEn : ['Excellent! Zero priority defects detected in the tagged zones.'];
+  // =========================================================================
+  // PENULTIMATE PAGE: VEDIC SPATIAL HARMONY PRINCIPLES
+  // =========================================================================
+  y = startNewPage();
+  y = drawSectionBar('VEDIC SPATIAL HARMONY PRINCIPLES & METHODOLOGY', y);
 
-  const estSummaryH = 26 + balancedList.length * 4.5 + treatmentList.length * 4.5;
-  if (y + Math.min(estSummaryH, 75) > maxBodyY) {
-    y = startNewPage();
-  }
-
-  doc.setFillColor(74, 14, 23);
-  doc.roundedRect(margin, y, contentWidth, 9, 2, 2, 'F');
-  doc.setTextColor(250, 246, 240);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9);
-  doc.text('VASTU DIAGNOSTIC SUMMARY — VASTUVEDA AI (VEDIC WISDOM)', margin + 4, y + 6);
-  y += 12;
-
-  const renderSummarySubsection = (title: string, lines: string[], rgb: [number, number, number]) => {
-    const firstWrapped = doc.splitTextToSize(`- ${sanitizeAsciiPdfText(lines[0])}`, contentWidth - 6);
-    if (y + 6 + firstWrapped.length * 3.8 > maxBodyY) {
-      y = startNewPage();
-    }
+  for (const pr of CLASSICAL_PRINCIPLES_EN) {
+    const bodyLines = doc.splitTextToSize(pr.body, contentWidth - 10);
+    const h = 14 + bodyLines.length * 4.2;
+    doc.setFillColor(255, 253, 248);
+    doc.setDrawColor(212, 175, 55);
+    doc.roundedRect(margin, y, contentWidth, h, 2.5, 2.5, 'FD');
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.2);
-    doc.setTextColor(rgb[0], rgb[1], rgb[2]);
-    doc.text(title, margin + 2, y);
-    y += 4.5;
-
+    doc.setFontSize(9);
+    doc.setTextColor(74, 14, 23);
+    doc.text(pr.title, margin + 4, y + 6.5);
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7.2);
-    doc.setTextColor(50, 50, 50);
+    doc.setFontSize(7.8);
+    doc.setTextColor(50, 35, 20);
+    doc.text(bodyLines, margin + 4, y + 12.5);
+    y += h + 5;
+  }
 
-    for (const line of lines) {
-      const wrapped = doc.splitTextToSize(`- ${sanitizeAsciiPdfText(line)}`, contentWidth - 6);
-      if (y + wrapped.length * 3.8 > maxBodyY) {
-        y = startNewPage();
-      }
-      doc.text(wrapped, margin + 4, y);
-      y += wrapped.length * 3.8 + 0.8;
+  // =========================================================================
+  // FINAL PAGE: DIAGNOSTIC SUMMARY & ENERGIZED SAMAGRI ADVISORY NOTE
+  // =========================================================================
+  y = startNewPage();
+  y = drawSectionBar('FINAL DIAGNOSTIC SUMMARY & ENERGIZED SAMAGRI ADVISORY', y);
+
+  const renderBulletSection = (title: string, lines: string[], rgb: [number, number, number]) => {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(rgb[0], rgb[1], rgb[2]);
+    doc.text(title, margin, y);
+    y += 5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.8);
+    doc.setTextColor(45, 30, 15);
+    const list = lines.length > 0 ? lines : ['Complete additional zone tags to unlock detailed insights.'];
+    for (const l of list.slice(0, 10)) {
+      const wrapped = doc.splitTextToSize(`• ${sanitizeAsciiPdfText(l)}`, contentWidth - 6);
+      if (y + wrapped.length * 4 > maxBodyY - 60) break;
+      doc.text(wrapped, margin + 3, y);
+      y += wrapped.length * 4 + 1.2;
     }
-    y += 2.5;
+    y += 4;
   };
 
-  renderSummarySubsection('1. What is Already Well-Balanced (No Changes Needed):', balancedList, [6, 95, 70]);
-  renderSummarySubsection('2. Zones & Areas Requiring Expert Balancing:', treatmentList, [185, 28, 28]);
+  renderBulletSection('1. Well-Balanced & Auspicious Highlights (No Changes Needed):', report.expertAdvice.wellBalancedEn, [5, 150, 105]);
+  renderBulletSection('2. Priority Zones Requiring Vedic Vastu Balancing:', report.expertAdvice.treatmentNeededEn, [190, 18, 60]);
 
-  // Highlighted Important Advisory Note (Replaces DIY Remedies List)
   const advisoryLines = doc.splitTextToSize(ADVISORY_EN, contentWidth - 10);
-  const advisoryBoxH = 14 + advisoryLines.length * 4;
-  if (y + advisoryBoxH > maxBodyY) {
+  const advisoryH = 38 + advisoryLines.length * 4.2;
+  if (y + advisoryH > maxBodyY) {
     y = startNewPage();
   }
 
   doc.setFillColor(250, 240, 215);
   doc.setDrawColor(184, 134, 40);
-  doc.setLineWidth(0.6);
-  doc.roundedRect(margin, y, contentWidth, advisoryBoxH, 2.5, 2.5, 'FD');
+  doc.setLineWidth(0.75);
+  doc.roundedRect(margin, y, contentWidth, advisoryH, 3, 3, 'FD');
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.8);
+  doc.setFontSize(9.5);
   doc.setTextColor(74, 14, 23);
-  doc.text('IMPORTANT ADVISORY NOTE (ENERGIZED SAMAGRI & CONSULTATION)', margin + 4, y + 6.5);
+  doc.text('IMPORTANT ADVISORY NOTE (ABHIMANTRIT VASTU SAMAGRI & GUIDANCE)', margin + 5, y + 7.5);
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(7.5);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
   doc.setTextColor(59, 36, 16);
-  doc.text(advisoryLines, margin + 4, y + 12);
+  doc.text(advisoryLines, margin + 5, y + 14);
+
+  // 1-Tap Clickable WhatsApp Button inside PDF
+  const btnY = y + advisoryH - 15;
+  doc.setFillColor(5, 150, 105);
+  doc.roundedRect(margin + 5, btnY, 118, 10, 2, 2, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.2);
+  doc.setTextColor(255, 255, 255);
+  doc.text('1-Tap WhatsApp Desk: +91 9039757766 (Vedic Wisdom)', margin + 10, btnY + 6.5);
+
+  const waInquiryUrl = `https://wa.me/919039757766?text=${encodeURIComponent(
+    `Namaste Vedic Wisdom Specialist Desk, I am ${clientDisplay || 'a client'}. For Report ${report.reportId} (Score: ${report.overallScore}/100), I need verified Abhimantrit Vastu Samagri and guidance.`
+  )}`;
+  doc.link(margin + 5, btnY, 118, 10, { url: waInquiryUrl });
 
   stampFooterAndPageNumbers(doc);
   doc.save(`VastuVeda-AI-${catMeta ? catMeta.id : report.mode}-EN-${report.reportId}.pdf`);

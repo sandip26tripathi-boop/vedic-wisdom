@@ -4,9 +4,29 @@ import {
   PROPERTY_CATEGORIES,
   SPECIALIZED_ITEMS
 } from './vastuCatalog12';
+import {
+  PlotShape,
+  IrregularCorner,
+  IrregularMode,
+  PlotGeometryInput,
+  PlotGeometryAnalysis,
+  EntranceGeometryResult,
+  ZONES_16_META,
+  analyzePlotGeometry,
+  calculateEntrancePadaOverlapFromList
+} from './vastuMathEngine';
 
-export type { VastuPropertyMode, PanchtatvaElement };
-export { PROPERTY_CATEGORIES };
+export type {
+  VastuPropertyMode,
+  PanchtatvaElement,
+  PlotShape,
+  IrregularCorner,
+  IrregularMode,
+  PlotGeometryInput,
+  PlotGeometryAnalysis,
+  EntranceGeometryResult
+};
+export { PROPERTY_CATEGORIES, ZONES_16_META };
 
 export type TagItemId = string;
 
@@ -161,6 +181,8 @@ export interface PadaInfo {
   degreeRange: string;
   isBeneficial: boolean;
   status: 'balanced' | 'defect';
+  overlapPercent?: number;
+  overlapDeg?: number;
   characteristicsEn: string;
   characteristicsHi: string;
   effectEn: string;
@@ -180,8 +202,8 @@ interface RawPadaDef {
   effectHi: string;
 }
 
-// 32-Pada MahaVastu Entrance Mandala indexed sequentially from 0° clockwise in 11.25° steps (0..31)
-const MAHAVASTU_32_PADAS: RawPadaDef[] = [
+// 32-Pada Vastu Purusha Mandala indexed sequentially from 0° clockwise in 11.25° steps (0..31)
+const VEDIC_32_PADAS: RawPadaDef[] = [
   // 0: 0° - 11.25° (N5)
   {
     code: 'N5',
@@ -268,7 +290,7 @@ const MAHAVASTU_32_PADAS: RawPadaDef[] = [
     quadrant: 'East',
     degreeRange: '67.5° – 78.75°',
     isBeneficial: true,
-    characteristicsEn: 'Victorious Solar-Air gateway (MahaVastu Golden East Entrance) governing triumph and connectivity.',
+    characteristicsEn: 'Victorious Solar-Air gateway (Vedic Vastu Golden East Entrance) governing triumph and connectivity.',
     characteristicsHi: 'विजय, यश और सकारात्मक सामाजिक संपर्क देने वाला अत्यंत शुभ पूर्व प्रवेश पद।',
     effectEn: 'Benefit: Attracts consistent career victories, strong social networking, recognition, and smooth financial inflows.',
     effectHi: 'लाभ: कार्यों में निरंतर विजय, उच्च सामाजिक सम्मान, नए लाभकारी संपर्क और धन आगमन प्रदान करता है।'
@@ -385,7 +407,7 @@ const MAHAVASTU_32_PADAS: RawPadaDef[] = [
     quadrant: 'South',
     degreeRange: '168.75° – 180.0°',
     isBeneficial: true,
-    characteristicsEn: 'Premier MahaVastu South portal representing family stability, prosperity, and fearless strength.',
+    characteristicsEn: 'Premier Vedic Vastu South portal representing family stability, prosperity, and fearless strength.',
     characteristicsHi: 'दक्षिण का सर्वश्रेष्ठ मुख्य द्वार पद, जो गृह-स्थिरता, यश और समृद्धि का कारक है।',
     effectEn: 'Benefit: Brings immense prosperity, disciplined growth, strong reputation, and protective household stability.',
     effectHi: 'लाभ: अपार सुख-समृद्धि, पारिवारिक मजबूती, प्रतिष्ठा और जीवन में स्थायी उन्नति प्रदान करता है।'
@@ -489,7 +511,7 @@ const MAHAVASTU_32_PADAS: RawPadaDef[] = [
     quadrant: 'West',
     degreeRange: '258.75° – 270.0°',
     isBeneficial: true,
-    characteristicsEn: 'Golden West MahaVastu entrance symbolizing manifestation of gains and wish fulfillment.',
+    characteristicsEn: 'Golden West Vedic Vastu entrance symbolizing manifestation of gains and wish fulfillment.',
     characteristicsHi: 'पश्चिम का सर्वश्रेष्ठ मुख्य द्वार पद, जो मनोकामना पूर्ति और प्रचुर धन लाभ देता है।',
     effectEn: 'Benefit: Ensures steady financial abundance, fulfillment of major ambitions, and enduring family harmony.',
     effectHi: 'लाभ: सभी महत्वाकांक्षाओं की पूर्ति, निरंतर आर्थिक समृद्धि और परिवार में सुख-शांति देता है।'
@@ -593,7 +615,7 @@ const MAHAVASTU_32_PADAS: RawPadaDef[] = [
     quadrant: 'North',
     degreeRange: '348.75° – 360.0°',
     isBeneficial: true,
-    characteristicsEn: 'Most auspicious North MahaVastu entrance symbolizing abundance, Kubera blessings, and inherited wealth.',
+    characteristicsEn: 'Most auspicious North Vedic Vastu entrance symbolizing abundance, Kubera blessings, and inherited wealth.',
     characteristicsHi: 'उत्तर का सर्वश्रेष्ठ मुख्य द्वार पद, जो प्रचुर धन, कुबेर कृपा और उच्च समृद्धि का कारक है।',
     effectEn: 'Benefit: Delivers abundant financial prosperity, rapid business expansion, and enduring family good fortune.',
     effectHi: 'लाभ: अपार आर्थिक समृद्धि, तीव्र व्यापारिक उन्नति और दीर्घकालिक सौभाग्य प्रदान करता है।'
@@ -619,7 +641,18 @@ function toPadaInfo(p: RawPadaDef): PadaInfo {
 export function get32EntrancePada(deg: number): PadaInfo {
   const norm = ((deg % 360) + 360) % 360;
   const idx = Math.floor(norm / 11.25) % 32;
-  return toPadaInfo(MAHAVASTU_32_PADAS[idx]);
+  return toPadaInfo(VEDIC_32_PADAS[idx]);
+}
+
+/**
+ * Computes exact 32-Pada geometric overlap (%) from center degree, door width (ft), and plot radius (ft).
+ */
+export function getEntranceGeometry32Padas(
+  centerDeg: number,
+  doorWidthFt: number = 3.5,
+  effectiveRadiusFt: number = 15
+): EntranceGeometryResult {
+  return calculateEntrancePadaOverlapFromList(centerDeg, doorWidthFt, effectiveRadiusFt, VEDIC_32_PADAS);
 }
 
 /**
@@ -630,18 +663,18 @@ export function getTouchedEntrancePadas(centerDeg: number, spanPadas: 1 | 2 | 3 
   const idx = Math.floor(norm / 11.25) % 32;
 
   if (spanPadas === 1) {
-    return [toPadaInfo(MAHAVASTU_32_PADAS[idx])];
+    return [toPadaInfo(VEDIC_32_PADAS[idx])];
   }
 
   if (spanPadas === 2) {
     const offsetInPada = norm - idx * 11.25;
     const secondIdx = offsetInPada < 5.625 ? (idx + 31) % 32 : (idx + 1) % 32;
     const ordered = offsetInPada < 5.625 ? [secondIdx, idx] : [idx, secondIdx];
-    return ordered.map((i) => toPadaInfo(MAHAVASTU_32_PADAS[i]));
+    return ordered.map((i) => toPadaInfo(VEDIC_32_PADAS[i]));
   }
 
   // spanPadas === 3
-  return [(idx + 31) % 32, idx, (idx + 1) % 32].map((i) => toPadaInfo(MAHAVASTU_32_PADAS[i]));
+  return [(idx + 31) % 32, idx, (idx + 1) % 32].map((i) => toPadaInfo(VEDIC_32_PADAS[i]));
 }
 
 export const ALL_TAG_ITEMS: TagItemMeta[] = [
@@ -1962,6 +1995,7 @@ export interface EvaluatedItem {
   padaInfo?: PadaInfo;
   touchedPadas?: PadaInfo[];
   entranceSpanPadas?: 1 | 2 | 3;
+  entranceGeometry?: EntranceGeometryResult;
   panchtatvaConflictEn: string;
   panchtatvaConflictHi: string;
   colorBalancingEn: string;
@@ -2047,7 +2081,8 @@ function getCuratedVastuArticle(
 export function evaluateTagItem(
   id: TagItemId,
   degrees: number,
-  entranceSpanPadas: 1 | 2 | 3 = 1
+  doorWidthFt: number = 3.5,
+  effectiveRadiusFt: number = 15
 ): EvaluatedItem {
   const meta = ALL_TAG_ITEMS.find((item) => item.id === id) || ALL_TAG_ITEMS[0];
   const dir = get16Direction(degrees);
@@ -2057,12 +2092,13 @@ export function evaluateTagItem(
   let score = 7;
   let padaInfo: PadaInfo | undefined;
   let touchedPadas: PadaInfo[] | undefined;
+  let entranceGeometry: EntranceGeometryResult | undefined;
   let diagnosticEn = '';
   let diagnosticHi = '';
   let remediesEn: string[] = [];
   let remediesHi: string[] = [];
 
-  // Special handling for 32-Pada Entrances (supports 1, 2, or 3 Pada spans)
+  // Special handling for 32-Pada Entrances using exact door width & angular span geometry
   const isEntranceItem = Boolean(
     (meta as any).isEntrance ||
       id === 'entrance' ||
@@ -2072,24 +2108,33 @@ export function evaluateTagItem(
   );
   if (isEntranceItem) {
     padaInfo = get32EntrancePada(degrees);
-    touchedPadas = getTouchedEntrancePadas(degrees, entranceSpanPadas);
-    const beneficialCount = touchedPadas.filter((p) => p.isBeneficial).length;
+    entranceGeometry = getEntranceGeometry32Padas(degrees, doorWidthFt, effectiveRadiusFt);
+    touchedPadas = entranceGeometry.padas.map((p) => ({
+      code: p.code,
+      devtaName: p.devtaName,
+      devtaNameHi: p.devtaNameHi,
+      quadrant: p.quadrant,
+      degreeRange: p.degreeRange,
+      isBeneficial: p.isBeneficial,
+      status: p.isBeneficial ? 'balanced' : 'defect',
+      overlapPercent: p.overlapPercent,
+      overlapDeg: p.overlapDeg,
+      characteristicsEn: p.characteristicsEn,
+      characteristicsHi: p.characteristicsHi,
+      effectEn: p.effectEn,
+      effectHi: p.effectHi
+    }));
+    status = entranceGeometry.status;
+    score = status === 'balanced' ? 10 : status === 'needs_attention' ? 7 : 4;
 
-    if (beneficialCount === touchedPadas.length) {
-      status = 'balanced';
-      score = 10;
-    } else if (beneficialCount > 0) {
-      status = 'needs_attention';
-      score = 7;
-    } else {
-      status = 'defect';
-      score = 4;
-    }
-
-    const padaSummaryEn = touchedPadas.map((p) => `${p.code} (${p.devtaName})`).join(', ');
-    const padaSummaryHi = touchedPadas.map((p) => `${p.code} (${p.devtaNameHi})`).join(', ');
-    diagnosticEn = `${meta.nameEn} opens at ${Math.round(degrees)}° (${dir.nameEn} • Touched Padas: ${padaSummaryEn}). ${padaInfo.effectEn}`;
-    diagnosticHi = `${meta.nameHi} ${Math.round(degrees)}° (${dir.nameHi} • स्पर्शित पद: ${padaSummaryHi}) में है। ${padaInfo.effectHi}`;
+    const padaSummaryEn = touchedPadas
+      .map((p) => `${p.code} (${p.devtaName} ${p.overlapPercent}%)`)
+      .join(', ');
+    const padaSummaryHi = touchedPadas
+      .map((p) => `${p.code} (${p.devtaNameHi} ${p.overlapPercent}%)`)
+      .join(', ');
+    diagnosticEn = `${meta.nameEn} opens at ${Math.round(degrees)}° (${dir.nameEn} • Width ${doorWidthFt} ft, Arc ${entranceGeometry.angularSpanDeg}° • Touched Padas: ${padaSummaryEn}). ${padaInfo.effectEn}`;
+    diagnosticHi = `${meta.nameHi} ${Math.round(degrees)}° (${dir.nameHi} • चौड़ाई ${doorWidthFt} फीट, कोणीय विस्तार ${entranceGeometry.angularSpanDeg}° • स्पर्शित पद: ${padaSummaryHi}) में है। ${padaInfo.effectHi}`;
     remediesEn = status === 'balanced' ? meta.idealTipsEn : meta.remedyBaseEn;
     remediesHi = status === 'balanced' ? meta.idealTipsHi : meta.remedyBaseHi;
   } else {
@@ -2154,7 +2199,8 @@ export function evaluateTagItem(
     scoreContribution: score,
     padaInfo,
     touchedPadas,
-    entranceSpanPadas: isEntranceItem ? entranceSpanPadas : undefined,
+    entranceSpanPadas: isEntranceItem ? (Math.min(3, Math.max(1, touchedPadas?.length || 1)) as 1 | 2 | 3) : undefined,
+    entranceGeometry,
     panchtatvaConflictEn,
     panchtatvaConflictHi,
     colorBalancingEn,
@@ -2181,6 +2227,35 @@ export interface ExpertAdviceSummary {
   materialsChecklistHi: string[];
 }
 
+export interface Zone16ScoreItem {
+  code: string;
+  nameEn: string;
+  nameHi: string;
+  degreeRange: string;
+  element: PanchtatvaElement;
+  score: number; // 0..100
+  status: 'balanced' | 'needs_attention' | 'defect';
+  geometryRatio: number;
+  geometryStatus: 'deficient' | 'balanced' | 'extended';
+  attributeEn: string;
+  attributeHi: string;
+  idealUseEn: string;
+  idealUseHi: string;
+  taggedItemsEn: string[];
+  taggedItemsHi: string[];
+}
+
+export interface PanchtatvaBalanceItem {
+  element: PanchtatvaElement;
+  nameEn: string;
+  nameHi: string;
+  score: number; // 0..100
+  sharePct: number;
+  colorHex: string;
+  statusEn: string;
+  statusHi: string;
+}
+
 export interface ComprehensiveReportResult {
   reportId: string;
   clientName?: string;
@@ -2194,6 +2269,11 @@ export interface ComprehensiveReportResult {
   attentionItems: EvaluatedItem[];
   defectItems: EvaluatedItem[];
   entranceEvaluations: EvaluatedItem[];
+  plotGeometry: PlotGeometryAnalysis;
+  zone16Breakdown: Zone16ScoreItem[];
+  panchtatvaBalance: PanchtatvaBalanceItem[];
+  topTakeawaysEn: string[];
+  topTakeawaysHi: string[];
   expertAdvice: ExpertAdviceSummary;
   floorPlanImageUrl?: string;
   totalTagged: number;
@@ -2284,14 +2364,98 @@ function buildExpertAdvice(
   };
 }
 
+function build16ZoneAndPanchtatva(
+  evaluated: EvaluatedItem[],
+  plotGeometry: PlotGeometryAnalysis
+): {
+  zone16Breakdown: Zone16ScoreItem[];
+  panchtatvaBalance: PanchtatvaBalanceItem[];
+} {
+  const zone16Breakdown: Zone16ScoreItem[] = ZONES_16_META.map((zMeta, idx) => {
+    const geom = plotGeometry.zoneMetrics[idx];
+    const itemsInZone = evaluated.filter((item) => item.directionCode === zMeta.code);
+
+    let score = 78;
+    if (geom.geometryStatus === 'deficient') score -= 18;
+    else if (geom.geometryStatus === 'extended') score -= 8;
+
+    if (itemsInZone.length > 0) {
+      const avgItemScore =
+        (itemsInZone.reduce((s, it) => s + it.scoreContribution, 0) / (itemsInZone.length * 10)) * 100;
+      score = Math.round(avgItemScore * 0.78 + score * 0.22);
+    }
+    score = Math.max(25, Math.min(98, score));
+
+    const status: 'balanced' | 'needs_attention' | 'defect' =
+      score >= 75 ? 'balanced' : score >= 55 ? 'needs_attention' : 'defect';
+
+    return {
+      code: zMeta.code,
+      nameEn: zMeta.nameEn,
+      nameHi: zMeta.nameHi,
+      degreeRange: `${geom.degreeStart.toFixed(1)}° – ${geom.degreeEnd.toFixed(1)}°`,
+      element: zMeta.element,
+      score,
+      status,
+      geometryRatio: geom.ratio,
+      geometryStatus: geom.geometryStatus,
+      attributeEn: zMeta.attributeEn,
+      attributeHi: zMeta.attributeHi,
+      idealUseEn: zMeta.idealUseEn,
+      idealUseHi: zMeta.idealUseHi,
+      taggedItemsEn: itemsInZone.map((i) => i.nameEn),
+      taggedItemsHi: itemsInZone.map((i) => i.nameHi)
+    };
+  });
+
+  const elDefs: { element: PanchtatvaElement; nameEn: string; nameHi: string; colorHex: string }[] = [
+    { element: 'Water', nameEn: 'Water (Jal)', nameHi: 'जल तत्व (Water)', colorHex: '#2563EB' },
+    { element: 'Air', nameEn: 'Air (Vayu)', nameHi: 'वायु तत्व (Air)', colorHex: '#16A34A' },
+    { element: 'Fire', nameEn: 'Fire (Agni)', nameHi: 'अग्नि तत्व (Fire)', colorHex: '#DC2626' },
+    { element: 'Earth', nameEn: 'Earth (Prithvi)', nameHi: 'पृथ्वी तत्व (Earth)', colorHex: '#CA8A04' },
+    { element: 'Space', nameEn: 'Space (Akash)', nameHi: 'आकाश तत्व (Space)', colorHex: '#7C3AED' }
+  ];
+
+  const rawScores = elDefs.map((ed) => {
+    const zList = zone16Breakdown.filter((z) => z.element === ed.element);
+    const avg = zList.length > 0 ? Math.round(zList.reduce((s, z) => s + z.score, 0) / zList.length) : 75;
+    return { ...ed, score: avg };
+  });
+
+  const sumScores = rawScores.reduce((s, r) => s + r.score, 0) || 1;
+  let runningShare = 0;
+  const panchtatvaBalance: PanchtatvaBalanceItem[] = rawScores.map((r, idx) => {
+    const sharePct =
+      idx === rawScores.length - 1
+        ? Math.round((100 - runningShare) * 10) / 10
+        : Math.round((r.score / sumScores) * 1000) / 10;
+    runningShare += sharePct;
+    return {
+      element: r.element,
+      nameEn: r.nameEn,
+      nameHi: r.nameHi,
+      score: r.score,
+      sharePct,
+      colorHex: r.colorHex,
+      statusEn: r.score >= 75 ? 'Uttam (Balanced)' : r.score >= 58 ? 'Samanya (Moderate)' : 'Dhyan Yogya (Low)',
+      statusHi: r.score >= 75 ? 'उत्तम (संतुलित)' : r.score >= 58 ? 'सामान्य' : 'ध्यान योग्य'
+    };
+  });
+
+  return { zone16Breakdown, panchtatvaBalance };
+}
+
 export function generateComprehensiveVastuReport(
   taggedRecord: Partial<Record<TagItemId, number>>,
   mode: VastuPropertyMode = 'home',
   energyReadings: Partial<Record<TagItemId, ZoneEnergyReading>> = {},
   floorPlanImageUrl?: string,
   clientName?: string,
-  entranceSpanPadas: 1 | 2 | 3 = 1
+  doorWidthFt: number = 3.5,
+  plotInput: PlotGeometryInput = { shape: 'regular' }
 ): ComprehensiveReportResult {
+  const plotGeometry = analyzePlotGeometry(plotInput);
+
   const combinedKeys = Array.from(
     new Set([...Object.keys(taggedRecord), ...Object.keys(energyReadings)])
   ) as TagItemId[];
@@ -2306,7 +2470,7 @@ export function generateComprehensiveVastuReport(
     const energy = energyReadings[id];
     const deg = taggedRecord[id] ?? energy?.degrees;
     if (deg !== undefined && deg !== null) {
-      const itemEval = evaluateTagItem(id, deg, entranceSpanPadas);
+      const itemEval = evaluateTagItem(id, deg, doorWidthFt, plotGeometry.effectiveRadiusFt);
       if (energy) {
         itemEval.energyReading = energy;
       }
@@ -2317,6 +2481,7 @@ export function generateComprehensiveVastuReport(
   const reportId = `VW-${mode.slice(0, 3).toUpperCase()}-${Math.floor(100000 + Math.random() * 900000)}`;
   const evaluatedAt = new Date().toISOString();
   const cleanClientName = clientName?.trim() || undefined;
+  const { zone16Breakdown, panchtatvaBalance } = build16ZoneAndPanchtatva(evaluated, plotGeometry);
 
   if (evaluated.length === 0) {
     return {
@@ -2332,6 +2497,19 @@ export function generateComprehensiveVastuReport(
       attentionItems: [],
       defectItems: [],
       entranceEvaluations: [],
+      plotGeometry,
+      zone16Breakdown,
+      panchtatvaBalance,
+      topTakeawaysEn: [
+        'Select your Main Entrance and key rooms to unlock full 32-Pada & 16-Zone harmony scoring.',
+        plotGeometry.summaryEn,
+        'Contact Vedic Wisdom Specialist Desk (+91 9039757766) for personalized spatial guidance.'
+      ],
+      topTakeawaysHi: [
+        'पूर्ण 32-पद व 16-ज़ोन विश्लेषण के लिए मुख्य द्वार और प्रमुख कमरे चुनें।',
+        plotGeometry.summaryHi,
+        'सटीक मार्गदर्शन हेतु वैदिक विज़डम विशेषज्ञ डेस्क (+91 9039757766) से संपर्क करें।'
+      ],
       expertAdvice: {
         wellBalancedEn: [],
         wellBalancedHi: [],
@@ -2348,6 +2526,9 @@ export function generateComprehensiveVastuReport(
   const totalPoints = evaluated.reduce((sum, item) => sum + item.scoreContribution, 0);
   const maxPossible = evaluated.length * 10;
   let overallScore = Math.round((totalPoints / maxPossible) * 100);
+  if (plotGeometry.deficientZones.length >= 2) {
+    overallScore -= 4;
+  }
   overallScore = Math.max(35, Math.min(98, overallScore));
 
   const balancedItems = evaluated.filter((e) => e.status === 'balanced');
@@ -2362,25 +2543,49 @@ export function generateComprehensiveVastuReport(
 
   let gradeEn = 'Harmonious Balance';
   let gradeHi = 'शुभ एवं संतुलित वास्तु';
-  let summaryEn = `Your ${spaceLabelEn} has strong natural energy alignment with a few practical touch-ups.`;
-  let summaryHi = `आपके ${spaceLabelHi} में प्राकृतिक ऊर्जा का अच्छा प्रवाह है, हल्के उपायों से यह और भी श्रेष्ठ हो जाएगा।`;
+  let summaryEn = `Your ${spaceLabelEn} has strong natural energy alignment with a few directional touch-ups.`;
+  let summaryHi = `आपके ${spaceLabelHi} में प्राकृतिक ऊर्जा का अच्छा प्रवाह है, कुछ दिशात्मक संतुलन से यह और श्रेष्ठ होगा।`;
 
   if (overallScore >= 85) {
     gradeEn = 'Exemplary Vastu Harmony';
     gradeHi = 'अति-उत्कृष्ट वास्तु संरेखण';
-    summaryEn = `Superb spatial alignment! Key ${spaceLabelEn} zones resonate strongly with natural Panchtatva elements.`;
-    summaryHi = `अद्भुत ऊर्जा संरेखण! आपके ${spaceLabelHi} के मुख्य क्षेत्र पंचतत्वों के साथ पूर्ण सामंजस्य में हैं।`;
+    summaryEn = `Superb spatial alignment! Key ${spaceLabelEn} zones resonate strongly with natural 16-Zone Panchtatva harmony.`;
+    summaryHi = `अद्भुत ऊर्जा संरेखण! आपके ${spaceLabelHi} के मुख्य क्षेत्र 16-ज़ोन पंचतत्वों के साथ पूर्ण सामंजस्य में हैं।`;
   } else if (overallScore >= 70) {
     gradeEn = 'Good Vastu Foundation';
     gradeHi = 'शुभ एवं संतुलित वास्तु';
-    summaryEn = `Your ${spaceLabelEn} holds strong potential. Apply the zero-demolition color & metal strip remedies below for peak harmony.`;
-    summaryHi = `आपके ${spaceLabelHi} की नींव मजबूत है। नीचे दिए गए रंग व धातु पट्टी के सरल उपायों से पूर्ण समृद्धि पाएं।`;
+    summaryEn = `Your ${spaceLabelEn} holds a solid Vedic Vastu foundation across evaluated zones and Panchtatva elements.`;
+    summaryHi = `आपके ${spaceLabelHi} की वैदिक वास्तु नींव मजबूत है और पंचतत्वों का आधार अनुकूल है।`;
   } else {
-    gradeEn = 'Moderate Balance (Easily Correctable)';
-    gradeHi = 'मध्यम संतुलन (सरल सुधार योग्य)';
-    summaryEn = 'Panchtatva element clashes were detected. Zero demolition is needed — apply the color balancing and metal strip remedies below.';
-    summaryHi = 'कुछ स्थानों पर पंचतत्व असंतुलन है। बिना किसी तोड़फोड़ के नीचे दिए गए रंग और धातु पट्टी के उपायों से इसे तुरंत संतुलित करें।';
+    gradeEn = 'Moderate Balance (Needs Harmonization)';
+    gradeHi = 'मध्यम संतुलन (सुधार योग्य)';
+    summaryEn = 'Panchtatva element clashes were detected in priority zones. Non-demolition Vedic balancing is recommended.';
+    summaryHi = 'कुछ प्रमुख क्षेत्रों में पंचतत्व असंतुलन पाया गया है। बिना तोड़फोड़ वैदिक वास्तु संतुलन अनुशंसित है।';
   }
+
+  const primaryEnt = entranceEvaluations[0];
+  const strongestEl = [...panchtatvaBalance].sort((a, b) => b.score - a.score)[0];
+  const priorityZone = defectItems[0] || attentionItems[0];
+
+  const topTakeawaysEn: string[] = [
+    primaryEnt?.entranceGeometry
+      ? `32-Pada Main Entrance (${primaryEnt.entranceGeometry.centerDeg}°): ${primaryEnt.entranceGeometry.beneficialOverlapPct}% beneficial Pada overlap (${primaryEnt.touchedPadas?.map((p) => `${p.code} ${p.overlapPercent}%`).join(', ')}).`
+      : `Overall 16-Zone Harmony Score is ${overallScore}/100 with ${balancedItems.length} Uttam (Auspicious) zones.`,
+    `Plot Geometry (${plotGeometry.shapeLabelEn}): ${plotGeometry.areaSqFt} sq.ft; strongest element is ${strongestEl.nameEn} (${strongestEl.score}/100).`,
+    priorityZone
+      ? `Top Priority Area: ${priorityZone.nameEn} in ${priorityZone.directionNameEn} (${priorityZone.directionCode}) — ${priorityZone.panchtatvaConflictEn}.`
+      : `All evaluated zones are harmoniously aligned with zero critical defects.`
+  ];
+
+  const topTakeawaysHi: string[] = [
+    primaryEnt?.entranceGeometry
+      ? `32-पद मुख्य द्वार (${primaryEnt.entranceGeometry.centerDeg}°): ${primaryEnt.entranceGeometry.beneficialOverlapPct}% लाभदायक पद संगति (${primaryEnt.touchedPadas?.map((p) => `${p.code} ${p.overlapPercent}%`).join(', ')})।`
+      : `संपूर्ण 16-ज़ोन वास्तु स्कोर ${overallScore}/100 है जिसमें ${balancedItems.length} उत्तम (शुभ) क्षेत्र हैं।`,
+    `भूखंड ज्यामिति (${plotGeometry.shapeLabelHi}): ${plotGeometry.areaSqFt} वर्ग फीट; सबसे सशक्त तत्व ${strongestEl.nameHi} (${strongestEl.score}/100) है।`,
+    priorityZone
+      ? `प्राथमिकता सुधार क्षेत्र: ${priorityZone.nameHi} (${priorityZone.directionNameHi} • ${priorityZone.directionCode}) — ${priorityZone.panchtatvaConflictHi}।`
+      : `सभी जांचे गए क्षेत्र पूर्णतः संतुलित व अनुकूल हैं।`
+  ];
 
   return {
     reportId,
@@ -2395,6 +2600,11 @@ export function generateComprehensiveVastuReport(
     attentionItems,
     defectItems,
     entranceEvaluations,
+    plotGeometry,
+    zone16Breakdown,
+    panchtatvaBalance,
+    topTakeawaysEn,
+    topTakeawaysHi,
     expertAdvice,
     floorPlanImageUrl,
     totalTagged: evaluated.length,

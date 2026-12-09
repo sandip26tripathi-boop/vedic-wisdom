@@ -38,24 +38,24 @@ export const SampleReportModal: React.FC<SampleReportModalProps> = ({
     const sampleText = activeTab === 'vastu' 
       ? `=== VEDIC WISDOM — WATERMARKED SAMPLE AUDIT ===\n` +
         `Document Type: 16-Zone Spatial Vastu Blueprint (Sample Redacted Layout)\n` +
-        `Principal Consultant: Sandeep K. Tripathi (M.Sc. Mathematics)\n` +
-        `Methodology: Classical Directional Vastu & Complete Non-Demolition Alignment\n\n` +
+        `Prepared By: VastuVeda AI — Vedic Wisdom (+91 9039757766)\n` +
+        `Methodology: Classical Vedic Vastu Shastra & Complete Non-Demolition Alignment\n\n` +
         `[1] BRAHMASTHAN (Center Zone): Open space, uncluttered geometry.\n` +
         `[2] NORTH (0° - 15°): Water elemental quadrant; clean flow recommended.\n` +
         `[3] NORTH-EAST (30° - 60°): Ishanya clarity zone; light blue color frequency.\n` +
         `[4] SOUTH-EAST (120° - 150°): Agneya fire quadrant; cooktop alignment.\n` +
         `[5] SOUTH-WEST (210° - 240°): Nairutya stability axis; master bedroom.\n` +
-        `[6] RECTIFICATION SUMMARY: Non-invasive brass/copper strip floor balancing.\n\n` +
-        `*Disclaimer: Traditional observational guidance only. Book private session at https://vedic-wisdom-ant.vercel.app*`
-      : `=== VEDIC WISDOM — WATERMARKED SAMPLE ASTROLOGICAL DOSSIER ===\n` +
+        `[6] RECTIFICATION SUMMARY: Non-invasive Abhimantrit Samagri & balancing.\n\n` +
+        `*Disclaimer: Traditional observational guidance only. Explore at https://vedic-wisdom-coral.vercel.app*`
+      : `=== VEDIC WISDOM — WATERMARKED SAMPLE SPATIAL DOSSIER ===\n` +
         `Document Type: Classical Vedic Cycle Matrix (Sample Redacted Chart)\n` +
-        `Principal Consultant: Sandeep K. Tripathi (M.Sc. Mathematics)\n` +
-        `Methodology: KP Cuspal Interlinks (CIL) & Vimshottari Transit Timeline\n\n` +
+        `Prepared By: VastuVeda AI — Vedic Wisdom (+91 9039757766)\n` +
+        `Methodology: 16-Zone Panchtatva & 32-Pada Vastu Purusha Mandala\n\n` +
         `[1] ASCENDANT DEGREE & SUB-LORD: Lahiri Ayanamsa computation.\n` +
         `[2] ACTIVE DASHA-BHUKTI: Decision-making seasons and planetary transits.\n` +
         `[3] CAREER & WEALTH HOUSES (2nd, 6th, 10th, 11th): Periodic opportunity review.\n` +
         `[4] DIRECTIONAL COGNITION: Mindful self-reflection framework without fatalism.\n\n` +
-        `*Disclaimer: Traditional observational guidance only. Book private session at https://vedic-wisdom-ant.vercel.app*`;
+        `*Disclaimer: Traditional observational guidance only. Explore at https://vedic-wisdom-coral.vercel.app*`;
 
     const blob = new Blob([sampleText], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);

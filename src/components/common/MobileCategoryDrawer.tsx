@@ -295,7 +295,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
       id: 'nav-contact',
       nameEn: 'Contact Us / Enquire Now',
       nameHi: 'मुख्यालय से संपर्क व पूछताछ',
-      descEn: 'Bhopal Headquarters & dedicated consultation helpline',
+      descEn: 'Vedic Wisdom Specialist Desk & dedicated Vastu helpline',
       descHi: 'मेपल हाई स्ट्रीट, भोपाल एवं हेल्पलाइन',
       targetId: 'contact',
       icon: MapPin,
@@ -933,7 +933,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
               {/* Direct Instant Conversion Dual Buttons: Call Now & WhatsApp Inquiry */}
               <div className="grid grid-cols-2 gap-2">
                 <a
-                  href="tel:+919009448601"
+                  href="tel:+919039757766"
                   className="min-h-[44px] px-3 py-2 rounded-xl bg-[#F3E6CE] hover:bg-[#FAF0D7] text-[#F3E5AB] font-bold text-xs shadow-md border border-[#DEC07C]/50 flex items-center justify-center space-x-1.5 transition-colors cursor-pointer"
                   title="Direct Phone Call"
                 >
@@ -942,7 +942,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                 </a>
 
                 <a
-                  href="https://wa.me/919009448601?text=Namaste%20Sandeep%20Ji%2C%20I%20am%20browsing%20Vedic%20Wisdom%20and%20would%20like%20to%20inquire%20about%20courses%20and%20consultations."
+                  href="https://wa.me/919039757766?text=Namaste%20Vedic%20Wisdom%20Specialist%20Desk%2C%20I%20am%20browsing%20VastuVeda%20AI%20and%20would%20like%20to%20inquire%20about%20Vedic%20Vastu%20reports%20and%20energized%20Samagri."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-xs shadow-md flex items-center justify-center space-x-1.5 transition-colors cursor-pointer"

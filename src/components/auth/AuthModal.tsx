@@ -183,7 +183,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   // Complete and unlock verified session
   const finishVerificationSuccess = (verifiedUser: UserProfile) => {
-    completePhoneVerification(verifiedUser.phone || '+91 90094 48601', verifiedUser);
+    completePhoneVerification(verifiedUser.phone || '+91 9039757766', verifiedUser);
     try {
       // Session storage only for active authenticated session
       sessionStorage.setItem('vedic_wisdom_session_user', JSON.stringify(verifiedUser));
@@ -232,7 +232,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setErrorMsg('');
 
     const cleanName = (targetName || fullName).trim() || cleanEmail.split('@')[0].toUpperCase();
-    const cleanPhone = (targetPhone || phoneInput).trim() || user?.phone || '+91 90094 48601';
+    const cleanPhone = (targetPhone || phoneInput).trim() || user?.phone || '+91 9039757766';
     const selectedAvatar = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(cleanName)}&backgroundColor=d4af37,b45309`;
 
     const verifiedUser: UserProfile = {
@@ -265,7 +265,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       const fbUser = await signInWithGoogleFirebase();
       const cleanName = fbUser.displayName || fullName.trim() || fbUser.email?.split('@')[0] || 'Vedic Seeker';
       const cleanEmail = fbUser.email || (gmailInput.trim() ? gmailInput.trim() : 'seeker@gmail.com');
-      const cleanPhone = fbUser.phoneNumber || phoneInput.trim() || user?.phone || '+91 90094 48601';
+      const cleanPhone = fbUser.phoneNumber || phoneInput.trim() || user?.phone || '+91 9039757766';
       const selectedAvatar = fbUser.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(cleanName)}&backgroundColor=d4af37,b45309`;
 
       const verifiedUser: UserProfile = {
@@ -402,11 +402,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto">
             {authMode === 'signin'
               ? (isHi
-                  ? 'अपनी कुंडली, रिपोर्ट्स एवं सत्रों तक पहुँचने हेतु लॉगिन करें।'
-                  : 'Access your kundli reports, consultation sessions & dashboard.')
+                  ? 'अपनी रिपोर्ट्स, 32-पद ऑडिट एवं डैशबोर्ड तक पहुँचने हेतु लॉगिन करें।'
+                  : 'Access your Vastu dossiers, 32-Pada evaluations & dashboard.')
               : (isHi
-                  ? 'वैदिक विस्डम से जुड़ें और व्यक्तिगत सेवाएं प्राप्त करें।'
-                  : 'Join Vedic Wisdom for authentic consultations & learning.')}
+                  ? 'VastuVeda AI — वैदिक विज़डम से जुड़ें और व्यक्तिगत सेवाएं प्राप्त करें।'
+                  : 'Join VastuVeda AI — Vedic Wisdom for spatial harmony & learning.')}
           </p>
         </div>
 
@@ -537,7 +537,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
               <div className="relative flex justify-center text-[10px] uppercase font-bold tracking-wider">
                 <span className="bg-[#FAF9F6] dark:bg-[#111827] px-3 text-slate-400 dark:text-slate-500">
-                  {isHi ? 'या ईमेल विवरण द्वारा' : 'or continue with email'}
+                  {isHi ? 'या WhatsApp / Email से जारी रखें' : 'or Continue with WhatsApp / Email'}
                 </span>
               </div>
             </div>
@@ -608,14 +608,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     <input
                       id="auth-phone-number"
                       type="tel"
-                      placeholder="+91 90094 48601"
+                      placeholder="+91 9039757766"
                       value={phoneInput}
                       onChange={(e) => setPhoneInput(e.target.value)}
                       className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-[#D4AF37] focus:outline-none"
                     />
                   </div>
                   <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 block">
-                    {isHi ? 'परामर्श व रिपोर्ट अलर्ट सीधे व्हाट्सएप पर प्राप्त करें।' : 'For consultation schedule and digital report updates.'}
+                    {isHi ? 'रिपोर्ट अलर्ट सीधे व्हाट्सएप पर प्राप्त करें।' : 'For digital report delivery and WhatsApp updates.'}
                   </span>
                 </div>
               )}
@@ -637,8 +637,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   {isLoading
                     ? (isHi ? 'सत्यापन किया जा रहा है...' : 'Verifying Account...')
                     : authMode === 'signup'
-                      ? (isHi ? 'खाता बनाएं एवं प्रवेश करें' : 'Create Account & Sign In')
-                      : (isHi ? 'साइन इन करें' : 'Sign In')}
+                      ? (isHi ? 'WhatsApp / Email से आगे बढ़ें' : 'Continue with WhatsApp / Email')
+                      : (isHi ? 'WhatsApp / Email से साइन इन करें' : 'Continue with WhatsApp / Email')}
                 </span>
                 <ArrowRight className="w-4 h-4" />
               </button>

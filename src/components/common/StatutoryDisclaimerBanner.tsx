@@ -53,7 +53,7 @@ export const StatutoryDisclaimerBanner: React.FC<StatutoryDisclaimerBannerProps>
           <span className="truncate text-slate-400">
             {isHi 
               ? "परामर्श व रिपोर्ट शास्त्रीय भारतीय प्रेक्षणात्मक विज्ञान पर आधारित पारंपरिक मार्गदर्शन हैं..."
-              : "Consultations and reports are traditional advisory practices rooted in classical Indian observational sciences..."}
+              : "Vastu audits and spatial reports are traditional guidance practices rooted in classical Indian observational sciences..."}
           </span>
         </div>
 
@@ -83,7 +83,7 @@ export const StatutoryDisclaimerBanner: React.FC<StatutoryDisclaimerBannerProps>
           <p>
             {isHi
               ? "अस्वीकरण: परामर्श एवं वास्तु रिपोर्ट प्राचीन भारतीय प्रेक्षणात्मक शास्त्रों पर आधारित पारंपरिक मार्गदर्शक पद्धतियां हैं। ये केवल व्यक्तिगत, दिशात्मक और गृह-सज्जा योजना हेतु अभिप्रेत हैं। ये किसी भी प्रकार से प्रमाणित चिकित्सा, मनोवैज्ञानिक, कानूनी, वित्तीय अथवा लाइसेंस प्राप्त सिविल इंजीनियरिंग सलाह का विकल्प नहीं हैं। प्रत्येक व्यक्ति का अनुभव व दृष्टिकोण भिन्न हो सकता है।"
-              : "Disclaimer: Consultations and spatial reports are traditional advisory practices rooted in classical Indian observational sciences. They are intended solely for personal, directional, and architectural planning. They do not substitute for certified medical, psychological, legal, financial, or licensed structural engineering advice. Individual perspectives and experiences may vary."}
+              : "Disclaimer: Vastu audits and spatial reports are traditional guidance practices rooted in classical Indian observational sciences. They are intended solely for personal, directional, and architectural planning. They do not substitute for certified medical, psychological, legal, financial, or licensed structural engineering advice. Individual perspectives and experiences may vary."}
           </p>
         </div>
       )}

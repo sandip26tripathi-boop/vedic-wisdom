@@ -128,7 +128,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           id: fbUser.uid,
           name,
           email,
-          phone: fbUser.phoneNumber || prev?.phone || '+91 90094 48601',
+          phone: fbUser.phoneNumber || prev?.phone || '+91 9039757766',
           avatar,
           authProvider: 'google',
           isEmailVerified: fbUser.emailVerified,
@@ -176,7 +176,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const googleUser: UserProfile = {
       id: fbUser.uid,
       name,
-      phone: fbUser.phoneNumber || prefill?.phone || user?.phone || '+91 90094 48601',
+      phone: fbUser.phoneNumber || prefill?.phone || user?.phone || '+91 9039757766',
       email,
       avatar,
       authProvider: 'google',

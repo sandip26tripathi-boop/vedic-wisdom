@@ -78,7 +78,11 @@ import {
   MessageCircle,
   ClipboardCheck,
   Mail,
-  Eye
+  Eye,
+  Volume2,
+  VolumeX,
+  Ruler,
+  BarChart3
 } from 'lucide-react';
 import { Language } from '../../types';
 import {
@@ -89,12 +93,23 @@ import {
   TagItemId,
   VastuPropertyMode,
   ZoneEnergyReading,
+  PlotShape,
+  IrregularCorner,
+  IrregularMode,
+  PlotGeometryInput,
   get16Direction,
   get32EntrancePada,
   generateComprehensiveVastuReport,
   ComprehensiveReportResult,
   EvaluatedItem
 } from '../../data/comprehensiveVastuEngine';
+import {
+  VastuScoreGaugeChart,
+  Zone16BarChart,
+  PanchtatvaRingChart,
+  Entrance32PadaArcChart,
+  PlotGeometryDiagram
+} from '../reports/VastuSvgCharts';
 import { useAuth } from '../../context/AuthContext';
 import {
   saveVastuReportToFirestore,
@@ -198,12 +213,20 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
   const isHi = currentLang === 'hi';
   const { user } = useAuth();
 
-  // Client Name & Main Entrance Span (1 / 2 / 3 Padas)
+  // Client Name, Plot Geometry (Shape + Dimensions), & Door Width Geometry
   const [clientName, setClientName] = useState<string>('');
   const [clientNameError, setClientNameError] = useState<string | null>(null);
-  const [entranceSpanPadas, setEntranceSpanPadas] = useState<1 | 2 | 3>(2);
+  const [doorWidthMode, setDoorWidthMode] = useState<'3.5' | '4' | '8' | 'custom'>('3.5');
+  const [customDoorWidthFt, setCustomDoorWidthFt] = useState<string>('3.5');
+  const [plotShape, setPlotShape] = useState<PlotShape>('regular');
+  const [plotLengthFt, setPlotLengthFt] = useState<string>('');
+  const [plotWidthFt, setPlotWidthFt] = useState<string>('');
+  const [irregularCorner, setIrregularCorner] = useState<IrregularCorner>('NE');
+  const [irregularMode, setIrregularMode] = useState<IrregularMode>('cut');
+  const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
   const [isSampleReportOpen, setIsSampleReportOpen] = useState<boolean>(false);
   const clientNameInputRef = useRef<HTMLInputElement>(null);
+  const hasRestoredDraftRef = useRef<boolean>(false);
 
   const [isLeadCaptureOpen, setIsLeadCaptureOpen] = useState(false);
   const [pendingPostCaptureAction, setPendingPostCaptureAction] = useState<'pdf' | 'whatsapp-self' | null>(null);
@@ -279,6 +302,84 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
       if (!leadFullName) setLeadFullName(user.name);
     }
   }, [user?.name]);
+
+  // Preserve & auto-restore audit inputs across mobile Google Auth redirect reloads
+  useEffect(() => {
+    if (hasRestoredDraftRef.current) return;
+    hasRestoredDraftRef.current = true;
+    try {
+      const raw = window.sessionStorage.getItem('vw_audit_draft_state');
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved.clientName) setClientName(saved.clientName);
+      if (saved.propertyMode) setPropertyMode(saved.propertyMode);
+      if (saved.plotShape) setPlotShape(saved.plotShape);
+      if (saved.plotLengthFt !== undefined) setPlotLengthFt(String(saved.plotLengthFt));
+      if (saved.plotWidthFt !== undefined) setPlotWidthFt(String(saved.plotWidthFt));
+      if (saved.irregularCorner) setIrregularCorner(saved.irregularCorner);
+      if (saved.irregularMode) setIrregularMode(saved.irregularMode);
+      if (saved.doorWidthMode) setDoorWidthMode(saved.doorWidthMode);
+      if (saved.customDoorWidthFt) setCustomDoorWidthFt(String(saved.customDoorWidthFt));
+      if (saved.taggedRecords && typeof saved.taggedRecords === 'object') setTaggedRecords(saved.taggedRecords);
+      if (saved.energyReadings && typeof saved.energyReadings === 'object') setEnergyReadings(saved.energyReadings);
+      if (saved.isFrozen && typeof saved.frozenHeading === 'number') {
+        setIsFrozen(true);
+        setFrozenHeading(saved.frozenHeading);
+      }
+      if (saved.currentStep && saved.currentStep !== 'step3-report') {
+        setCurrentStep(saved.currentStep);
+      }
+    } catch {
+      // Ignore storage parse failure
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      const draft = {
+        clientName,
+        propertyMode,
+        currentStep,
+        plotShape,
+        plotLengthFt,
+        plotWidthFt,
+        irregularCorner,
+        irregularMode,
+        doorWidthMode,
+        customDoorWidthFt,
+        taggedRecords,
+        energyReadings,
+        isFrozen,
+        frozenHeading
+      };
+      window.sessionStorage.setItem('vw_audit_draft_state', JSON.stringify(draft));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [
+    clientName,
+    propertyMode,
+    currentStep,
+    plotShape,
+    plotLengthFt,
+    plotWidthFt,
+    irregularCorner,
+    irregularMode,
+    doorWidthMode,
+    customDoorWidthFt,
+    taggedRecords,
+    energyReadings,
+    isFrozen,
+    frozenHeading
+  ]);
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   // Auto-flush offline-queued reports when connectivity returns
   useEffect(() => {
@@ -560,13 +661,32 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
     if (overrideRecords) {
       setTaggedRecords(overrideRecords);
     }
+    const resolvedDoorWidthFt = (() => {
+      if (doorWidthMode === 'custom') {
+        const parsed = parseFloat(customDoorWidthFt);
+        return Number.isFinite(parsed) && parsed > 0 ? Math.min(40, Math.max(1, parsed)) : 3.5;
+      }
+      return parseFloat(doorWidthMode) || 3.5;
+    })();
+
+    const parsedLength = parseFloat(plotLengthFt);
+    const parsedWidth = parseFloat(plotWidthFt);
+    const plotInput: PlotGeometryInput = {
+      shape: plotShape,
+      lengthFt: Number.isFinite(parsedLength) && parsedLength > 0 ? parsedLength : undefined,
+      widthFt: Number.isFinite(parsedWidth) && parsedWidth > 0 ? parsedWidth : undefined,
+      irregularCorner,
+      irregularMode
+    };
+
     const report = generateComprehensiveVastuReport(
       recordsToUse,
       activeMode,
       readingsToUse,
       floorPlanImageUrl,
       resolvedClientName,
-      entranceSpanPadas
+      resolvedDoorWidthFt,
+      plotInput
     );
 
     // Opportunistic server-side verification via protected /api/vastu/evaluate (non-blocking 2.5s timeout)
@@ -598,7 +718,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
     try {
       const QRCode = await import('qrcode');
       const qr = await QRCode.toDataURL(
-        `https://www.vedicwisdom.world/?report=${report.reportId}&score=${report.overallScore}&mode=${report.mode}`,
+        `https://vedic-wisdom-coral.vercel.app/?report=${report.reportId}&score=${report.overallScore}&mode=${report.mode}`,
         { width: 140, margin: 1, color: { dark: '#4A2E16', light: '#FFFFFF' } }
       );
       setReportQrUrl(qr);
@@ -778,6 +898,28 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
+  const handleToggleListenReport = () => {
+    if (!reportResult || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const takeaways = (isHi ? reportResult.topTakeawaysHi : reportResult.topTakeawaysEn).join(' ');
+    const speechText = isHi
+      ? `VastuVeda AI वैदिक विज़डम रिपोर्ट। ${reportResult.clientName ? `ग्राहक: ${reportResult.clientName}।` : ''} आपका समग्र वास्तु स्कोर 100 में से ${reportResult.overallScore} है। ${reportResult.gradeHi}। ${reportResult.summaryHi} मुख्य बिंदु: ${takeaways} शुभ स्थान: ${reportResult.balancedItems.length}, सुधार योग्य स्थान: ${reportResult.defectItems.length}।`
+      : `VastuVeda AI Vedic Wisdom Report${reportResult.clientName ? ` prepared for ${reportResult.clientName}` : ''}. Your overall Vastu harmony score is ${reportResult.overallScore} out of 100. ${reportResult.gradeEn}. ${reportResult.summaryEn} Key takeaways: ${takeaways} Balanced rooms: ${reportResult.balancedItems.length}, imbalanced rooms needing attention: ${reportResult.defectItems.length}.`;
+
+    const utterance = new SpeechSynthesisUtterance(speechText);
+    utterance.lang = isHi ? 'hi-IN' : 'en-IN';
+    utterance.rate = 0.96;
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+    setIsSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  };
+
   const primaryCategories = PROPERTY_CATEGORIES.filter((c) => c.isPrimary);
   const secondaryCategories = PROPERTY_CATEGORIES.filter((c) => !c.isPrimary);
   const currentCatMeta = PROPERTY_CATEGORIES.find((c) => c.id === propertyMode) || PROPERTY_CATEGORIES[0];
@@ -916,10 +1058,10 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   ? 'मोबाइल कंपास और कैमरा सेंसर के लिए सुरक्षित HTTPS आवश्यक है। कृपया आधिकारिक लिंक खोलें: '
                   : 'Mobile Compass & Camera sensors require a secure HTTPS origin. Please open the official site: '}
                 <a
-                  href="https://www.vedicwisdom.world/"
+                  href="https://vedic-wisdom-coral.vercel.app/"
                   className="font-bold underline text-[#4A2E16] dark:text-[#D4AF5A]"
                 >
-                  https://www.vedicwisdom.world
+                  https://vedic-wisdom-coral.vercel.app
                 </a>
               </span>
             </div>
@@ -1306,11 +1448,12 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
         )}
 
         {/* =================================================================
-            CLIENT FULL NAME & MAIN ENTRANCE SPAN (REQUIRED FOR REPORT HEADER)
+            MOBILE-FIRST INPUTS: CLIENT NAME, PLOT SHAPE, DIMENSIONS & DOOR WIDTH
         ================================================================== */}
         {(currentStep === 'step1-lock' || currentStep === 'step2-walk') && (
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border-2 border-[#DEC07C] shadow-sm space-y-3">
+          <div className="p-4 sm:p-5 rounded-3xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border-2 border-[#DEC07C] shadow-sm space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+              {/* 1. Client Full Name */}
               <div className="md:col-span-6 space-y-1">
                 <label
                   htmlFor="vastu-client-name"
@@ -1340,39 +1483,189 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 />
               </div>
 
+              {/* 2. Optional Two-Box Plot Dimensions (Length x Width in ft) */}
               <div className="md:col-span-6 space-y-1">
-                <span className="block text-xs sm:text-sm font-bold text-[#4A2E16]">
-                  {isHi
-                    ? 'मुख्य द्वार का 32-पद विस्तार (Main Door Span)'
-                    : 'Main Entrance Span (32-Pada Width)'}
-                </span>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {([1, 2, 3] as const).map((spanVal) => (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs sm:text-sm font-bold text-[#4A2E16] flex items-center gap-1.5">
+                    <Ruler className="w-3.5 h-3.5 text-[#B88628]" />
+                    <span>
+                      {isHi ? 'प्लॉट का आकार (फ़ीट में — वैकल्पिक)' : 'Plot Dimensions in ft (Optional)'}
+                    </span>
+                  </span>
+                  <span className="text-[11px] font-semibold text-[#8B6F21]">
+                    {isHi ? 'खाली छोड़ने पर: 30×40 ft मानक' : 'Blank = 30×40 ft std'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="number"
+                    min="5"
+                    max="1000"
+                    step="0.5"
+                    inputMode="decimal"
+                    value={plotLengthFt}
+                    onChange={(e) => setPlotLengthFt(e.target.value)}
+                    placeholder={isHi ? 'लंबाई (उदा. 40 ft)' : 'Length (e.g. 40 ft)'}
+                    aria-label="Plot Length in feet"
+                    className="w-full min-h-[46px] px-3 py-2 rounded-xl border-2 border-[#DEC07C] bg-[#FDFBF5] text-sm font-semibold text-[#4A2E16] focus:border-[#B88628] focus:outline-none"
+                  />
+                  <input
+                    type="number"
+                    min="5"
+                    max="1000"
+                    step="0.5"
+                    inputMode="decimal"
+                    value={plotWidthFt}
+                    onChange={(e) => setPlotWidthFt(e.target.value)}
+                    placeholder={isHi ? 'चौड़ाई (उदा. 30 ft)' : 'Width (e.g. 30 ft)'}
+                    aria-label="Plot Width in feet"
+                    className="w-full min-h-[46px] px-3 py-2 rounded-xl border-2 border-[#DEC07C] bg-[#FDFBF5] text-sm font-semibold text-[#4A2E16] focus:border-[#B88628] focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* 3. 1-Tap Plot Shape Selector */}
+            <div className="space-y-1.5">
+              <span className="block text-xs sm:text-sm font-bold text-[#4A2E16]">
+                {isHi ? '1-टैप प्लॉट / घर का आकार चुनें (Plot Shape)' : '1-Tap Plot Shape Selector (Geometry & Brahmasthan Math)'}
+              </span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {(
+                  [
+                    {
+                      id: 'regular' as PlotShape,
+                      en: 'Regular (Rect/Sq)',
+                      hi: 'नियमित (आयात/वर्ग)',
+                      svg: <rect x="5" y="7" width="22" height="18" rx="2" stroke="currentColor" strokeWidth="2.2" fill="currentColor" fillOpacity="0.14" />
+                    },
+                    {
+                      id: 'irregular' as PlotShape,
+                      en: 'Irregular / L-Shape',
+                      hi: 'असम / कटा-बढ़ा (L)',
+                      svg: <path d="M5,7 H27 V15 H16 V25 H5 Z" stroke="currentColor" strokeWidth="2.2" fill="currentColor" fillOpacity="0.14" />
+                    },
+                    {
+                      id: 'triangular' as PlotShape,
+                      en: 'Triangular (Trikona)',
+                      hi: 'त्रिकोणीय (Trikona)',
+                      svg: <polygon points="16,5 28,25 4,25" stroke="currentColor" strokeWidth="2.2" fill="currentColor" fillOpacity="0.14" />
+                    },
+                    {
+                      id: 'circular' as PlotShape,
+                      en: 'Circular / Oval',
+                      hi: 'गोलाकार / अंडाकार',
+                      svg: <circle cx="16" cy="16" r="10.5" stroke="currentColor" strokeWidth="2.2" fill="currentColor" fillOpacity="0.14" />
+                    }
+                  ] as const
+                ).map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setPlotShape(s.id)}
+                    className={`min-h-[48px] px-3 py-2 rounded-xl border text-left flex items-center gap-2.5 transition-all cursor-pointer ${
+                      plotShape === s.id
+                        ? 'bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] border-[#B88628] text-[#38210D] shadow-sm font-extrabold'
+                        : 'bg-[#FDFBF5] border-[#DEC07C] text-[#4A2E16] hover:bg-[#F3E3C3] font-bold'
+                    }`}
+                  >
+                    <svg viewBox="0 0 32 32" className="w-6 h-6 shrink-0 text-[#4A2E16]">
+                      {s.svg}
+                    </svg>
+                    <span className="text-xs leading-tight">{isHi ? s.hi : s.en}</span>
+                  </button>
+                ))}
+              </div>
+
+              {plotShape === 'irregular' && (
+                <div className="p-3 rounded-xl bg-[#FAF0D7]/70 border border-[#DEC07C] flex flex-wrap items-center gap-2 text-xs">
+                  <span className="font-bold text-[#4A2E16]">
+                    {isHi ? 'प्रभावित कोना (Corner):' : 'Corner Adjustment:'}
+                  </span>
+                  {(['NE', 'SE', 'SW', 'NW'] as IrregularCorner[]).map((c) => (
                     <button
-                      key={spanVal}
+                      key={c}
                       type="button"
-                      onClick={() => setEntranceSpanPadas(spanVal)}
-                      className={`min-h-[46px] px-2 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                        entranceSpanPadas === spanVal
-                          ? 'bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] border-[#B88628] text-[#38210D] shadow-sm'
-                          : 'bg-[#FDFBF5] border-[#DEC07C] text-[#4A2E16] hover:bg-[#F3E3C3]'
+                      onClick={() => setIrregularCorner(c)}
+                      className={`px-2.5 py-1 rounded-lg font-bold border cursor-pointer ${
+                        irregularCorner === c
+                          ? 'bg-[#4A2E16] text-[#FAF0D7] border-[#4A2E16]'
+                          : 'bg-[#FFFDF8] text-[#4A2E16] border-[#DEC07C]'
                       }`}
                     >
-                      {spanVal === 1
-                        ? isHi
-                          ? '1 पद (सिंगल)'
-                          : '1 Pada'
-                        : spanVal === 2
-                        ? isHi
-                          ? '2 पद (सामान्य)'
-                          : '2 Padas'
-                        : isHi
-                        ? '3 पद (चौड़ा द्वार)'
-                        : '3 Padas'}
+                      {c}
+                    </button>
+                  ))}
+                  <span className="font-bold text-[#4A2E16] ml-1">{isHi ? 'प्रकार:' : 'Type:'}</span>
+                  {(['cut', 'extended'] as IrregularMode[]).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setIrregularMode(m)}
+                      className={`px-2.5 py-1 rounded-lg font-bold border cursor-pointer ${
+                        irregularMode === m
+                          ? 'bg-[#B88628] text-white border-[#8B6F21]'
+                          : 'bg-[#FFFDF8] text-[#4A2E16] border-[#DEC07C]'
+                      }`}
+                    >
+                      {m === 'cut' ? (isHi ? 'कटा हुआ (Cut)' : 'Cut / Missing') : isHi ? 'बढ़ा हुआ (Extended)' : 'Extended Corner'}
                     </button>
                   ))}
                 </div>
+              )}
+            </div>
+
+            {/* 4. Main Entrance Door Width Selector (32-Pada Arc Span) */}
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs sm:text-sm font-bold text-[#4A2E16]">
+                  {isHi
+                    ? 'मुख्य द्वार की चौड़ाई — सटीक 32-पद प्रतिशत गणना (Main Door Width)'
+                    : 'Main Entrance Door Width (Actual 32-Pada Overlap % Math)'}
+                </span>
+                <span className="text-[11px] font-semibold text-[#8B6F21]">
+                  {isHi ? 'मानक द्वार: 3.5 ft' : 'Standard Door: 3.5 ft'}
+                </span>
               </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {(
+                  [
+                    { id: '3.5', en: '3.5 ft (Default)', hi: '3.5 ft (मानक)' },
+                    { id: '4', en: '4 ft (Wide)', hi: '4 ft (चौड़ा द्वार)' },
+                    { id: '8', en: '8 ft (Main Gate)', hi: '8 ft (मुख्य गेट)' },
+                    { id: 'custom', en: 'Custom (ft)', hi: 'कस्टम (ft)' }
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setDoorWidthMode(opt.id)}
+                    className={`min-h-[44px] px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                      doorWidthMode === opt.id
+                        ? 'bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] border-[#B88628] text-[#38210D] shadow-sm'
+                        : 'bg-[#FDFBF5] border-[#DEC07C] text-[#4A2E16] hover:bg-[#F3E3C3]'
+                    }`}
+                  >
+                    {isHi ? opt.hi : opt.en}
+                  </button>
+                ))}
+              </div>
+              {doorWidthMode === 'custom' && (
+                <div className="flex items-center gap-2 pt-1">
+                  <input
+                    type="number"
+                    min="1"
+                    max="40"
+                    step="0.5"
+                    inputMode="decimal"
+                    value={customDoorWidthFt}
+                    onChange={(e) => setCustomDoorWidthFt(e.target.value)}
+                    placeholder={isHi ? 'चौड़ाई फ़ीट में (जैसे 5.5)' : 'Enter width in ft (e.g. 5.5)'}
+                    className="w-56 min-h-[42px] px-3 py-1.5 rounded-xl border-2 border-[#DEC07C] bg-[#FDFBF5] text-sm font-semibold text-[#4A2E16]"
+                  />
+                  <span className="text-xs font-bold text-[#4A2E16]">ft</span>
+                </div>
+              )}
             </div>
 
             {clientNameError && (
@@ -1883,7 +2176,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             </div>
 
             <div className="relative z-10 space-y-6">
-            {/* Score Banner + Prepared For + QR Code */}
+            {/* Score Banner + Gauge + Prepared For + QR Code */}
             <div className="vastu-report-card print-avoid-break p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#FAF0D7] via-[#F3E3C3] to-[#EFE0C2] text-[#4A2E16] shadow-2xl border border-[#DEC07C]/40">
               <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
                 <div className="text-center sm:text-left space-y-2">
@@ -1901,6 +2194,19 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                       <span className="text-[#8B4513]">{reportResult.clientName}</span>
                     </div>
                   )}
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs font-bold text-[#4A2E16]">
+                    <span className="px-2.5 py-1 rounded-lg bg-white/70 border border-[#DEC07C]">
+                      {isHi ? reportResult.plotGeometry.shapeLabelHi : reportResult.plotGeometry.shapeLabelEn}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-lg bg-white/70 border border-[#DEC07C]">
+                      {reportResult.plotGeometry.lengthFt} × {reportResult.plotGeometry.widthFt} ft
+                      {reportResult.plotGeometry.isEstimatedDimensions
+                        ? isHi
+                          ? ' (अनुमानित मानक)'
+                          : ' (Estimated Std)'
+                        : ''}
+                    </span>
+                  </div>
                   <h2 className="font-serif text-2xl sm:text-3xl font-bold">
                     {isHi ? reportResult.gradeHi : reportResult.gradeEn}
                   </h2>
@@ -1910,9 +2216,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 </div>
 
                 <div className="flex items-center gap-4 shrink-0">
-                  <div className="w-28 h-28 rounded-full border-4 border-[#DEC07C] bg-[#FAF0D7] flex flex-col items-center justify-center shadow-inner">
-                    <span className="text-3xl font-black text-[#4A2E16]">{reportResult.overallScore}</span>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#3B2410]">/ 100</span>
+                  <div className="bg-[#FFFDF8]/90 rounded-2xl p-2 border border-[#DEC07C] shadow-inner">
+                    <VastuScoreGaugeChart score={reportResult.overallScore} isHi={isHi} className="w-40 h-28" />
                   </div>
 
                   {reportQrUrl && (
@@ -1926,7 +2231,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 </div>
               </div>
 
-              <div className="mt-6 pt-5 border-t border-[#DEC07C]/40 flex flex-wrap gap-3 print:hidden">
+              <div className="mt-6 pt-5 border-t border-[#DEC07C]/40 flex flex-wrap gap-2.5 print:hidden">
                 <button
                   type="button"
                   onClick={handleDownloadPdf}
@@ -1937,11 +2242,32 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   <span>
                     {isPdfGenerating
                       ? isHi
-                        ? 'PDF बन रहा है...'
-                        : 'Generating PDF...'
+                        ? '15-20 पेज PDF बन रहा है...'
+                        : 'Generating 15-20 Page PDF...'
                       : isHi
-                      ? 'ब्रांडेड PDF डाउनलोड करें'
-                      : 'Download Branded PDF'}
+                      ? 'पूर्ण PDF डोजियर डाउनलोड करें'
+                      : 'Download 15-20 Page PDF Dossier'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleToggleListenReport}
+                  className={`min-h-[48px] py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm transition-colors cursor-pointer flex items-center justify-center space-x-2 shadow-md border ${
+                    isSpeaking
+                      ? 'bg-[#4A2E16] text-[#FAF0D7] border-[#4A2E16]'
+                      : 'bg-[#FFFDF8] text-[#4A2E16] border-[#B88628] hover:bg-[#FAF0D7]'
+                  }`}
+                >
+                  {isSpeaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-[#B88628]" />}
+                  <span>
+                    {isSpeaking
+                      ? isHi
+                        ? 'ऑडियो रोकें'
+                        : 'Stop Audio'
+                      : isHi
+                      ? 'रिपोर्ट सुनें (ऑडियो)'
+                      : 'Listen to Report'}
                   </span>
                 </button>
 
@@ -1982,6 +2308,92 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
               )}
             </div>
 
+            {/* Instant-Read Simplicity Dashboard: Top 3 Key Takeaways + Traffic-Light Pills */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              {/* Top 3 Key Takeaways */}
+              <div className="lg:col-span-7 vastu-report-card print-avoid-break p-5 rounded-3xl bg-[#FFFDF8] border-2 border-[#DEC07C] shadow-md space-y-3">
+                <h3 className="font-serif text-base sm:text-lg font-bold text-[#4A2E16] flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#B88628]" />
+                  <span>{isHi ? 'मुख्य 3 निष्कर्ष (Top 3 Key Takeaways)' : 'Top 3 Key Takeaways'}</span>
+                </h3>
+                <ul className="space-y-2 text-xs sm:text-sm text-[#3B2410]">
+                  {(isHi ? reportResult.topTakeawaysHi : reportResult.topTakeawaysEn).map((line, i) => (
+                    <li key={i} className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#FAF0D7]/60 border border-[#DEC07C]/70">
+                      <span className="w-5 h-5 rounded-full bg-[#B88628] text-white text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5">
+                        {i + 1}
+                      </span>
+                      <span className="font-semibold leading-relaxed">{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Traffic-Light Room Status Pills */}
+              <div className="lg:col-span-5 vastu-report-card print-avoid-break p-5 rounded-3xl bg-[#FFFDF8] border-2 border-[#DEC07C] shadow-md space-y-3">
+                <h3 className="font-serif text-base sm:text-lg font-bold text-[#4A2E16] flex items-center gap-2">
+                  <BarChart3 className="w-4 h-4 text-[#B88628]" />
+                  <span>{isHi ? 'ट्रैफिक-लाइट रूम स्टेटस (Quick Room Pills)' : 'Traffic-Light Room Status Pills'}</span>
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {reportResult.balancedItems.map((it) => (
+                    <span
+                      key={`pill-b-${it.id}`}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-400 text-emerald-900 text-xs font-extrabold"
+                    >
+                      <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                      <span>{isHi ? it.nameHi : it.nameEn} • {isHi ? 'उत्तम' : 'Uttam'}</span>
+                    </span>
+                  ))}
+                  {reportResult.attentionItems.map((it) => (
+                    <span
+                      key={`pill-a-${it.id}`}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 border border-amber-400 text-amber-950 text-xs font-extrabold"
+                    >
+                      <span className="w-2 h-2 rounded-full bg-amber-600" />
+                      <span>{isHi ? it.nameHi : it.nameEn} • {isHi ? 'सामान्य' : 'Samanya'}</span>
+                    </span>
+                  ))}
+                  {reportResult.defectItems.map((it) => (
+                    <span
+                      key={`pill-d-${it.id}`}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-100 border border-rose-400 text-rose-900 text-xs font-extrabold"
+                    >
+                      <span className="w-2 h-2 rounded-full bg-rose-600" />
+                      <span>{isHi ? it.nameHi : it.nameEn} • {isHi ? 'ध्यान योग्य' : 'Dhyan Yogya'}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* 3 Lightweight Pure-SVG Visual Charts + Plot Geometry Card */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="vastu-report-card print-avoid-break p-4 sm:p-5 rounded-3xl bg-[#FFFDF8] border-2 border-[#DEC07C] shadow-md">
+                <Zone16BarChart zones={reportResult.zone16Breakdown} isHi={isHi} className="w-full h-auto" />
+              </div>
+
+              <div className="vastu-report-card print-avoid-break p-4 sm:p-5 rounded-3xl bg-[#FFFDF8] border-2 border-[#DEC07C] shadow-md">
+                <PanchtatvaRingChart elements={reportResult.panchtatvaBalance} isHi={isHi} className="w-full h-auto" />
+              </div>
+
+              <div className="vastu-report-card print-avoid-break p-4 sm:p-5 rounded-3xl bg-[#FFFDF8] border-2 border-[#DEC07C] shadow-md">
+                <PlotGeometryDiagram plot={reportResult.plotGeometry} isHi={isHi} className="w-full h-auto" />
+                <p className="text-xs text-[#3B2410] mt-2 leading-relaxed">
+                  {isHi ? reportResult.plotGeometry.summaryHi : reportResult.plotGeometry.summaryEn}
+                </p>
+              </div>
+
+              {reportResult.entranceEvaluations[0]?.entranceGeometry && (
+                <div className="vastu-report-card print-avoid-break p-4 sm:p-5 rounded-3xl bg-[#FFFDF8] border-2 border-[#DEC07C] shadow-md">
+                  <Entrance32PadaArcChart
+                    entrance={reportResult.entranceEvaluations[0].entranceGeometry}
+                    isHi={isHi}
+                    className="w-full h-auto"
+                  />
+                </div>
+              )}
+            </div>
+
             {/* Dedicated Main Entrance 32-Pada Evaluation Card */}
             {reportResult.entranceEvaluations && reportResult.entranceEvaluations.length > 0 && (
               <div className="vastu-report-card print-avoid-break p-5 sm:p-6 rounded-3xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border-2 border-[#B88628] shadow-xl space-y-4">
@@ -1993,8 +2405,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                     <div>
                       <h3 className="font-serif text-lg sm:text-xl font-bold text-[#4A2E16]">
                         {isHi
-                          ? 'मुख्य द्वार 32-पद महावास्तु मूल्यांकन (Main Entrance 32-Pada Analysis)'
-                          : 'Main Entrance 32-Pada MahaVastu Evaluation'}
+                          ? 'मुख्य द्वार 32-पद वास्तु पुरुष मंडल मूल्यांकन (Main Entrance 32-Pada Analysis)'
+                          : 'Main Entrance 32-Pada Vastu Purusha Mandala Evaluation'}
                       </h3>
                       <p className="text-xs text-[#3B2410]">
                         {isHi
@@ -2012,6 +2424,11 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                       <span className="px-2.5 py-0.5 rounded-full bg-[#FAF0D7] border border-[#DEC07C]">
                         {isHi ? ent.directionNameHi : ent.directionNameEn} • {Math.round(ent.degrees)}°
                       </span>
+                      {ent.entranceGeometry && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#FAF0D7] border border-[#DEC07C]">
+                          {ent.entranceGeometry.doorWidthFt} ft ({ent.entranceGeometry.angularSpanDeg}°)
+                        </span>
+                      )}
                       <span className="px-2.5 py-0.5 rounded-full bg-[#F3E3C3] text-[#4A2E16]">
                         {ent.touchedPadas?.length || 1} {isHi ? 'पद स्पर्शित' : 'Pada(s) Touched'}
                       </span>
@@ -2034,6 +2451,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                               </div>
                               <div className="text-[11px] font-semibold text-stone-600">
                                 {p.quadrant} Quadrant • {p.degreeRange}
+                                {typeof p.overlapPercent === 'number' && ` • Overlap: ${p.overlapPercent}% (${p.overlapDeg}°)`}
                               </div>
                             </div>
                             <span
@@ -2496,7 +2914,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   <div>
                     <h4 className="font-serif text-base font-bold text-[#4A2E16]">
                       {isHi
-                        ? 'मुख्य द्वार 32-पद महावास्तु मूल्यांकन (Sample: 336° North)'
+                        ? 'मुख्य द्वार 32-पद वास्तु मूल्यांकन (Sample: 336° North)'
                         : 'Sample Main Entrance 32-Pada Evaluation (336° North • 2 Padas)'}
                     </h4>
                   </div>

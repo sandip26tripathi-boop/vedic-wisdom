@@ -130,6 +130,12 @@ const DailyVastuTipCard = lazy(() =>
   import('./DailyVastuTipCard.tsx').then((m) => ({ default: m.DailyVastuTipCard }))
 );
 
+const VedicVastuCoursesPanel = lazy(() =>
+  import('../courses/VedicVastuCoursesPanel.tsx').then((m) => ({
+    default: m.VedicVastuCoursesPanel
+  }))
+);
+
 const UNLOCKED_MODES = new Set<VastuPropertyMode>(['home', 'office']);
 
 interface SimplifiedVastuCheckerProps {
@@ -1288,6 +1294,13 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
             <Suspense fallback={<div className="max-w-4xl mx-auto mt-8 h-48 rounded-3xl bg-white/60 dark:bg-[#FAF0D7]/60 animate-pulse" />}>
               <DailyVastuTipCard currentLang={currentLang} />
             </Suspense>
+
+            {/* 5-Tier Vedic Vastu Shastra Educational Curriculum */}
+            <div className="max-w-4xl mx-auto pt-4">
+              <Suspense fallback={<div className="h-48 rounded-3xl bg-[#FFFDF8] animate-pulse" />}>
+                <VedicVastuCoursesPanel currentLang={currentLang} />
+              </Suspense>
+            </div>
           </div>
         )}
 

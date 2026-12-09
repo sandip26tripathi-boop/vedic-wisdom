@@ -156,16 +156,16 @@ function MainApp() {
     document.documentElement.lang = currentLang === 'hi' ? 'hi' : 'en';
     document.title =
       currentLang === 'hi'
-        ? 'वैदिक विज़डम – AI वास्तु प्रो | घर और ऑफिस का वास्तु 2 मिनट में जांचें'
-        : 'Vedic Wisdom – AI Vastu Pro | Check Home & Office Vastu in 2 Minutes';
+        ? 'VastuVeda AI — Vedic Wisdom | घर और ऑफिस का वास्तु 2 मिनट में जांचें'
+        : 'VastuVeda AI — Vedic Wisdom | Check Home & Office Vastu in 2 Minutes';
 
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute(
         'content',
         currentLang === 'hi'
-          ? 'बिना तोड़-फोड़ घर व ऑफिस का वास्तु जांचें। स्थिर 12-बजे टॉप-पॉइंटर कंपास, फ्लोर प्लान विश्लेषक, ऊर्जा स्कैनर व हिंदी/अंग्रेजी पीडीएफ रिपोर्ट।'
-          : 'Check Home and Office Vastu in 2 minutes. Zero-wobble top-pointer compass, Floor Plan analyzer, Aura Energy Scanner & zero-demolition remedies by Sandeep K. Tripathi.'
+          ? 'VastuVeda AI — Vedic Wisdom: बिना तोड़-फोड़ घर व ऑफिस का वास्तु जांचें। 32-पद मुख्य द्वार विश्लेषण, फ्लोर प्लान विश्लेषक, ऊर्जा स्कैनर व हिंदी/अंग्रेजी पीडीएफ रिपोर्ट।'
+          : 'Check Home and Office Vastu in 2 minutes with VastuVeda AI — Vedic Wisdom. 32-Pada main entrance analysis, Floor Plan analyzer, Aura Energy Scanner & zero-demolition guidance.'
       );
     }
   }, [currentLang]);

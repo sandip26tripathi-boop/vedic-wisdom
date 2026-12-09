@@ -71,10 +71,10 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
             <div className="flex flex-col">
               <span className="font-serif text-lg sm:text-xl font-bold tracking-wider text-[#4A2E16] flex items-center gap-1.5">
-                VEDIC <span className="text-[#B88628]">WISDOM</span>
+                VASTUVEDA <span className="text-[#B88628]">AI</span>
               </span>
               <span className="text-[10px] sm:text-[11px] font-semibold text-[#3B2410] tracking-wide uppercase">
-                AI Vastu Pro
+                Vedic Wisdom
               </span>
             </div>
           </a>

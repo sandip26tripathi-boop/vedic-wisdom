@@ -197,6 +197,12 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
   const isHi = currentLang === 'hi';
   const { user } = useAuth();
 
+  // Client Name & Main Entrance Span (1 / 2 / 3 Padas)
+  const [clientName, setClientName] = useState<string>('');
+  const [clientNameError, setClientNameError] = useState<string | null>(null);
+  const [entranceSpanPadas, setEntranceSpanPadas] = useState<1 | 2 | 3>(2);
+  const clientNameInputRef = useRef<HTMLInputElement>(null);
+
   const [isLeadCaptureOpen, setIsLeadCaptureOpen] = useState(false);
   const [pendingPostCaptureAction, setPendingPostCaptureAction] = useState<'pdf' | 'whatsapp-self' | null>(null);
   const [capturedClientLead, setCapturedClientLead] = useState<{
@@ -263,6 +269,14 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
   const hasReceivedSensorEventRef = useRef<boolean>(false);
   const captureSamplesRef = useRef<{ sin: number; cos: number }[]>([]);
   const checkerRef = useRef<HTMLDivElement>(null);
+
+  // Pre-fill Client Name if authenticated user exists
+  useEffect(() => {
+    if (user?.name && !clientName) {
+      setClientName(user.name);
+      if (!leadFullName) setLeadFullName(user.name);
+    }
+  }, [user?.name]);
 
   // Auto-flush offline-queued reports when connectivity returns
   useEffect(() => {
@@ -522,13 +536,36 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
     modeOverride?: VastuPropertyMode,
     energyOverride?: Partial<Record<TagItemId, ZoneEnergyReading>>
   ) => {
+    const resolvedClientName = (clientName || capturedClientLead?.fullName || user?.name || '').trim();
+    if (resolvedClientName.length < 2) {
+      setClientNameError(
+        isHi
+          ? 'कृपया रिपोर्ट तैयार करने से पहले ग्राहक का पूरा नाम (Client Full Name) दर्ज करें।'
+          : 'Please enter the Client Full Name before generating the Vastu report.'
+      );
+      clientNameInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      clientNameInputRef.current?.focus();
+      return;
+    }
+    setClientNameError(null);
+    if (!leadFullName) {
+      setLeadFullName(resolvedClientName);
+    }
+
     const activeMode = modeOverride || propertyMode;
     const recordsToUse = overrideRecords || taggedRecords;
     const readingsToUse = energyOverride || energyReadings;
     if (overrideRecords) {
       setTaggedRecords(overrideRecords);
     }
-    const report = generateComprehensiveVastuReport(recordsToUse, activeMode, readingsToUse, floorPlanImageUrl);
+    const report = generateComprehensiveVastuReport(
+      recordsToUse,
+      activeMode,
+      readingsToUse,
+      floorPlanImageUrl,
+      resolvedClientName,
+      entranceSpanPadas
+    );
 
     // Opportunistic server-side verification via protected /api/vastu/evaluate (non-blocking 2.5s timeout)
     try {
@@ -621,8 +658,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
       .join(', ');
 
     const text = isHi
-      ? `🙏 *वैदिक विज़डम – AI वास्तु प्रो रिपोर्ट*\n👤 *नाम:* ${lead?.fullName || 'Learner'}\n🆔 *रिपोर्ट ID:* ${reportResult.reportId}\n🏠 *श्रेणी:* ${label}\n📊 *वास्तु स्कोर:* ${reportResult.overallScore}/100 (${reportResult.gradeHi})\n✅ *संतुलित क्षेत्र:* ${balancedNames || 'N/A'}\n⚠️ *सुधार योग्य क्षेत्र:* ${defectNames || 'कोई गंभीर दोष नहीं'}\n\n🌐 https://www.vedicwisdom.world\n📞 निःशुल्क शैक्षिक शोध मार्गदर्शन: +91 9039757766`
-      : `🙏 *Vedic Wisdom – AI Vastu Pro Report*\n👤 *Name:* ${lead?.fullName || 'Learner'}\n🆔 *Report ID:* ${reportResult.reportId}\n🏠 *Property:* ${label}\n📊 *Vastu Score:* ${reportResult.overallScore}/100 (${reportResult.gradeEn})\n✅ *Auspicious Zones:* ${balancedNames || 'N/A'}\n⚠️ *Needs Attention / Remedy:* ${defectNames || 'None'}\n\n🌐 https://www.vedicwisdom.world\n📞 Free Educational Research Guidance: +91 9039757766`;
+      ? `🙏 *VastuVeda AI — Vedic Wisdom वास्तु रिपोर्ट*\n👤 *रिपोर्ट तैयार की गई:* ${lead?.fullName || reportResult.clientName || 'Client'}\n🆔 *रिपोर्ट ID:* ${reportResult.reportId}\n🏠 *श्रेणी:* ${label}\n📊 *वास्तु स्कोर:* ${reportResult.overallScore}/100 (${reportResult.gradeHi})\n✅ *संतुलित क्षेत्र:* ${balancedNames || 'N/A'}\n⚠️ *सुधार योग्य क्षेत्र:* ${defectNames || 'कोई गंभीर दोष नहीं'}\n\n🌐 https://vedic-wisdom-coral.vercel.app\n📞 वास्तु विशेषज्ञ डेस्क (WhatsApp): +91 9039757766`
+      : `🙏 *VastuVeda AI — Vedic Wisdom Report*\n👤 *Prepared For:* ${lead?.fullName || reportResult.clientName || 'Client'}\n🆔 *Report ID:* ${reportResult.reportId}\n🏠 *Property:* ${label}\n📊 *Vastu Score:* ${reportResult.overallScore}/100 (${reportResult.gradeEn})\n✅ *Auspicious Zones:* ${balancedNames || 'N/A'}\n⚠️ *Needs Attention:* ${defectNames || 'None'}\n\n🌐 https://vedic-wisdom-coral.vercel.app\n📞 Vastu Specialist Desk (WhatsApp): +91 9039757766`;
 
     const phoneDigits = lead?.whatsappNumber?.replace(/\D/g, '') || '';
     const targetUrl =
@@ -734,8 +771,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
     const cat = PROPERTY_CATEGORIES.find((c) => c.id === reportResult.mode);
     const label = cat ? (isHi ? cat.nameHi : cat.nameEn) : reportResult.mode;
     const text = isHi
-      ? `मैंने Vedic Wisdom – AI Vastu Pro पर अपना ${label} स्कोर (${reportResult.overallScore}/100) जांचा! बिना तोड़फोड़ उपाय देखें: https://www.vedicwisdom.world`
-      : `I checked my ${label} Score (${reportResult.overallScore}/100) on Vedic Wisdom – AI Vastu Pro! Check yours in 2 minutes: https://www.vedicwisdom.world`;
+      ? `मैंने VastuVeda AI — Vedic Wisdom पर अपना ${label} स्कोर (${reportResult.overallScore}/100) जांचा! https://vedic-wisdom-coral.vercel.app`
+      : `I checked my ${label} Score (${reportResult.overallScore}/100) on VastuVeda AI — Vedic Wisdom! Check yours in 2 minutes: https://vedic-wisdom-coral.vercel.app`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
@@ -778,10 +815,17 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
       ? 'अशुभ / दोषपूर्ण (Inauspicious)'
       : 'INAUSPICIOUS';
 
-    const remedies = isHi ? item.remediesHi : item.remediesEn;
+    const touchedPadaLabel =
+      item.touchedPadas && item.touchedPadas.length > 0
+        ? item.touchedPadas
+            .map((p) => `${p.code} (${isHi ? p.devtaNameHi : p.devtaName})`)
+            .join(', ')
+        : item.padaInfo
+        ? `${item.padaInfo.code} (${isHi ? item.padaInfo.devtaNameHi : item.padaInfo.devtaName})`
+        : null;
 
     return (
-      <div key={item.id} className={`p-4 sm:p-5 rounded-2xl border ${borderClass} space-y-3`}>
+      <div key={item.id} className={`vastu-report-card print-avoid-break p-4 sm:p-5 rounded-2xl border ${borderClass} space-y-3`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h4 className="font-bold text-sm sm:text-base text-[#4A2E16] dark:text-[#3B2410]">
@@ -789,7 +833,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             </h4>
             <p className="text-xs font-semibold text-[#8B4513] dark:text-[#4A2E16]">
               {isHi ? item.directionNameHi : item.directionNameEn} • {Math.round(item.degrees)}°
-              {item.padaInfo && ` • Pada ${item.padaInfo.code} (${item.padaInfo.devtaName})`}
+              {touchedPadaLabel && ` • ${isHi ? 'पद:' : 'Pada:'} ${touchedPadaLabel}`}
             </p>
           </div>
           <span className={`px-3 py-1 rounded-full text-xs font-extrabold ${badgeClass}`}>{statusLabel}</span>
@@ -799,10 +843,10 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
           {isHi ? item.diagnosticHi : item.diagnosticEn}
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
           <div className="p-2.5 rounded-xl bg-white/80 dark:bg-[#FAF0D7] border border-stone-200 dark:border-stone-800">
             <div className="text-[10px] uppercase tracking-wider font-bold text-stone-500">
-              {isHi ? 'पंचतत्व स्थिति' : 'Element Conflict'}
+              {isHi ? 'पंचतत्व स्थिति' : 'Panchtatva Balance'}
             </div>
             <div className="font-semibold text-[#4A2E16] dark:text-[#3B2410] mt-0.5">
               {isHi ? item.panchtatvaConflictHi : item.panchtatvaConflictEn}
@@ -810,18 +854,10 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
           </div>
           <div className="p-2.5 rounded-xl bg-white/80 dark:bg-[#FAF0D7] border border-stone-200 dark:border-stone-800">
             <div className="text-[10px] uppercase tracking-wider font-bold text-stone-500">
-              {isHi ? 'रंग संतुलन' : 'Color Balancing'}
+              {isHi ? 'दिशात्मक रंग सामंजस्य' : 'Directional Color Harmony'}
             </div>
             <div className="font-semibold text-[#4A2E16] dark:text-[#3B2410] mt-0.5">
               {isHi ? item.colorBalancingHi : item.colorBalancingEn}
-            </div>
-          </div>
-          <div className="p-2.5 rounded-xl bg-white/80 dark:bg-[#FAF0D7] border border-stone-200 dark:border-stone-800">
-            <div className="text-[10px] uppercase tracking-wider font-bold text-stone-500">
-              {isHi ? 'धातु पट्टी उपाय' : 'Metal Strip Balancing'}
-            </div>
-            <div className="font-semibold text-[#4A2E16] dark:text-[#4A2E16] mt-0.5">
-              {isHi ? item.metalStripHi : item.metalStripEn}
             </div>
           </div>
         </div>
@@ -851,64 +887,10 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
               </span>
             </div>
             <p className="text-stone-700 dark:text-[#3B2410]">
-              {isHi ? item.energyReading.auraConflictHi : item.energyReading.auraConflictEn}{' '}
-              <span className="font-semibold text-[#4A2E16] dark:text-[#4A2E16]">
-                {isHi ? item.energyReading.auraRemedyHi : item.energyReading.auraRemedyEn}
-              </span>
+              {isHi ? item.energyReading.auraConflictHi : item.energyReading.auraConflictEn}
             </p>
           </div>
         )}
-
-        {item.curatedArticleNameEn && (
-          <div className="p-3.5 rounded-xl bg-[#FDFBF5] dark:bg-[#F3E3C3] border border-[#DEC07C]/50 space-y-2">
-            <div className="text-xs font-extrabold text-[#4A2E16] dark:text-[#4A2E16]">
-              {isHi
-                ? 'पारंपरिक वास्तु अध्ययन सामग्री (केवल जानकारी हेतु):'
-                : 'Reference Traditional Vastu Study Item (Informational):'}{' '}
-              <span className="text-[#4A2E16] dark:text-[#4A2E16]">
-                {isHi ? item.curatedArticleNameHi : item.curatedArticleNameEn}
-              </span>
-            </div>
-            <p className="text-xs text-stone-700 dark:text-[#3B2410]">
-              {isHi ? item.curatedArticleTipHi : item.curatedArticleTipEn}
-            </p>
-            <a
-              href={`https://wa.me/919039757766?text=${encodeURIComponent(
-                `Namaste Sandeep Ji, for Educational Report ${reportResult?.reportId || ''}, I would like research insights on the traditional study item: ${item.curatedArticleNameEn} (for ${item.nameEn} in ${item.directionCode}).`
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#F3E3C3] hover:bg-[#FFFDF8] text-[#4A2E16] text-[11px] font-bold shadow-xs transition-colors"
-            >
-              <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
-              <span>
-                {isHi
-                  ? 'WhatsApp पर शोध जानकारी पूछें (केवल शैक्षिक)'
-                  : 'Discuss Traditional Study Item on WhatsApp'}
-              </span>
-            </a>
-          </div>
-        )}
-
-        <div className="pt-1">
-          <div className="text-xs font-bold text-[#4A2E16] dark:text-[#4A2E16] mb-1.5">
-            {isBalanced
-              ? isHi
-                ? 'शुभता बनाए रखने के सुझाव:'
-                : 'Best Practices:'
-              : isHi
-              ? 'सरल बिना-तोड़फोड़ उपाय (Zero-Demolition):'
-              : 'Zero-Demolition Remedies:'}
-          </div>
-          <ul className="space-y-1">
-            {remedies.map((rem, idx) => (
-              <li key={idx} className="text-xs text-stone-700 dark:text-[#3B2410] flex items-start gap-2">
-                <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-[#1B6B50] shrink-0 mt-0.5" />
-                <span>{rem}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
     );
   };
@@ -1187,6 +1169,84 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 {isHi ? 'सभी श्रेणियां' : 'All 12'}
               </button>
             </div>
+          </div>
+        )}
+
+        {/* =================================================================
+            CLIENT FULL NAME & MAIN ENTRANCE SPAN (REQUIRED FOR REPORT HEADER)
+        ================================================================== */}
+        {(currentStep === 'step1-lock' || currentStep === 'step2-walk') && (
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border-2 border-[#DEC07C] shadow-sm space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+              <div className="md:col-span-6 space-y-1">
+                <label
+                  htmlFor="vastu-client-name"
+                  className="block text-xs sm:text-sm font-bold text-[#4A2E16]"
+                >
+                  {isHi
+                    ? 'ग्राहक / प्रॉपर्टी स्वामी का पूरा नाम * (रिपोर्ट पर दिखेगा)'
+                    : 'Client Full Name * (Displayed on Report & PDF)'}
+                </label>
+                <input
+                  ref={clientNameInputRef}
+                  id="vastu-client-name"
+                  type="text"
+                  required
+                  value={clientName}
+                  onChange={(e) => {
+                    setClientName(e.target.value);
+                    setLeadFullName(e.target.value);
+                    if (clientNameError) setClientNameError(null);
+                  }}
+                  placeholder={isHi ? 'उदा. राजेश शर्मा' : 'e.g. Rajesh Sharma'}
+                  className={`w-full min-h-[46px] px-4 py-2 rounded-xl border-2 bg-[#FDFBF5] text-sm sm:text-base font-semibold text-[#4A2E16] focus:outline-none ${
+                    clientNameError
+                      ? 'border-rose-500 ring-1 ring-rose-500'
+                      : 'border-[#DEC07C] focus:border-[#B88628]'
+                  }`}
+                />
+              </div>
+
+              <div className="md:col-span-6 space-y-1">
+                <span className="block text-xs sm:text-sm font-bold text-[#4A2E16]">
+                  {isHi
+                    ? 'मुख्य द्वार का 32-पद विस्तार (Main Door Span)'
+                    : 'Main Entrance Span (32-Pada Width)'}
+                </span>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {([1, 2, 3] as const).map((spanVal) => (
+                    <button
+                      key={spanVal}
+                      type="button"
+                      onClick={() => setEntranceSpanPadas(spanVal)}
+                      className={`min-h-[46px] px-2 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        entranceSpanPadas === spanVal
+                          ? 'bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] border-[#B88628] text-[#38210D] shadow-sm'
+                          : 'bg-[#FDFBF5] border-[#DEC07C] text-[#4A2E16] hover:bg-[#F3E3C3]'
+                      }`}
+                    >
+                      {spanVal === 1
+                        ? isHi
+                          ? '1 पद (सिंगल)'
+                          : '1 Pada'
+                        : spanVal === 2
+                        ? isHi
+                          ? '2 पद (सामान्य)'
+                          : '2 Padas'
+                        : isHi
+                        ? '3 पद (चौड़ा द्वार)'
+                        : '3 Padas'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {clientNameError && (
+              <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs font-bold">
+                {clientNameError}
+              </div>
+            )}
           </div>
         )}
 
@@ -1683,23 +1743,31 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                     key={idx}
                     className="w-[380px] h-[180px] shrink-0 flex items-center justify-center font-serif text-sm font-black tracking-wider text-[#8B4513] dark:text-[#DEC07C] whitespace-nowrap"
                   >
-                    VEDIC WISDOM • www.vedicwisdom.world
+                    VASTUVEDA AI • VEDIC WISDOM
                   </div>
                 ))}
               </div>
             </div>
 
             <div className="relative z-10 space-y-6">
-            {/* Score Banner + QR Code */}
-            <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#FAF0D7] via-[#F3E3C3] to-[#EFE0C2] text-[#4A2E16] shadow-2xl border border-[#DEC07C]/40">
+            {/* Score Banner + Prepared For + QR Code */}
+            <div className="vastu-report-card print-avoid-break p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#FAF0D7] via-[#F3E3C3] to-[#EFE0C2] text-[#4A2E16] shadow-2xl border border-[#DEC07C]/40">
               <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
                 <div className="text-center sm:text-left space-y-2">
-                  <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 text-[#4A2E16] text-xs font-bold">
-                    <ShieldCheck className="w-4 h-4" />
+                  <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/60 border border-[#DEC07C] text-[#4A2E16] text-xs font-bold">
+                    <ShieldCheck className="w-4 h-4 text-[#B88628]" />
                     <span>
-                      {isHi ? currentCatMeta.nameHi : currentCatMeta.nameEn} • {reportResult.reportId}
+                      VastuVeda AI — Vedic Wisdom • {isHi ? currentCatMeta.nameHi : currentCatMeta.nameEn} • {reportResult.reportId}
                     </span>
                   </div>
+                  {reportResult.clientName && (
+                    <div className="inline-flex sm:flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#FFFDF8] border border-[#B88628]/50 text-sm sm:text-base font-extrabold text-[#4A2E16] shadow-xs">
+                      <span>
+                        {isHi ? 'रिपोर्ट तैयार की गई (Prepared For):' : 'Prepared For:'}
+                      </span>
+                      <span className="text-[#8B4513]">{reportResult.clientName}</span>
+                    </div>
+                  )}
                   <h2 className="font-serif text-2xl sm:text-3xl font-bold">
                     {isHi ? reportResult.gradeHi : reportResult.gradeEn}
                   </h2>
@@ -1725,7 +1793,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 </div>
               </div>
 
-              <div className="mt-6 pt-5 border-t border-white/15 flex flex-wrap gap-3">
+              <div className="mt-6 pt-5 border-t border-[#DEC07C]/40 flex flex-wrap gap-3 print:hidden">
                 <button
                   type="button"
                   onClick={handleDownloadPdf}
@@ -1767,24 +1835,119 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 <button
                   type="button"
                   onClick={() => setCurrentStep('step2-walk')}
-                  className="py-3 px-4 rounded-xl bg-white/15 text-white font-bold text-xs sm:text-sm hover:bg-white/25 transition-colors cursor-pointer"
+                  className="py-3 px-4 rounded-xl bg-[#FFFDF8] border border-[#DEC07C] text-[#4A2E16] font-bold text-xs sm:text-sm hover:bg-[#FAF0D7] transition-colors cursor-pointer"
                 >
                   {isHi ? '← और स्थान जोड़ें' : '← Edit / Add Zones'}
                 </button>
               </div>
 
               {isSavedToCloud && (
-                <div className="mt-3 text-xs text-emerald-300 flex items-center space-x-1.5">
+                <div className="mt-3 text-xs text-emerald-800 flex items-center space-x-1.5 font-semibold">
                   <BookmarkCheck className="w-4 h-4" />
                   <span>{isHi ? 'आपके खाते में सुरक्षित रूप से सहेजा गया।' : 'Saved privately to your cloud account.'}</span>
                 </div>
               )}
             </div>
 
+            {/* Dedicated Main Entrance 32-Pada Evaluation Card */}
+            {reportResult.entranceEvaluations && reportResult.entranceEvaluations.length > 0 && (
+              <div className="vastu-report-card print-avoid-break p-5 sm:p-6 rounded-3xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border-2 border-[#B88628] shadow-xl space-y-4">
+                <div className="vastu-section-heading flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#DEC07C]">
+                  <div className="flex items-center gap-2.5">
+                    <div className="p-2.5 rounded-xl bg-[#F3E3C3] text-[#4A2E16]">
+                      <DoorOpen className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="font-serif text-lg sm:text-xl font-bold text-[#4A2E16]">
+                        {isHi
+                          ? 'मुख्य द्वार 32-पद महावास्तु मूल्यांकन (Main Entrance 32-Pada Analysis)'
+                          : 'Main Entrance 32-Pada MahaVastu Evaluation'}
+                      </h3>
+                      <p className="text-xs text-[#3B2410]">
+                        {isHi
+                          ? 'प्रत्येक दिशा में केवल 2 विशिष्ट पद (N3, N4, E3, E4, S3, S4, W3, W4) ही पूर्णतः लाभदायक माने जाते हैं।'
+                          : 'Only two Padas per quadrant (N3, N4, E3, E4, S3, S4, W3, W4) yield auspicious results; remaining Padas create specific imbalances.'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {reportResult.entranceEvaluations.map((ent) => (
+                  <div key={`pada-eval-${ent.id}`} className="space-y-3">
+                    <div className="text-xs sm:text-sm font-bold text-[#4A2E16] flex flex-wrap items-center gap-2">
+                      <span>{isHi ? ent.nameHi : ent.nameEn}:</span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#FAF0D7] border border-[#DEC07C]">
+                        {isHi ? ent.directionNameHi : ent.directionNameEn} • {Math.round(ent.degrees)}°
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#F3E3C3] text-[#4A2E16]">
+                        {ent.touchedPadas?.length || 1} {isHi ? 'पद स्पर्शित' : 'Pada(s) Touched'}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {(ent.touchedPadas || []).map((p) => (
+                        <div
+                          key={`${ent.id}-${p.code}`}
+                          className={`vastu-pada-card print-avoid-break p-4 rounded-2xl border-2 space-y-2 ${
+                            p.isBeneficial
+                              ? 'bg-emerald-50/70 border-emerald-400 text-[#1B4332]'
+                              : 'bg-rose-50/70 border-rose-300 text-[#4A1C1C]'
+                          }`}
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <div className="text-sm sm:text-base font-extrabold text-[#4A2E16]">
+                                {p.code} – {p.devtaName} ({p.devtaNameHi})
+                              </div>
+                              <div className="text-[11px] font-semibold text-stone-600">
+                                {p.quadrant} Quadrant • {p.degreeRange}
+                              </div>
+                            </div>
+                            <span
+                              className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold ${
+                                p.isBeneficial
+                                  ? 'bg-emerald-600 text-white'
+                                  : 'bg-rose-600 text-white'
+                              }`}
+                            >
+                              {p.isBeneficial
+                                ? isHi
+                                  ? 'लाभदायक पद (Auspicious)'
+                                  : 'Auspicious / Beneficial (लाभदायक पद)'
+                                : isHi
+                                ? 'हानिकारक पद (Imbalanced)'
+                                : 'Inauspicious / Imbalanced (हानिकारक पद)'}
+                            </span>
+                          </div>
+
+                          <div className="text-xs leading-relaxed text-[#3B2410]">
+                            <strong className="text-[#4A2E16]">
+                              {isHi ? 'पद की विशेषता (Characteristics): ' : 'Pada Characteristics: '}
+                            </strong>
+                            {isHi ? p.characteristicsHi : p.characteristicsEn}
+                          </div>
+
+                          <div
+                            className={`text-xs leading-relaxed p-2.5 rounded-xl border ${
+                              p.isBeneficial
+                                ? 'bg-white/80 border-emerald-200 text-emerald-950'
+                                : 'bg-white/80 border-rose-200 text-rose-950'
+                            }`}
+                          >
+                            {isHi ? p.effectHi : p.effectEn}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
             {/* Annotated Floor Plan Preview (when generated from Mode B) */}
             {reportResult.floorPlanImageUrl && (
-              <div className="p-4 rounded-3xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border border-[#DEC07C] dark:border-stone-800 shadow-lg space-y-2.5">
-                <div className="text-xs sm:text-sm font-bold text-[#4A2E16] dark:text-[#4A2E16] flex items-center gap-2">
+              <div className="vastu-report-card print-avoid-break p-4 rounded-3xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border border-[#DEC07C] dark:border-stone-800 shadow-lg space-y-2.5">
+                <div className="vastu-section-heading text-xs sm:text-sm font-bold text-[#4A2E16] dark:text-[#4A2E16] flex items-center gap-2">
                   <Layers className="w-4 h-4" />
                   <span>
                     {isHi
@@ -1803,12 +1966,12 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             {/* Inauspicious & Neutral Section */}
             {(reportResult.defectItems.length > 0 || reportResult.attentionItems.length > 0) && (
               <div className="space-y-3">
-                <h3 className="font-serif text-lg font-bold text-rose-800 dark:text-rose-300 flex items-center space-x-2">
+                <h3 className="vastu-section-heading font-serif text-lg font-bold text-rose-800 dark:text-rose-300 flex items-center space-x-2">
                   <AlertTriangle className="w-5 h-5" />
                   <span>
                     {isHi
-                      ? `सुधार एवं पंचतत्व संतुलन (${reportResult.defectItems.length + reportResult.attentionItems.length})`
-                      : `Element Conflicts & Zero-Demolition Remedies (${reportResult.defectItems.length + reportResult.attentionItems.length})`}
+                      ? `पंचतत्व असंतुलन एवं सुधार योग्य क्षेत्र (${reportResult.defectItems.length + reportResult.attentionItems.length})`
+                      : `Element Conflicts & Zones Requiring Balancing (${reportResult.defectItems.length + reportResult.attentionItems.length})`}
                   </span>
                 </h3>
                 <div className="space-y-3">
@@ -1821,7 +1984,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             {/* Auspicious Section */}
             {reportResult.balancedItems.length > 0 && (
               <div className="space-y-3">
-                <h3 className="font-serif text-lg font-bold text-emerald-800 dark:text-[#1B6B50] flex items-center space-x-2">
+                <h3 className="vastu-section-heading font-serif text-lg font-bold text-emerald-800 dark:text-[#1B6B50] flex items-center space-x-2">
                   <CheckCircle2 className="w-5 h-5" />
                   <span>
                     {isHi
@@ -1834,30 +1997,28 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
             )}
 
             {/* ===============================================================
-                FINAL MANDATORY SECTION: EXPERT ADVICE & TREATMENT SUMMARY
+                FINAL MANDATORY SECTION: SUMMARY & ENERGIZED SAMAGRI ADVISORY
             ================================================================ */}
-            <div className="p-5 sm:p-7 rounded-3xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border-2 border-[#4A2E16] dark:border-amber-500/60 shadow-xl space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-stone-200 dark:border-stone-800">
+            <div className="vastu-report-card print-avoid-break p-5 sm:p-7 rounded-3xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border-2 border-[#4A2E16] dark:border-amber-500/60 shadow-xl space-y-5">
+              <div className="vastu-section-heading flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-stone-200 dark:border-stone-800">
                 <div className="flex items-center gap-2.5">
                   <div className="p-2.5 rounded-xl bg-[#F3E3C3] text-[#4A2E16]">
                     <ClipboardCheck className="w-5 h-5" />
                   </div>
                   <div>
                     <h3 className="font-serif text-lg sm:text-xl font-bold text-[#4A2E16] dark:text-[#4A2E16]">
-                      {isHi ? 'विशेषज्ञ सलाह एवं उपचार सारांश' : 'Expert Advice & Treatment Summary'}
+                      {isHi ? 'वास्तु विश्लेषण सारांश एवं महत्वपूर्ण निर्देश' : 'Vastu Diagnostic Summary & Important Advisory'}
                     </h3>
-                    <p className="text-xs text-stone-500">
-                      {isHi
-                        ? 'हस्ताक्षर: संदीप के. त्रिपाठी — वास्तु एवं ज्योतिष शोधकर्ता तथा ऐप डेवलपर'
-                        : 'Signed by Sandeep K. Tripathi — Vastu & Astrology Researcher & App Developer'}
+                    <p className="text-xs text-stone-600 font-semibold">
+                      VastuVeda AI — Vedic Wisdom • WhatsApp: +91 9039757766
                     </p>
                   </div>
                 </div>
               </div>
 
               {/* 1. What is Already Well-Balanced */}
-              <div className="p-4 rounded-2xl bg-emerald-50/60 dark:bg-[#FAF0D7] border border-emerald-200 dark:border-emerald-800/50 space-y-2">
-                <h4 className="text-sm font-bold text-emerald-800 dark:text-[#1B6B50]">
+              <div className="print-avoid-break p-4 rounded-2xl bg-emerald-50/60 dark:bg-[#FAF0D7] border border-emerald-200 dark:border-emerald-800/50 space-y-2">
+                <h4 className="vastu-section-heading text-sm font-bold text-emerald-800 dark:text-[#1B6B50]">
                   1. {isHi ? 'आपके घर/प्रॉपर्टी में क्या-क्या संतुलित है:' : 'What is Already Well-Balanced (No Changes Needed):'}
                 </h4>
                 {(isHi ? reportResult.expertAdvice.wellBalancedHi : reportResult.expertAdvice.wellBalancedEn).length > 0 ? (
@@ -1877,9 +2038,9 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
               </div>
 
               {/* 2. Exact Zones & Items Requiring Treatment */}
-              <div className="p-4 rounded-2xl bg-rose-50/60 dark:bg-[#FAF0D7] border border-rose-200 dark:border-rose-800/50 space-y-2">
-                <h4 className="text-sm font-bold text-rose-800 dark:text-rose-300">
-                  2. {isHi ? 'कहाँ-कहाँ पर ट्रीटमेंट की ज़रूरत है:' : 'Exact Zones & Items Requiring Treatment:'}
+              <div className="print-avoid-break p-4 rounded-2xl bg-rose-50/60 dark:bg-[#FAF0D7] border border-rose-200 dark:border-rose-800/50 space-y-2">
+                <h4 className="vastu-section-heading text-sm font-bold text-rose-800 dark:text-rose-300">
+                  2. {isHi ? 'कहाँ-कहाँ पर विशेषज्ञ सुधार की ज़रूरत है:' : 'Zones & Areas Requiring Expert Balancing:'}
                 </h4>
                 {(isHi ? reportResult.expertAdvice.treatmentNeededHi : reportResult.expertAdvice.treatmentNeededEn).length > 0 ? (
                   <ul className="space-y-1.5 text-xs text-stone-700 dark:text-[#3B2410]">
@@ -1892,57 +2053,34 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                   </ul>
                 ) : (
                   <p className="text-xs text-emerald-700 dark:text-[#1B6B50] font-semibold">
-                    {isHi ? 'बधाई! किसी बड़े उपचार की आवश्यकता नहीं है।' : 'Excellent! Zero priority defects detected in tagged zones.'}
+                    {isHi ? 'बधाई! किसी बड़े सुधार की आवश्यकता नहीं है।' : 'Excellent! Zero priority defects detected in tagged zones.'}
                   </p>
                 )}
               </div>
 
-              {/* 3. Required Materials & Action Checklist */}
-              <div className="p-4 rounded-2xl bg-[#FDFBF5] dark:bg-[#F3E3C3] border border-[#DEC07C]/40 space-y-2">
-                <h4 className="text-sm font-bold text-[#4A2E16] dark:text-[#4A2E16]">
-                  3. {isHi ? 'ट्रीटमेंट के लिए किन-किन चीज़ों की ज़रूरत है (Checklist):' : 'Required Materials & Action Checklist (Zero-Demolition Kit):'}
-                </h4>
-                {(isHi ? reportResult.expertAdvice.materialsChecklistHi : reportResult.expertAdvice.materialsChecklistEn).length > 0 ? (
-                  <ul className="space-y-1.5 text-xs text-stone-700 dark:text-[#3B2410]">
-                    {(isHi ? reportResult.expertAdvice.materialsChecklistHi : reportResult.expertAdvice.materialsChecklistEn).map((mat, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <Check className="w-3.5 h-3.5 text-[#4A2E16] dark:text-[#4A2E16] shrink-0 mt-0.5" />
-                        <span>{mat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-xs text-stone-500">
-                    {isHi ? 'कोई अतिरिक्त सामग्री आवश्यक नहीं है।' : 'No special remedial materials required.'}
-                  </p>
-                )}
+              {/* 3. Highlighted Important Advisory Note (Replaces DIY Remedies List) */}
+              <div className="vastu-advisory-box print-avoid-break p-5 rounded-2xl bg-gradient-to-br from-[#FAF0D7] via-[#F3E3C3] to-[#EFE0C2] border-2 border-[#B88628] shadow-md space-y-3">
+                <div className="flex items-center gap-2 text-sm sm:text-base font-extrabold text-[#4A2E16]">
+                  <ShieldCheck className="w-5 h-5 text-[#B88628] shrink-0" />
+                  <span>
+                    {isHi
+                      ? 'महत्वपूर्ण निर्देश (Important Advisory Note)'
+                      : 'Important Advisory Note (महत्वपूर्ण निर्देश)'}
+                  </span>
+                </div>
 
-                <p className="text-xs font-semibold text-[#4A2E16] dark:text-[#D4AF5A] pt-2">
-                  {isHi
-                    ? 'सूचना: यह मंच केवल निःशुल्क शैक्षिक एवं सांस्कृतिक स्थान-संतुलन शोध मार्गदर्शन प्रदान करता है — कोई व्यावसायिक शुल्क नहीं लिया जाता।'
-                    : 'Note: This platform provides free educational & cultural spatial harmony research guidance only — no commercial fees.'}
+                <p className="text-xs sm:text-sm font-semibold text-[#3B2410] leading-relaxed">
+                  Note on Remedies &amp; Energized Materials: For authentic, direction-specific Vastu corrections and properly energized (Abhimantrit) Vastu Samagri, please obtain and use only verified materials directly through the Vastu Specialist Desk at Vedic Wisdom (WhatsApp: +91 9039757766).
                 </p>
 
-                <div className="pt-2 flex flex-wrap gap-2.5">
-                  <a
-                    href={`https://wa.me/919039757766?text=${encodeURIComponent(
-                      `Namaste Sandeep Ji, I am ${capturedClientLead?.fullName || user?.name || 'a learner'}. For Educational Report ${reportResult.reportId} (Score: ${reportResult.overallScore}/100), I would like informational research insights on these Traditional Vastu Study Items:\n- ${reportResult.expertAdvice.materialsChecklistEn.join('\n- ')}`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F3E3C3] hover:bg-[#FFFDF8] text-[#4A2E16] text-xs sm:text-sm font-bold shadow-md transition-colors"
-                  >
-                    <MessageCircle className="w-4 h-4 text-emerald-400" />
-                    <span>
-                      {isHi
-                        ? 'पारंपरिक वास्तु अध्ययन सामग्री (केवल जानकारी हेतु)'
-                        : 'Reference Traditional Vastu Study Items (Informational)'}
-                    </span>
-                  </a>
+                <p className="text-xs sm:text-sm font-semibold text-[#4A2E16] leading-relaxed pt-2 border-t border-[#DEC07C]/70">
+                  उपाय एवं सामग्री संबंधी महत्वपूर्ण नोट: इस रिपोर्ट से संबंधित सटीक वास्तु समाधान एवं शास्त्रोक्त विधि से अभिमंत्रित (Energized) वास्तु सामग्री के लिए कृपया सीधे वैदिक विज़डम के वास्तु विशेषज्ञ डेस्क (WhatsApp: +91 9039757766) से प्रमाणित सामग्री प्राप्त करके ही उपयोग करें।
+                </p>
 
+                <div className="pt-2 flex flex-wrap gap-2.5 print:hidden">
                   <a
                     href={`https://wa.me/919039757766?text=${encodeURIComponent(
-                      `Namaste Sandeep Ji, I am ${capturedClientLead?.fullName || user?.name || 'a learner'}. I generated Educational Report ${reportResult.reportId} (Score: ${reportResult.overallScore}/100) on Vedic Wisdom AI Vastu Pro and would like to request free educational guidance / discuss research insights.`
+                      `Namaste Vedic Wisdom Specialist Desk, I am ${reportResult.clientName || capturedClientLead?.fullName || user?.name || 'a client'}. For Report ${reportResult.reportId} (Score: ${reportResult.overallScore}/100), I would like verified direction-specific Vastu guidance and energized (Abhimantrit) Vastu Samagri.`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -1951,19 +2089,19 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                     <MessageCircle className="w-4 h-4" />
                     <span>
                       {isHi
-                        ? 'WhatsApp पर निःशुल्क शैक्षिक मार्गदर्शन एवं शोध चर्चा करें'
-                        : 'Request Educational Guidance / Discuss Research Insights on WhatsApp'}
+                        ? 'Vedic Wisdom विशेषज्ञ डेस्क (WhatsApp: +91 9039757766)'
+                        : 'Contact Vedic Wisdom Specialist Desk (WhatsApp: +91 9039757766)'}
                     </span>
                   </a>
 
                   <a
-                    href={`mailto:ask.sandeepktripathi@gmail.com?subject=${encodeURIComponent(
-                      `Vastu Educational Research Inquiry - ${reportResult.reportId} (Score ${reportResult.overallScore}/100)`
+                    href={`mailto:ask.vedicwisdom@gmail.com?subject=${encodeURIComponent(
+                      `VastuVeda AI Report Inquiry - ${reportResult.reportId} (Score ${reportResult.overallScore}/100)`
                     )}`}
-                    className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#DEC07C]/60 bg-white dark:bg-[#F3E3C3] hover:bg-amber-50 dark:hover:bg-stone-800 text-[#4A2E16] dark:text-[#D4AF5A] text-xs sm:text-sm font-bold shadow-xs transition-colors"
+                    className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#DEC07C] bg-white hover:bg-[#FAF0D7] text-[#4A2E16] text-xs sm:text-sm font-bold shadow-xs transition-colors"
                   >
                     <Mail className="w-4 h-4" />
-                    <span>ask.sandeepktripathi@gmail.com</span>
+                    <span>ask.vedicwisdom@gmail.com</span>
                   </a>
                 </div>
               </div>

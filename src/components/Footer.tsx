@@ -39,7 +39,6 @@ export const Footer: React.FC<FooterProps> = ({
 }) => {
   const isHi = currentLang === 'hi';
   const [internalLegalDoc, setInternalLegalDoc] = useState<LegalDocType | null>(null);
-  const [devPhotoError, setDevPhotoError] = useState(false);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -65,64 +64,51 @@ export const Footer: React.FC<FooterProps> = ({
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
 
-        {/* FOUNDER & RESEARCHER / संस्थापक एवं शोधकर्ता — Photo & Short Bio-Data Card */}
+        {/* DEVELOPED BY / संस्थापक एवं शोध संस्थान — Vedic Wisdom */}
         <section
-          aria-label={isHi ? 'संस्थापक एवं शोधकर्ता परिचय' : 'Founder and Researcher Profile'}
+          aria-label={isHi ? 'डेवलप्ड बाय वैदिक विज़डम' : 'Developed By Vedic Wisdom'}
           className="mb-12 p-5 sm:p-7 rounded-3xl bg-[#FFFDF8] border border-[#DEC07C] shadow-[0_8px_28px_rgba(198,139,44,0.12)]"
         >
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-            {/* Developer Portrait with Graceful Fallback */}
+            {/* Vedic Wisdom Brand Emblem */}
             <div className="shrink-0 flex flex-col items-center space-y-2">
-              <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border-2 border-[#C89632] shadow-md bg-[#FAF0D7] flex items-center justify-center">
-                {!devPhotoError ? (
-                  <img
-                    src="/images/sandeep-tripathi.jpg"
-                    alt="Sandeep K. Tripathi — Vastu & Astrology Researcher & App Developer"
-                    width={128}
-                    height={128}
-                    loading="lazy"
-                    decoding="async"
-                    onError={() => setDevPhotoError(true)}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span className="font-serif text-2xl font-bold text-[#4A2E16]">SKT</span>
-                )}
+              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 border-[#C89632] shadow-md bg-[#FAF0D7] flex items-center justify-center p-3">
+                <SriYantraMotif className="w-full h-full" />
               </div>
               <span className="px-3 py-1 rounded-full bg-[#F3E3C3] border border-[#DEC07C] text-xs font-bold tracking-wider uppercase text-[#4A2E16]">
-                {isHi ? 'संस्थापक एवं शोधकर्ता' : 'Founder & Researcher'}
+                {isHi ? 'डेवलप्ड बाय' : 'Developed By'}
               </span>
             </div>
 
-            {/* Short Bio-Data (Bilingual: 100% Hindi & 100% English) */}
+            {/* Organization Profile (Bilingual) */}
             <div className="flex-1 text-center sm:text-left space-y-2.5">
               <div>
                 <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#4A2E16]">
-                  {isHi ? 'संदीप के. त्रिपाठी' : 'Sandeep K. Tripathi'}
+                  VastuVeda AI — Vedic Wisdom
                 </h2>
                 <p className="text-[16px] sm:text-[17px] font-bold text-[#B88628] mt-0.5">
                   {isHi
-                    ? 'वास्तु एवं ज्योतिष शोधकर्ता तथा ऐप डेवलपर'
-                    : 'Vastu & Astrology Researcher & App Developer'}
+                    ? 'पारंपरिक वास्तु शास्त्र, 32-पद मुख्य द्वार एवं पंचतत्व ऊर्जा अनुसंधान मंच'
+                    : 'Traditional Vastu Shastra, 32-Pada Entrance & Panchtatva Spatial Research Platform'}
                 </p>
               </div>
 
               <p className="text-[15px] sm:text-[16px] leading-[1.6] text-[#3B2410]">
                 <strong className="text-[#4A2E16]">
-                  {isHi ? 'शैक्षणिक एवं शोध योग्यता: ' : 'Academic & Research Credentials: '}
+                  {isHi ? 'शोध एवं पद्धति: ' : 'Research & Methodology: '}
                 </strong>
                 {isHi
-                  ? 'एम.एससी. (गणित), एम.ए. (इतिहास एवं समाजशास्त्र), बी.एड. — 2018 से पारंपरिक वास्तु शास्त्र, पंचतत्व स्थान-संतुलन और शास्त्रीय भविष्य-कथन प्रणालियों के वरिष्ठ शिक्षक एवं स्वतंत्र शोधकर्ता।'
-                  : 'M.Sc. (Mathematics), M.A. (History & Sociology), B.Ed. — Senior Educator & Independent Researcher in Traditional Vastu Shastra, Panchtatva Spatial Harmony, and Classical Predictive Systems since 2018.'}
+                  ? 'वैदिक विज़डम (Vedic Wisdom) द्वारा विकसित एक आधुनिक, तार्किक और 100% बिना-तोड़फोड़ वास्तु विश्लेषण मंच — जो प्राचीन 16-ज़ोन, 32-पद मुख्य द्वार और पंचतत्व सिद्धांतों को सभी के लिए सरल और सुलभ बनाता है।'
+                  : 'Developed by Vedic Wisdom — an international-standard, zero-demolition Vastu diagnostic platform uniting classical 16-zone geometry, 32-Pada main entrance mapping, and Panchtatva balancing for homes and enterprises.'}
               </p>
 
               <p className="text-[15px] sm:text-[16px] leading-[1.6] text-[#3B2410]">
                 <strong className="text-[#4A2E16]">
-                  {isHi ? 'लेखक एवं सृजनकर्ता: ' : 'Author & Creator: '}
+                  {isHi ? 'आधिकारिक विशेषज्ञ डेस्क: ' : 'Official Specialist Desk: '}
                 </strong>
                 {isHi
-                  ? '4 प्रकाशित पुस्तकों (मैं मेरी दुनिया और मेरे अनुभव, सफलता की सोच, छोटे अनुभव बड़ी जीत, Digital Marketing Hacks) के लेखक तथा वैदिक विज़डम (www.vedicwisdom.world) के सृजनकर्ता — एक शैक्षिक डिजिटल मंच जो पारंपरिक वास्तु अध्ययन को सभी के लिए सरल, व्यवस्थित और सुलभ बनाता है।'
-                  : 'Author of 4 published books (Mai Meri Duniya Aur Mere Anubhav, Safalta Ki Soch, Chhote Anubhav Badi Jeet, Digital Marketing Hacks) and creator of Vedic Wisdom (www.vedicwisdom.world), an educational digital platform designed to make traditional Vastu spatial study accessible, scientific-structured, and easy to understand for everyone.'}
+                  ? 'अभिमंत्रित वास्तु सामग्री एवं सटीक मार्गदर्शन के लिए सीधे संपर्क करें: WhatsApp +91 9039757766'
+                  : 'For verified direction-specific Vastu corrections and energized (Abhimantrit) Vastu Samagri, contact Vedic Wisdom directly on WhatsApp: +91 9039757766.'}
               </p>
             </div>
           </div>
@@ -131,7 +117,7 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Main 3-Column Structured Architecture Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-12 border-b border-[#D6B778]">
           
-          {/* Column 1: About Us & Bio of Sandeep K. Tripathi (Col span 5) */}
+          {/* Column 1: About Us & Vedic Wisdom (Col span 5) */}
           <div className="lg:col-span-5 space-y-4">
             <div className="flex items-center space-x-3">
               <div className="p-1.5 rounded-xl bg-[#FFFDF8] border border-[#DEC07C] shadow-sm">
@@ -139,10 +125,10 @@ export const Footer: React.FC<FooterProps> = ({
               </div>
               <div className="flex flex-col">
                 <span className="font-serif text-2xl font-bold text-[#4A2E16] tracking-wide">
-                  VEDIC <span className="text-[#B88628]">WISDOM</span>
+                  VASTUVEDA <span className="text-[#B88628]">AI</span>
                 </span>
                 <span className="text-xs font-bold tracking-widest uppercase text-[#4A2E16]/80">
-                  {isHi ? 'हमारे बारे में • About Us' : 'About Us • AI Vastu Pro'}
+                  {isHi ? 'हमारे बारे में • Vedic Wisdom' : 'About Us • Vedic Wisdom'}
                 </span>
               </div>
             </div>
@@ -155,8 +141,8 @@ export const Footer: React.FC<FooterProps> = ({
 
             <p className="text-[16px] sm:text-[17px] text-[#3B2410] leading-[1.65]">
               {isHi
-                ? "संदीप के. त्रिपाठी — वास्तु एवं ज्योतिष शोधकर्ता तथा ऐप डेवलपर द्वारा विकसित। आवासीय व व्यावसायिक स्थानों के लिए बिना तोड़फोड़ रंगों, धातुओं व दिशा संतुलन पर आधारित निःशुल्क शैक्षिक एवं सांस्कृतिक शोध मार्गदर्शन।"
-                : "Founder & Researcher: Sandeep K. Tripathi — Vastu & Astrology Researcher & App Developer. Providing free educational and cultural spatial harmony research guidance, element balancing, and practical zero-demolition study insights."}
+                ? "वैदिक विज़डम (Vedic Wisdom) द्वारा विकसित। आवासीय व व्यावसायिक स्थानों के लिए बिना तोड़फोड़ रंगों, धातुओं व दिशा संतुलन पर आधारित पारंपरिक एवं सांस्कृतिक वास्तु मार्गदर्शन।"
+                : "Developed by Vedic Wisdom. Providing authentic zero-demolition spatial harmony analysis, 32-Pada main entrance diagnostics, and cultural Vastu insights for residential and commercial spaces."}
             </p>
 
             <div className="pt-2 flex items-center space-x-2.5 text-[16px] font-bold text-[#1B6B50]">
@@ -168,7 +154,7 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Column 2: Contact Us Block (Col span 4) */}
           <div className="lg:col-span-4 space-y-4">
             <h3 className="font-serif text-lg font-bold text-[#4A2E16] tracking-wider uppercase border-b border-[#D6B778] pb-2.5">
-              {isHi ? "संपर्क एवं शैक्षिक शोध केंद्र" : "Contact & Educational Research Desk"}
+              {isHi ? "संपर्क एवं वास्तु विशेषज्ञ डेस्क" : "Contact & Vastu Specialist Desk"}
             </h3>
             
             <div className="space-y-3 text-[16px] sm:text-[17px] leading-[1.6] text-[#3B2410]">
@@ -190,11 +176,11 @@ export const Footer: React.FC<FooterProps> = ({
               </a>
 
               <a 
-                href="mailto:ask.sandeepktripathi@gmail.com" 
+                href="mailto:ask.vedicwisdom@gmail.com" 
                 className="min-h-[48px] flex items-center space-x-3 text-[#3B2410] hover:text-[#4A2E16] font-semibold transition-colors py-1 break-all"
               >
                 <Mail className="w-5 h-5 text-[#B88628] shrink-0" />
-                <span>ask.sandeepktripathi@gmail.com</span>
+                <span>ask.vedicwisdom@gmail.com</span>
               </a>
             </div>
           </div>
@@ -342,10 +328,10 @@ export const Footer: React.FC<FooterProps> = ({
         {/* DYNAMIC COPYRIGHT & ATTRIBUTION */}
         <div className="flex flex-col sm:flex-row items-center justify-between text-[15px] text-[#3B2410] gap-3">
           <div>
-            © 2026 <span className="text-[#4A2E16] font-bold">Vedic Wisdom – AI Vastu Pro</span>. {isHi ? "सर्वाधिकार सुरक्षित।" : "All rights reserved."}
+            © 2026 <span className="text-[#4A2E16] font-bold">VastuVeda AI — Vedic Wisdom</span>. {isHi ? "सर्वाधिकार सुरक्षित।" : "All rights reserved."}
           </div>
           <div className="text-[15px] text-[#4A2E16] font-bold text-center sm:text-right">
-            Founder &amp; Researcher: Sandeep K. Tripathi — Vastu &amp; Astrology Researcher &amp; App Developer
+            Developed By: Vedic Wisdom • WhatsApp: +91 9039757766
           </div>
         </div>
 

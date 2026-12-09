@@ -156,57 +156,492 @@ export function get16Direction(deg: number): DirectionInfo {
 export interface PadaInfo {
   code: string;
   devtaName: string;
-  status: 'balanced' | 'needs_attention' | 'defect';
+  devtaNameHi: string;
+  quadrant: 'North' | 'East' | 'South' | 'West';
+  degreeRange: string;
+  isBeneficial: boolean;
+  status: 'balanced' | 'defect';
+  characteristicsEn: string;
+  characteristicsHi: string;
   effectEn: string;
   effectHi: string;
 }
 
-export function get32EntrancePada(deg: number): PadaInfo {
-  const norm = ((deg % 360) + 360) % 360;
-  const padas: { code: string; devta: string; status: 'balanced' | 'needs_attention' | 'defect'; en: string; hi: string }[] = [
-    { code: 'N5', devta: 'Mukhya', status: 'balanced', en: 'Excellent for wealth, career growth, and smooth opportunities.', hi: 'धन, करियर और नए अवसरों के लिए अत्यंत शुभ पद।' },
-    { code: 'N6', devta: 'Bhallat', status: 'balanced', en: 'Brings prosperity, abundance, and financial stability.', hi: 'समृद्धि, प्रचुरता और आर्थिक स्थिरता प्रदान करता है।' },
-    { code: 'N7', devta: 'Soma', status: 'needs_attention', en: 'Brings spiritual inclination; needs slight grounding for business.', hi: 'आध्यात्मिक झुकाव देता है; व्यापार हेतु हल्का संतुलन उपयोगी।' },
-    { code: 'N8', devta: 'Bhujag', status: 'defect', en: 'Can cause hesitation or trust issues; easily balanced with Aluminum strip.', hi: 'निर्णय में झिझक दे सकता है; एल्युमिनियम पट्टी से सरल समाधान।' },
-    { code: 'E1', devta: 'Shikhi', status: 'defect', en: 'High energy; may trigger sudden expenses if unbalanced.', hi: 'अचानक खर्च बढ़ा सकता है; तांबे/स्टील पट्टी से संतुलित होता है।' },
-    { code: 'E2', devta: 'Parjanya', status: 'needs_attention', en: 'Moderate gateway; best for creative pursuits.', hi: 'मध्यम द्वार; रचनात्मक कार्यों के लिए अनुकूल।' },
-    { code: 'E3', devta: 'Jayant', status: 'balanced', en: 'Auspicious! Attracts success, recognition, and social support.', hi: 'अत्यंत शुभ! सफलता, सम्मान और सामाजिक सहयोग दिलाता है।' },
-    { code: 'E4', devta: 'Mahendra', status: 'balanced', en: 'Golden Entrance! Brings authority, leadership, and government favor.', hi: 'सर्वश्रेष्ठ मुख्य द्वार! नेतृत्व, पद-प्रतिष्ठा और लाभ देता है।' },
-    { code: 'E5', devta: 'Surya', status: 'needs_attention', en: 'Generates strong willpower; keep threshold calm and clutter-free.', hi: 'प्रबल इच्छाशक्ति देता है; द्वार को शांत और स्वच्छ रखें।' },
-    { code: 'E6', devta: 'Satya', status: 'needs_attention', en: 'Truthful nature; may occasionally feel unappreciated.', hi: 'सत्यनिष्ठ स्वभाव; कभी-कभी प्रयासों का श्रेय कम मिलता है।' },
-    { code: 'E7', devta: 'Bhrisha', status: 'defect', en: 'Can create restlessness or friction; balance with Green/Steel strip.', hi: 'बेचैनी या तनाव दे सकता है; हरी टेप या स्टील पट्टी से ठीक करें।' },
-    { code: 'E8', devta: 'Antariksha', status: 'defect', en: 'Risk of financial leakage; install Copper/Brass strip at threshold.', hi: 'अनावश्यक खर्च रोकें; दहलीज पर धातु पट्टी लगाएं।' },
-    { code: 'S1', devta: 'Anil', status: 'needs_attention', en: 'Moderate South-East gate; keep fire elements balanced.', hi: 'मध्यम आग्नेय द्वार; अग्नि तत्व को संतुलित रखें।' },
-    { code: 'S2', devta: 'Pusha', status: 'needs_attention', en: 'Supports steady service work; avoid clutter.', hi: 'नौकरी व सेवा कार्यों के लिए ठीक; सफाई बनाए रखें।' },
-    { code: 'S3', devta: 'Vitatha', status: 'balanced', en: 'Very good South gate! Generates steady cashflow and growth.', hi: 'दक्षिण का शुभ द्वार! निरंतर आय और प्रगति देता है।' },
-    { code: 'S4', devta: 'Grihakshat', status: 'balanced', en: 'Most auspicious South entrance! Brings prosperity and strength.', hi: 'दक्षिण का सर्वश्रेष्ठ द्वार! समृद्धि और मजबूती प्रदान करता है।' },
-    { code: 'S5', devta: 'Yama', status: 'defect', en: 'Can cause delays or legal friction; balance with Copper strip.', hi: 'कार्यों में देरी दे सकता है; तांबे की पट्टी से तुरंत संतुलित करें।' },
-    { code: 'S6', devta: 'Gandharva', status: 'defect', en: 'May lead to overspending; apply Copper/Red balance strip.', hi: 'अधिक खर्च करा सकता है; तांबे की पट्टी लगाएं।' },
-    { code: 'S7', devta: 'Bhringraj', status: 'defect', en: 'Drains energy and motivation; seal threshold with Brass strip.', hi: 'ऊर्जा में कमी लाता है; पीतल की पट्टी से सील करें।' },
-    { code: 'S8', devta: 'Mriga', status: 'defect', en: 'Saps strength; apply Brass threshold strip and bright lighting.', hi: 'पीतल की पट्टी और तेज़ रोशनी से तुरंत संतुलित करें।' },
-    { code: 'W1', devta: 'Pitri', status: 'defect', en: 'Heavy SW corner gate; balance with Yellow/Brass strip.', hi: 'भारी नैऋत्य द्वार; पीले रंग व पीतल की पट्टी से संतुलित करें।' },
-    { code: 'W2', devta: 'Dauwarik', status: 'needs_attention', en: 'Needs careful financial planning; keep entrance brightly lit.', hi: 'आर्थिक अनुशासन आवश्यक; द्वार पर अच्छी रोशनी रखें।' },
-    { code: 'W3', devta: 'Sugriva', status: 'balanced', en: 'Auspicious West gate! Multiplies savings and business gains.', hi: 'शुभ पश्चिम द्वार! बचत और व्यापारिक लाभ बढ़ाता है।' },
-    { code: 'W4', devta: 'Pushpadanta', status: 'balanced', en: 'Golden West Entrance! Brings fulfilment of desires and wealth.', hi: 'पश्चिम का सर्वश्रेष्ठ द्वार! मनोकामनाएं और धन लाभ देता है।' },
-    { code: 'W5', devta: 'Varuna', status: 'balanced', en: 'Good for steady intellect, clarity, and global connections.', hi: 'बौद्धिक स्पष्टता और दूरस्थ संपर्क के लिए उत्तम।' },
-    { code: 'W6', devta: 'Asura', status: 'defect', en: 'May trigger anxiety or delays; balance with White/Steel strip.', hi: 'चिंता या विलंब दे सकता है; सफेद टेप/स्टील पट्टी से संतुलित करें।' },
-    { code: 'W7', devta: 'Shosha', status: 'defect', en: 'Drains enthusiasm; apply Steel/White threshold remedy.', hi: 'उत्साह में कमी; स्टील पट्टी और सफेद प्रकाश से संतुलित करें।' },
-    { code: 'W8', devta: 'Papayakshma', status: 'defect', en: 'Health/financial stress risk; neutralize with Steel/Alum strip.', hi: 'तनाव से बचने हेतु स्टील/एल्युमिनियम पट्टी लगाएं।' },
-    { code: 'N1', devta: 'Roga', status: 'defect', en: 'NW-North gate can drain immunity; apply Aluminum strip.', hi: 'स्वास्थ्य व ऊर्जा में कमी; एल्युमिनियम पट्टी से संतुलित करें।' },
-    { code: 'N2', devta: 'Naga', status: 'needs_attention', en: 'May cause minor misunderstandings; keep doorway bright.', hi: 'हल्की गलतफहमी दे सकता है; द्वार को उज्ज्वल रखें।' },
-    { code: 'N3', devta: 'Mukhya', status: 'balanced', en: 'Auspicious North entrance! Attracts wealth and career momentum.', hi: 'शुभ उत्तर द्वार! धन आगमन और करियर में तेज़ी लाता है।' },
-    { code: 'N4', devta: 'Bhallat', status: 'balanced', en: 'Most auspicious North gate! Brings abundant prosperity.', hi: 'उत्तर का सर्वश्रेष्ठ द्वार! अपार सुख-समृद्धि प्रदान करता है।' }
-  ];
+interface RawPadaDef {
+  code: string;
+  devta: string;
+  devtaHi: string;
+  quadrant: 'North' | 'East' | 'South' | 'West';
+  degreeRange: string;
+  isBeneficial: boolean;
+  characteristicsEn: string;
+  characteristicsHi: string;
+  effectEn: string;
+  effectHi: string;
+}
 
-  const idx = Math.floor(norm / 11.25) % 32;
-  const p = padas[idx];
+// 32-Pada MahaVastu Entrance Mandala indexed sequentially from 0° clockwise in 11.25° steps (0..31)
+const MAHAVASTU_32_PADAS: RawPadaDef[] = [
+  // 0: 0° - 11.25° (N5)
+  {
+    code: 'N5',
+    devta: 'Soma',
+    devtaHi: 'सोम',
+    quadrant: 'North',
+    degreeRange: '0.0° – 11.25°',
+    isBeneficial: false,
+    characteristicsEn: 'Lunar Water-Ether zone inclined toward spiritual contemplation over material drive.',
+    characteristicsHi: 'चंद्र तत्व से जुड़ा आध्यात्मिक झुकाव वाला पद, जो भौतिक महत्वाकांक्षा को धीमा करता है।',
+    effectEn: 'Loss / Imbalance: Can make residents overly detached or passive in commercial negotiations, slowing active business expansion.',
+    effectHi: 'हानि / असंतुलन: व्यापारिक निर्णयों में अत्यधिक विरक्ति या निष्क्रियता आ सकती है, जिससे आर्थिक विस्तार धीमा पड़ता है।'
+  },
+  // 1: 11.25° - 22.5° (N6)
+  {
+    code: 'N6',
+    devta: 'Bhujag',
+    devtaHi: 'भुजग',
+    quadrant: 'North',
+    degreeRange: '11.25° – 22.5°',
+    isBeneficial: false,
+    characteristicsEn: 'Serpentine subtle-energy zone associated with guarded communication and hesitation.',
+    characteristicsHi: 'गोपनीय व संकोची ऊर्जा वाला पद, जो व्यवहार में संदेह उत्पन्न कर सकता है।',
+    effectEn: 'Loss / Imbalance: May cause misunderstandings, mistrust with partners or relatives, and hesitation in seizing new opportunities.',
+    effectHi: 'हानि / असंतुलन: साझेदारों या परिवारजनों में गलतफहमी, अविश्वास और नए अवसरों में झिझक उत्पन्न हो सकती है।'
+  },
+  // 2: 22.5° - 33.75° (N7)
+  {
+    code: 'N7',
+    devta: 'Aditi',
+    devtaHi: 'अदिति',
+    quadrant: 'North',
+    degreeRange: '22.5° – 33.75°',
+    isBeneficial: false,
+    characteristicsEn: 'Nurturing but tradition-bound North-East border gateway with sensitive social boundaries.',
+    characteristicsHi: 'ईशान सीमा का संवेदनशील पद, जो पारंपरिक सोच और सामाजिक सीमाओं से जुड़ा है।',
+    effectEn: 'Loss / Imbalance: Can create friction in family traditions, delayed marriage alliances, or emotional stress among women in the household.',
+    effectHi: 'हानि / असंतुलन: पारिवारिक मान्यताओं में टकराव, विवाह संबंधी विलंब या घर की महिलाओं में मानसिक तनाव दे सकता है।'
+  },
+  // 3: 33.75° - 45° (N8)
+  {
+    code: 'N8',
+    devta: 'Diti',
+    devtaHi: 'दिति',
+    quadrant: 'North',
+    degreeRange: '33.75° – 45.0°',
+    isBeneficial: false,
+    characteristicsEn: 'North-East corner boundary threshold linked with excessive outward expenditure.',
+    characteristicsHi: 'ईशान कोने का अंतिम पद, जो अत्यधिक बाहरी व्यय से जुड़ा है।',
+    effectEn: 'Loss / Imbalance: Triggers steady financial outflow, restlessness, and difficulty retaining accumulated savings.',
+    effectHi: 'हानि / असंतुलन: संचित धन के रुकने में कठिनाई, अनावश्यक खर्च और मानसिक अस्थिरता का कारण बनता है।'
+  },
+  // 4: 45° - 56.25° (E1)
+  {
+    code: 'E1',
+    devta: 'Shikhi',
+    devtaHi: 'शिखी',
+    quadrant: 'East',
+    degreeRange: '45.0° – 56.25°',
+    isBeneficial: false,
+    characteristicsEn: 'Sharp Agni-spark threshold at the North-East / East junction.',
+    characteristicsHi: 'ईशान-पूर्व संधि का तीव्र अग्नि-स्फुलिंग पद।',
+    effectEn: 'Loss / Imbalance: Increases risk of sudden financial setbacks, fire/electrical mishaps, and abrupt disputes.',
+    effectHi: 'हानि / असंतुलन: अचानक आर्थिक नुकसान, विद्युत/अग्नि संबंधी जोखिम और आकस्मिक विवाद बढ़ा सकता है।'
+  },
+  // 5: 56.25° - 67.5° (E2)
+  {
+    code: 'E2',
+    devta: 'Parjanya',
+    devtaHi: 'पर्जन्य',
+    quadrant: 'East',
+    degreeRange: '56.25° – 67.5°',
+    isBeneficial: false,
+    characteristicsEn: 'Rain-cloud dispersal zone tending toward scattered effort and wasteful spending.',
+    characteristicsHi: 'बिखरी हुई ऊर्जा और व्यर्थ व्यय को प्रेरित करने वाला पद।',
+    effectEn: 'Loss / Imbalance: Causes unproductive expenses, scattered focus, and lack of tangible return on hard work.',
+    effectHi: 'हानि / असंतुलन: मेहनत के अनुरूप परिणाम न मिलना, धन का अपव्यय और एकाग्रता में कमी लाता है।'
+  },
+  // 6: 67.5° - 78.75° (E3) — AUSPICIOUS
+  {
+    code: 'E3',
+    devta: 'Jayant',
+    devtaHi: 'जयंत',
+    quadrant: 'East',
+    degreeRange: '67.5° – 78.75°',
+    isBeneficial: true,
+    characteristicsEn: 'Victorious Solar-Air gateway (MahaVastu Golden East Entrance) governing triumph and connectivity.',
+    characteristicsHi: 'विजय, यश और सकारात्मक सामाजिक संपर्क देने वाला अत्यंत शुभ पूर्व प्रवेश पद।',
+    effectEn: 'Benefit: Attracts consistent career victories, strong social networking, recognition, and smooth financial inflows.',
+    effectHi: 'लाभ: कार्यों में निरंतर विजय, उच्च सामाजिक सम्मान, नए लाभकारी संपर्क और धन आगमन प्रदान करता है।'
+  },
+  // 7: 78.75° - 90° (E4) — AUSPICIOUS
+  {
+    code: 'E4',
+    devta: 'Mahendra',
+    devtaHi: 'महेन्द्र',
+    quadrant: 'East',
+    degreeRange: '78.75° – 90.0°',
+    isBeneficial: true,
+    characteristicsEn: 'Sovereign Indra/Mahendra portal symbolizing executive command, authority, and high patronage.',
+    characteristicsHi: 'नेतृत्व, राजसत्ता, उच्च पद और सरकारी/प्रशासनिक सहयोग का सर्वश्रेष्ठ पूर्व पद।',
+    effectEn: 'Benefit: Grants leadership authority, favorable government/corporate connections, promotions, and lasting prosperity.',
+    effectHi: 'लाभ: नेतृत्व क्षमता, सरकारी/कॉर्पोरेट कार्यों में सफलता, पदोन्नति और स्थायी समृद्धि दिलाता है।'
+  },
+  // 8: 90° - 101.25° (E5)
+  {
+    code: 'E5',
+    devta: 'Surya',
+    devtaHi: 'सूर्य',
+    quadrant: 'East',
+    degreeRange: '90.0° – 101.25°',
+    isBeneficial: false,
+    characteristicsEn: 'Intense mid-East solar heat zone producing impatience and rigid temperament.',
+    characteristicsHi: 'तीव्र सौर ऊर्जा का पद, जो स्वभाव में उग्रता और अधीरता ला सकता है।',
+    effectEn: 'Loss / Imbalance: Generates short temper, ego clashes within family or staff, and unnecessary friction.',
+    effectHi: 'हानि / असंतुलन: क्रोध, अहंकार के कारण रिश्तों व कार्यस्थल पर टकराव और तनाव उत्पन्न कर सकता है।'
+  },
+  // 9: 101.25° - 112.5° (E6)
+  {
+    code: 'E6',
+    devta: 'Satya',
+    devtaHi: 'सत्य',
+    quadrant: 'East',
+    degreeRange: '101.25° – 112.5°',
+    isBeneficial: false,
+    characteristicsEn: 'Strict integrity zone where commitments often feel burdensome or unrewarded.',
+    characteristicsHi: 'कठोर सत्यनिष्ठा वाला पद, जहाँ किए गए वादों का बोझ और श्रेय की कमी महसूस होती है।',
+    effectEn: 'Loss / Imbalance: Leads to broken promises from others, lack of appreciation, and feeling burdened by obligations.',
+    effectHi: 'हानि / असंतुलन: दूसरों से किए वादों का पूरा न होना, मेहनत का उचित श्रेय न मिलना और मानसिक बोझ।'
+  },
+  // 10: 112.5° - 123.75° (E7)
+  {
+    code: 'E7',
+    devta: 'Bhrisha',
+    devtaHi: 'भृश',
+    quadrant: 'East',
+    degreeRange: '112.5° – 123.75°',
+    isBeneficial: false,
+    characteristicsEn: 'Excessive churning and agitation zone near East-South-East.',
+    characteristicsHi: 'पूर्व-आग्नेय क्षेत्र का अत्यधिक मंथन व अशांति देने वाला पद।',
+    effectEn: 'Loss / Imbalance: Creates chronic mental agitation, aggressive behavior, and recurring interpersonal conflicts.',
+    effectHi: 'हानि / असंतुलन: निरंतर मानसिक बेचैनी, आक्रामक व्यवहार और घर-परिवार में बार-बार कलह पैदा करता है।'
+  },
+  // 11: 123.75° - 135° (E8)
+  {
+    code: 'E8',
+    devta: 'Antariksha',
+    devtaHi: 'अंतरिक्ष',
+    quadrant: 'East',
+    degreeRange: '123.75° – 135.0°',
+    isBeneficial: false,
+    characteristicsEn: 'South-East corner threshold linked with financial leakage and security vulnerability.',
+    characteristicsHi: 'आग्नेय संधि का पद, जो आर्थिक रिसाव और असुरक्षा से जुड़ा है।',
+    effectEn: 'Loss / Imbalance: Causes theft/loss risk, unexpected medical or legal expenses, and blocked cash flow.',
+    effectHi: 'हानि / असंतुलन: चोरी या नुकसान का भय, अप्रत्याशित खर्च और नकदी प्रवाह में रुकावट लाता है।'
+  },
+  // 12: 135° - 146.25° (S1)
+  {
+    code: 'S1',
+    devta: 'Anil',
+    devtaHi: 'अनिल',
+    quadrant: 'South',
+    degreeRange: '135.0° – 146.25°',
+    isBeneficial: false,
+    characteristicsEn: 'Wind-Fire South-East border zone affecting male heirs and career momentum.',
+    characteristicsHi: 'आग्नेय-दक्षिण संधि का वायु-अग्नि पद, जो स्थिरता को प्रभावित करता है।',
+    effectEn: 'Loss / Imbalance: Can hinder growth of children/male members and create instability in business finances.',
+    effectHi: 'हानि / असंतुलन: संतान की प्रगति में बाधा और व्यापारिक पूंजी में अस्थिरता उत्पन्न कर सकता है।'
+  },
+  // 13: 146.25° - 157.5° (S2)
+  {
+    code: 'S2',
+    devta: 'Pusha',
+    devtaHi: 'पूषा',
+    quadrant: 'South',
+    degreeRange: '146.25° – 157.5°',
+    isBeneficial: false,
+    characteristicsEn: 'Subordinate service-oriented South-East portal limiting independent expansion.',
+    characteristicsHi: 'अधीनस्थ कार्यप्रवृत्ति का पद, जो स्वतंत्र व्यापारिक उन्नति को सीमित करता है।',
+    effectEn: 'Loss / Imbalance: Keeps occupants stuck in subordinate roles or stagnation with slow financial rewards.',
+    effectHi: 'हानि / असंतुलन: स्वतंत्र नेतृत्व में कठिनाई और नौकरी या व्यवसाय में धीमी प्रगति देता है।'
+  },
+  // 14: 157.5° - 168.75° (S3) — AUSPICIOUS
+  {
+    code: 'S3',
+    devta: 'Vitatha',
+    devtaHi: 'वितथ',
+    quadrant: 'South',
+    degreeRange: '157.5° – 168.75°',
+    isBeneficial: true,
+    characteristicsEn: 'Auspicious South gateway governing steady commercial cash flow and material accomplishment.',
+    characteristicsHi: 'दक्षिण दिशा का अत्यंत शुभ पद, जो निरंतर नकदी प्रवाह और कार्य सिद्धि प्रदान करता है।',
+    effectEn: 'Benefit: Generates robust financial gains, smooth business liquidity, and decisive success in ventures.',
+    effectHi: 'लाभ: व्यापार में उत्तम धन लाभ, सुचारु कैश-फ्लो और महत्वपूर्ण लक्ष्यों की शीघ्र प्राप्ति कराता है।'
+  },
+  // 15: 168.75° - 180° (S4) — AUSPICIOUS
+  {
+    code: 'S4',
+    devta: 'Grihakshat',
+    devtaHi: 'गृहक्षत',
+    quadrant: 'South',
+    degreeRange: '168.75° – 180.0°',
+    isBeneficial: true,
+    characteristicsEn: 'Premier MahaVastu South portal representing family stability, prosperity, and fearless strength.',
+    characteristicsHi: 'दक्षिण का सर्वश्रेष्ठ मुख्य द्वार पद, जो गृह-स्थिरता, यश और समृद्धि का कारक है।',
+    effectEn: 'Benefit: Brings immense prosperity, disciplined growth, strong reputation, and protective household stability.',
+    effectHi: 'लाभ: अपार सुख-समृद्धि, पारिवारिक मजबूती, प्रतिष्ठा और जीवन में स्थायी उन्नति प्रदान करता है।'
+  },
+  // 16: 180° - 191.25° (S5)
+  {
+    code: 'S5',
+    devta: 'Yama',
+    devtaHi: 'यम',
+    quadrant: 'South',
+    degreeRange: '180.0° – 191.25°',
+    isBeneficial: false,
+    characteristicsEn: 'Heavy restraint and debt-triggering South threshold.',
+    characteristicsHi: 'दक्षिण का बंधन व ऋण-भार बढ़ाने वाला पद।',
+    effectEn: 'Loss / Imbalance: Leads to mounting debts, legal delays, financial blockages, and mental heaviness.',
+    effectHi: 'हानि / असंतुलन: ऋण (कर्ज) बढ़ने, कानूनी अड़चनें आने और कार्यों में भारी विलंब की संभावना रहती है।'
+  },
+  // 17: 191.25° - 202.5° (S6)
+  {
+    code: 'S6',
+    devta: 'Gandharva',
+    devtaHi: 'गंधर्व',
+    quadrant: 'South',
+    degreeRange: '191.25° – 202.5°',
+    isBeneficial: false,
+    characteristicsEn: 'Restless South-South-West zone linked with unfulfilled desires and financial drain.',
+    characteristicsHi: 'दक्षिण-नैऋत्य का अस्थिर पद, जो व्यर्थ खर्च और असंतोष देता है।',
+    effectEn: 'Loss / Imbalance: Triggers overspending, poverty consciousness, and chronic dissatisfaction despite effort.',
+    effectHi: 'हानि / असंतुलन: अत्यधिक खर्च, आर्थिक दबाव और निरंतर प्रयास के बाद भी असंतोष बना रहता है।'
+  },
+  // 18: 202.5° - 213.75° (S7)
+  {
+    code: 'S7',
+    devta: 'Bhringraj',
+    devtaHi: 'भृंगराज',
+    quadrant: 'South',
+    degreeRange: '202.5° – 213.75°',
+    isBeneficial: false,
+    characteristicsEn: 'Energy-depleting South-West disposal-adjacent gateway.',
+    characteristicsHi: 'विसर्जन क्षेत्र के निकट स्थित ऊर्जा-क्षय करने वाला पद।',
+    effectEn: 'Loss / Imbalance: Saps willpower and vitality, causing wasted efforts, stalled projects, and lack of focus.',
+    effectHi: 'हानि / असंतुलन: जीवन ऊर्जा व उत्साह में कमी, प्रयासों का व्यर्थ जाना और कार्यों का अटकना।'
+  },
+  // 19: 213.75° - 225° (S8)
+  {
+    code: 'S8',
+    devta: 'Mriga (Rog)',
+    devtaHi: 'मृग (रोग)',
+    quadrant: 'South',
+    degreeRange: '213.75° – 225.0°',
+    isBeneficial: false,
+    characteristicsEn: 'South-West corner boundary portal associated with disconnection and vulnerability.',
+    characteristicsHi: 'दक्षिण-नैऋत्य कोने का अंतिम पद, जो स्वास्थ्य और सामाजिक जुड़ाव को कमजोर करता है।',
+    effectEn: 'Loss / Imbalance: Causes isolation from support networks, chronic health fatigue, and financial instability.',
+    effectHi: 'हानि / असंतुलन: स्वास्थ्य संबंधी कमजोरी, सहयोग की कमी और आर्थिक अस्थिरता उत्पन्न कर सकता है।'
+  },
+  // 20: 225° - 236.25° (W1)
+  {
+    code: 'W1',
+    devta: 'Pitri',
+    devtaHi: 'पितृ',
+    quadrant: 'West',
+    degreeRange: '225.0° – 236.25°',
+    isBeneficial: false,
+    characteristicsEn: 'Heavy South-West Earth corner gateway destabilizing foundational security.',
+    characteristicsHi: 'नैऋत्य कोने का भारी पद, जो जीवन की आधारशिला को अस्थिर करता है।',
+    effectEn: 'Loss / Imbalance: Brings financial setbacks, relationship strain, and shortened stability of wealth/assets.',
+    effectHi: 'हानि / असंतुलन: आर्थिक अस्थिरता, पारिवारिक संबंधों में तनाव और संपत्ति की सुरक्षा में कमी।'
+  },
+  // 21: 236.25° - 247.5° (W2)
+  {
+    code: 'W2',
+    devta: 'Dauwarik',
+    devtaHi: 'दौवारिक',
+    quadrant: 'West',
+    degreeRange: '236.25° – 247.5°',
+    isBeneficial: false,
+    characteristicsEn: 'Unsettled West-South-West gateway affecting career consistency and inner security.',
+    characteristicsHi: 'पश्चिम-दक्षिण-पश्चिम का अस्थिर पद, जो करियर और मानसिक सुरक्षा को प्रभावित करता है।',
+    effectEn: 'Loss / Imbalance: Causes career insecurity, frequent job/business shifts, and anxiety over future outcomes.',
+    effectHi: 'हानि / असंतुलन: करियर में अस्थिरता, बार-बार बदलाव की स्थिति और भविष्य को लेकर अनावश्यक चिंता।'
+  },
+  // 22: 247.5° - 258.75° (W3) — AUSPICIOUS
+  {
+    code: 'W3',
+    devta: 'Sugriva',
+    devtaHi: 'सुग्रीव',
+    quadrant: 'West',
+    degreeRange: '247.5° – 258.75°',
+    isBeneficial: true,
+    characteristicsEn: 'Auspicious West gateway governing wealth multiplication, education, and strategic alliances.',
+    characteristicsHi: 'पश्चिम दिशा का अत्यंत शुभ पद, जो धन संचय, विद्या और उत्तम सहयोग बढ़ाता है।',
+    effectEn: 'Benefit: Multiplies profits, strengthens savings, and attracts reliable allies and business prosperity.',
+    effectHi: 'लाभ: व्यापारिक लाभ में वृद्धि, मजबूत बचत, शिक्षा में उन्नति और विश्वसनीय सहयोगियों का साथ मिलता है।'
+  },
+  // 23: 258.75° - 270° (W4) — AUSPICIOUS
+  {
+    code: 'W4',
+    devta: 'Pushpadanta',
+    devtaHi: 'पुष्पदंत',
+    quadrant: 'West',
+    degreeRange: '258.75° – 270.0°',
+    isBeneficial: true,
+    characteristicsEn: 'Golden West MahaVastu entrance symbolizing manifestation of gains and wish fulfillment.',
+    characteristicsHi: 'पश्चिम का सर्वश्रेष्ठ मुख्य द्वार पद, जो मनोकामना पूर्ति और प्रचुर धन लाभ देता है।',
+    effectEn: 'Benefit: Ensures steady financial abundance, fulfillment of major ambitions, and enduring family harmony.',
+    effectHi: 'लाभ: सभी महत्वाकांक्षाओं की पूर्ति, निरंतर आर्थिक समृद्धि और परिवार में सुख-शांति देता है।'
+  },
+  // 24: 270° - 281.25° (W5)
+  {
+    code: 'W5',
+    devta: 'Varuna',
+    devtaHi: 'वरुण',
+    quadrant: 'West',
+    degreeRange: '270.0° – 281.25°',
+    isBeneficial: false,
+    characteristicsEn: 'Over-analytical mid-West boundary portal causing perfectionism and missed timelines.',
+    characteristicsHi: 'अत्यधिक विश्लेषण और संदेह उत्पन्न करने वाला मध्य-पश्चिम पद।',
+    effectEn: 'Loss / Imbalance: Leads to overthinking, rigid perfectionism, and delays in executing profitable decisions.',
+    effectHi: 'हानि / असंतुलन: अत्यधिक सोच-विचार और कठोरता के कारण लाभकारी निर्णयों में देरी होती है।'
+  },
+  // 25: 281.25° - 292.5° (W6)
+  {
+    code: 'W6',
+    devta: 'Asura',
+    devtaHi: 'असुर',
+    quadrant: 'West',
+    degreeRange: '281.25° – 292.5°',
+    isBeneficial: false,
+    characteristicsEn: 'Depressive West-North-West zone linked with emotional heaviness and unfulfilled expectations.',
+    characteristicsHi: 'पश्चिम-वायव्य का निराशा व मानसिक दबाव देने वाला पद।',
+    effectEn: 'Loss / Imbalance: Can cause mental stress, disappointment in relationships, and slow recovery from setbacks.',
+    effectHi: 'हानि / असंतुलन: मानसिक तनाव, अपेक्षाओं के टूटने से निराशा और कार्यों में रुकावट आती है।'
+  },
+  // 26: 292.5° - 303.75° (W7)
+  {
+    code: 'W7',
+    devta: 'Shosha',
+    devtaHi: 'शोष',
+    quadrant: 'West',
+    degreeRange: '292.5° – 303.75°',
+    isBeneficial: false,
+    characteristicsEn: 'Draining dry-air zone that erodes enthusiasm, confidence, and financial reserves.',
+    characteristicsHi: 'उत्साह, आत्मविश्वास और संसाधनों को सुखाने वाला वायव्य-पश्चिम पद।',
+    effectEn: 'Loss / Imbalance: Triggers loss of motivation, addictive or escapist habits, and gradual depletion of savings.',
+    effectHi: 'हानि / असंतुलन: उत्साह की कमी, नकारात्मक आदतें और संचित धन के क्षय का कारण बन सकता है।'
+  },
+  // 27: 303.75° - 315° (W8)
+  {
+    code: 'W8',
+    devta: 'Papayakshma',
+    devtaHi: 'पापयक्ष्मा',
+    quadrant: 'West',
+    degreeRange: '303.75° – 315.0°',
+    isBeneficial: false,
+    characteristicsEn: 'North-West corner junction portal linked with chronic weakness and legal/health vulnerability.',
+    characteristicsHi: 'वायव्य संधि का पद, जो स्वास्थ्य और विवाद संबंधी संवेदनशीलता लाता है।',
+    effectEn: 'Loss / Imbalance: Increases susceptibility to recurring ailments, disputes, and financial strain.',
+    effectHi: 'हानि / असंतुलन: बार-बार स्वास्थ्य समस्याएं, अनावश्यक विवाद और आर्थिक दबाव बढ़ सकता है।'
+  },
+  // 28: 315° - 326.25° (N1)
+  {
+    code: 'N1',
+    devta: 'Roga',
+    devtaHi: 'रोग',
+    quadrant: 'North',
+    degreeRange: '315.0° – 326.25°',
+    isBeneficial: false,
+    characteristicsEn: 'North-West-North junction threshold affecting immunity and emotional resilience.',
+    characteristicsHi: 'उत्तर-वायव्य सीमा का पद, जो रोग-प्रतिरोधक क्षमता और मानसिक शांति को प्रभावित करता है।',
+    effectEn: 'Loss / Imbalance: May bring recurring health vulnerabilities, mental anxiety, or hostility from rivals.',
+    effectHi: 'हानि / असंतुलन: स्वास्थ्य संबंधी अस्थिरता, मानसिक चिंता और विरोधियों से परेशानी आ सकती है।'
+  },
+  // 29: 326.25° - 337.5° (N2)
+  {
+    code: 'N2',
+    devta: 'Naga',
+    devtaHi: 'नाग',
+    quadrant: 'North',
+    degreeRange: '326.25° – 337.5°',
+    isBeneficial: false,
+    characteristicsEn: 'Insecure North-North-West zone prone to jealousy and unstable relationships.',
+    characteristicsHi: 'असुरक्षा, ईर्ष्या और संबंधों में अस्थिरता देने वाला उत्तर-वायव्य पद।',
+    effectEn: 'Loss / Imbalance: Causes fear of competition, hidden rivalry, and lack of trust among associates.',
+    effectHi: 'हानि / असंतुलन: प्रतिस्पर्धा का भय, गुप्त शत्रुता और सहयोगियों के बीच विश्वास की कमी।'
+  },
+  // 30: 337.5° - 348.75° (N3) — AUSPICIOUS
+  {
+    code: 'N3',
+    devta: 'Mukhya',
+    devtaHi: 'मुख्य',
+    quadrant: 'North',
+    degreeRange: '337.5° – 348.75°',
+    isBeneficial: true,
+    characteristicsEn: 'Auspicious North gateway (Kuber Axis) governing career breakthroughs, wisdom, and wealth.',
+    characteristicsHi: 'उत्तर दिशा का अत्यंत शुभ मुख्य पद, जो करियर में प्रगति, बुद्धि और धन आगमन देता है।',
+    effectEn: 'Benefit: Brings continuous career opportunities, strong financial inflow, and auspicious growth for the family.',
+    effectHi: 'लाभ: करियर व व्यवसाय में नए अवसर, निरंतर धन लाभ और परिवार में सुख-समृद्धि लाता है।'
+  },
+  // 31: 348.75° - 360° (N4) — AUSPICIOUS
+  {
+    code: 'N4',
+    devta: 'Bhallat',
+    devtaHi: 'भल्लाट',
+    quadrant: 'North',
+    degreeRange: '348.75° – 360.0°',
+    isBeneficial: true,
+    characteristicsEn: 'Most auspicious North MahaVastu entrance symbolizing abundance, Kubera blessings, and inherited wealth.',
+    characteristicsHi: 'उत्तर का सर्वश्रेष्ठ मुख्य द्वार पद, जो प्रचुर धन, कुबेर कृपा और उच्च समृद्धि का कारक है।',
+    effectEn: 'Benefit: Delivers abundant financial prosperity, rapid business expansion, and enduring family good fortune.',
+    effectHi: 'लाभ: अपार आर्थिक समृद्धि, तीव्र व्यापारिक उन्नति और दीर्घकालिक सौभाग्य प्रदान करता है।'
+  }
+];
+
+function toPadaInfo(p: RawPadaDef): PadaInfo {
   return {
     code: p.code,
     devtaName: p.devta,
-    status: p.status,
-    effectEn: p.en,
-    effectHi: p.hi
+    devtaNameHi: p.devtaHi,
+    quadrant: p.quadrant,
+    degreeRange: p.degreeRange,
+    isBeneficial: p.isBeneficial,
+    status: p.isBeneficial ? 'balanced' : 'defect',
+    characteristicsEn: p.characteristicsEn,
+    characteristicsHi: p.characteristicsHi,
+    effectEn: p.effectEn,
+    effectHi: p.effectHi
   };
+}
+
+export function get32EntrancePada(deg: number): PadaInfo {
+  const norm = ((deg % 360) + 360) % 360;
+  const idx = Math.floor(norm / 11.25) % 32;
+  return toPadaInfo(MAHAVASTU_32_PADAS[idx]);
+}
+
+/**
+ * Detects every Pada (1, 2, or 3 consecutive Padas) spanned by a Main Entrance door.
+ */
+export function getTouchedEntrancePadas(centerDeg: number, spanPadas: 1 | 2 | 3 = 1): PadaInfo[] {
+  const norm = ((centerDeg % 360) + 360) % 360;
+  const idx = Math.floor(norm / 11.25) % 32;
+
+  if (spanPadas === 1) {
+    return [toPadaInfo(MAHAVASTU_32_PADAS[idx])];
+  }
+
+  if (spanPadas === 2) {
+    const offsetInPada = norm - idx * 11.25;
+    const secondIdx = offsetInPada < 5.625 ? (idx + 31) % 32 : (idx + 1) % 32;
+    const ordered = offsetInPada < 5.625 ? [secondIdx, idx] : [idx, secondIdx];
+    return ordered.map((i) => toPadaInfo(MAHAVASTU_32_PADAS[i]));
+  }
+
+  // spanPadas === 3
+  return [(idx + 31) % 32, idx, (idx + 1) % 32].map((i) => toPadaInfo(MAHAVASTU_32_PADAS[i]));
 }
 
 export const ALL_TAG_ITEMS: TagItemMeta[] = [
@@ -1525,6 +1960,8 @@ export interface EvaluatedItem {
   status: 'balanced' | 'needs_attention' | 'defect';
   scoreContribution: number;
   padaInfo?: PadaInfo;
+  touchedPadas?: PadaInfo[];
+  entranceSpanPadas?: 1 | 2 | 3;
   panchtatvaConflictEn: string;
   panchtatvaConflictHi: string;
   colorBalancingEn: string;
@@ -1607,7 +2044,11 @@ function getCuratedVastuArticle(
   };
 }
 
-export function evaluateTagItem(id: TagItemId, degrees: number): EvaluatedItem {
+export function evaluateTagItem(
+  id: TagItemId,
+  degrees: number,
+  entranceSpanPadas: 1 | 2 | 3 = 1
+): EvaluatedItem {
   const meta = ALL_TAG_ITEMS.find((item) => item.id === id) || ALL_TAG_ITEMS[0];
   const dir = get16Direction(degrees);
   const code = dir.code;
@@ -1615,18 +2056,40 @@ export function evaluateTagItem(id: TagItemId, degrees: number): EvaluatedItem {
   let status: 'balanced' | 'needs_attention' | 'defect' = 'needs_attention';
   let score = 7;
   let padaInfo: PadaInfo | undefined;
+  let touchedPadas: PadaInfo[] | undefined;
   let diagnosticEn = '';
   let diagnosticHi = '';
   let remediesEn: string[] = [];
   let remediesHi: string[] = [];
 
-  // Special handling for 32-Pada Entrances
-  if ((meta as any).isEntrance || id === 'entrance' || id === 'office_entrance') {
+  // Special handling for 32-Pada Entrances (supports 1, 2, or 3 Pada spans)
+  const isEntranceItem = Boolean(
+    (meta as any).isEntrance ||
+      id === 'entrance' ||
+      id === 'office_entrance' ||
+      id.includes('entrance') ||
+      id.includes('gate')
+  );
+  if (isEntranceItem) {
     padaInfo = get32EntrancePada(degrees);
-    status = padaInfo.status;
-    score = status === 'balanced' ? 10 : status === 'needs_attention' ? 7 : 4;
-    diagnosticEn = `${meta.nameEn} opens at ${Math.round(degrees)}° (${dir.nameEn} • ${padaInfo.code} - ${padaInfo.devtaName} Pada). ${padaInfo.effectEn}`;
-    diagnosticHi = `${meta.nameHi} ${Math.round(degrees)}° (${dir.nameHi} • ${padaInfo.code} - ${padaInfo.devtaName} पद) में है। ${padaInfo.effectHi}`;
+    touchedPadas = getTouchedEntrancePadas(degrees, entranceSpanPadas);
+    const beneficialCount = touchedPadas.filter((p) => p.isBeneficial).length;
+
+    if (beneficialCount === touchedPadas.length) {
+      status = 'balanced';
+      score = 10;
+    } else if (beneficialCount > 0) {
+      status = 'needs_attention';
+      score = 7;
+    } else {
+      status = 'defect';
+      score = 4;
+    }
+
+    const padaSummaryEn = touchedPadas.map((p) => `${p.code} (${p.devtaName})`).join(', ');
+    const padaSummaryHi = touchedPadas.map((p) => `${p.code} (${p.devtaNameHi})`).join(', ');
+    diagnosticEn = `${meta.nameEn} opens at ${Math.round(degrees)}° (${dir.nameEn} • Touched Padas: ${padaSummaryEn}). ${padaInfo.effectEn}`;
+    diagnosticHi = `${meta.nameHi} ${Math.round(degrees)}° (${dir.nameHi} • स्पर्शित पद: ${padaSummaryHi}) में है। ${padaInfo.effectHi}`;
     remediesEn = status === 'balanced' ? meta.idealTipsEn : meta.remedyBaseEn;
     remediesHi = status === 'balanced' ? meta.idealTipsHi : meta.remedyBaseHi;
   } else {
@@ -1690,6 +2153,8 @@ export function evaluateTagItem(id: TagItemId, degrees: number): EvaluatedItem {
     status,
     scoreContribution: score,
     padaInfo,
+    touchedPadas,
+    entranceSpanPadas: isEntranceItem ? entranceSpanPadas : undefined,
     panchtatvaConflictEn,
     panchtatvaConflictHi,
     colorBalancingEn,
@@ -1718,6 +2183,7 @@ export interface ExpertAdviceSummary {
 
 export interface ComprehensiveReportResult {
   reportId: string;
+  clientName?: string;
   mode: VastuPropertyMode;
   overallScore: number;
   gradeEn: string;
@@ -1727,6 +2193,7 @@ export interface ComprehensiveReportResult {
   balancedItems: EvaluatedItem[];
   attentionItems: EvaluatedItem[];
   defectItems: EvaluatedItem[];
+  entranceEvaluations: EvaluatedItem[];
   expertAdvice: ExpertAdviceSummary;
   floorPlanImageUrl?: string;
   totalTagged: number;
@@ -1821,7 +2288,9 @@ export function generateComprehensiveVastuReport(
   taggedRecord: Partial<Record<TagItemId, number>>,
   mode: VastuPropertyMode = 'home',
   energyReadings: Partial<Record<TagItemId, ZoneEnergyReading>> = {},
-  floorPlanImageUrl?: string
+  floorPlanImageUrl?: string,
+  clientName?: string,
+  entranceSpanPadas: 1 | 2 | 3 = 1
 ): ComprehensiveReportResult {
   const combinedKeys = Array.from(
     new Set([...Object.keys(taggedRecord), ...Object.keys(energyReadings)])
@@ -1837,7 +2306,7 @@ export function generateComprehensiveVastuReport(
     const energy = energyReadings[id];
     const deg = taggedRecord[id] ?? energy?.degrees;
     if (deg !== undefined && deg !== null) {
-      const itemEval = evaluateTagItem(id, deg);
+      const itemEval = evaluateTagItem(id, deg, entranceSpanPadas);
       if (energy) {
         itemEval.energyReading = energy;
       }
@@ -1847,10 +2316,12 @@ export function generateComprehensiveVastuReport(
 
   const reportId = `VW-${mode.slice(0, 3).toUpperCase()}-${Math.floor(100000 + Math.random() * 900000)}`;
   const evaluatedAt = new Date().toISOString();
+  const cleanClientName = clientName?.trim() || undefined;
 
   if (evaluated.length === 0) {
     return {
       reportId,
+      clientName: cleanClientName,
       mode,
       overallScore: 70,
       gradeEn: 'Neutral Baseline',
@@ -1860,6 +2331,7 @@ export function generateComprehensiveVastuReport(
       balancedItems: [],
       attentionItems: [],
       defectItems: [],
+      entranceEvaluations: [],
       expertAdvice: {
         wellBalancedEn: [],
         wellBalancedHi: [],
@@ -1881,6 +2353,7 @@ export function generateComprehensiveVastuReport(
   const balancedItems = evaluated.filter((e) => e.status === 'balanced');
   const attentionItems = evaluated.filter((e) => e.status === 'needs_attention');
   const defectItems = evaluated.filter((e) => e.status === 'defect');
+  const entranceEvaluations = evaluated.filter((e) => Boolean(e.touchedPadas && e.touchedPadas.length > 0));
   const expertAdvice = buildExpertAdvice(balancedItems, attentionItems, defectItems);
 
   const catMeta = PROPERTY_CATEGORIES.find((c) => c.id === mode);
@@ -1911,6 +2384,7 @@ export function generateComprehensiveVastuReport(
 
   return {
     reportId,
+    clientName: cleanClientName,
     mode,
     overallScore,
     gradeEn,
@@ -1920,6 +2394,7 @@ export function generateComprehensiveVastuReport(
     balancedItems,
     attentionItems,
     defectItems,
+    entranceEvaluations,
     expertAdvice,
     floorPlanImageUrl,
     totalTagged: evaluated.length,

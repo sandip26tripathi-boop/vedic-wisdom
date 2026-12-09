@@ -158,3 +158,53 @@ section, [id] {
     scroll-margin-top: 96px;
   }
 }
+
+/* ============================================================================
+   PRINT & A4 MULTI-PAGE PAGINATION RULES (VastuVeda AI — Vedic Wisdom)
+   Prevents mid-card slicing across page breaks & keeps Sandalwood Cream theme.
+============================================================================ */
+@page {
+  size: A4 portrait;
+  margin: 15mm;
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    background: #FDFBF5 !important;
+    color: #3B2410 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  header,
+  footer,
+  nav,
+  aside,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  .print-avoid-break,
+  .vastu-report-card,
+  .vastu-pada-card,
+  .vastu-advisory-box,
+  table,
+  tr,
+  blockquote {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .vastu-section-heading,
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+}

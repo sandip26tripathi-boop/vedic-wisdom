@@ -225,8 +225,8 @@ export const DailyVastuTipCard: React.FC<DailyVastuTipCardProps> = ({ currentLan
               />
               <span className="text-[15px] leading-[1.5] text-stone-700 dark:text-[#3B2410]">
                 {isHi
-                  ? 'मैं वैदिक विज़डम (Sandeep K. Tripathi) से प्रतिदिन प्रातः व्हाट्सएप पर वास्तु टिप एवं शुभ दिन शुभकामनाएं प्राप्त करने की सहमति देता/देती हूं।'
-                  : 'I agree to receive daily morning Vastu tips & auspicious greetings on WhatsApp from Vedic Wisdom (Sandeep K. Tripathi).'}
+                  ? 'मैं वैदिक विज़डम (VastuVeda AI) से प्रतिदिन प्रातः व्हाट्सएप पर वास्तु टिप एवं शुभ दिन शुभकामनाएं प्राप्त करने की सहमति देता/देती हूं।'
+                  : 'I agree to receive daily morning Vastu tips & auspicious greetings on WhatsApp from VastuVeda AI — Vedic Wisdom.'}
               </span>
             </label>
 

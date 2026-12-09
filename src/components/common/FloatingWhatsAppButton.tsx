@@ -15,7 +15,7 @@ export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({
   const [showTooltip, setShowTooltip] = useState(false);
 
   const preFilledMsg = encodeURIComponent(
-    "Namaste Sandeep ji, I would like to inquire about a Home Vastu / Astro-Vastu consultation."
+    "Namaste Vedic Wisdom Specialist Desk, I would like to inquire about a Vastu consultation and report."
   );
   const waUrl = `https://wa.me/919039757766?text=${preFilledMsg}`;
 
@@ -41,8 +41,8 @@ export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({
           </div>
           <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-normal">
             {isHi 
-              ? "संदीप जी से अपने फ्लैट, मकान अथवा ऑफिस वास्तु पर त्वरित चर्चा करें।" 
-              : "Chat with Sandeep ji regarding property-specific Vastu or Kundli advisory."}
+              ? "Vedic Wisdom विशेषज्ञ डेस्क से अपने फ्लैट, मकान अथवा ऑफिस वास्तु पर त्वरित चर्चा करें।" 
+              : "Chat with Vedic Wisdom Specialist Desk regarding property-specific Vastu or report guidance."}
           </p>
         </div>
       )}
@@ -54,7 +54,7 @@ export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({
         rel="noopener noreferrer"
         onMouseEnter={() => setShowTooltip(true)}
         className="group relative flex items-center space-x-2 px-4 py-3 rounded-full bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white font-bold text-xs sm:text-sm shadow-xl shadow-emerald-900/30 border border-emerald-400/40 transition-all hover:scale-105 cursor-pointer focus:outline-none focus:ring-4 focus:ring-emerald-500/30"
-        aria-label="Chat on WhatsApp with Principal Consultant Sandeep K. Tripathi"
+        aria-label="Chat on WhatsApp with Vedic Wisdom Specialist Desk"
       >
         <span className="relative flex h-3 w-3">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>

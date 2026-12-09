@@ -217,9 +217,9 @@ export function getTodayVastuTip(date: Date = new Date()): ComputedDailyVastuTip
     ``,
     `✅ *Quick Action:* ${base.remedyActionEn}`,
     ``,
-    `— *Sandeep K. Tripathi*`,
-    `Vastu & Astrology Researcher & App Developer`,
-    `🌐 www.vedicwisdom.world`
+    `— *VastuVeda AI — Vedic Wisdom*`,
+    `WhatsApp Specialist Desk: +91 9039757766`,
+    `🌐 https://vedic-wisdom-coral.vercel.app`
   ].join('\n');
 
   const morningGreetingHi = [
@@ -233,9 +233,9 @@ export function getTodayVastuTip(date: Date = new Date()): ComputedDailyVastuTip
     ``,
     `✅ *आज का सरल उपाय:* ${base.remedyActionHi}`,
     ``,
-    `— *संदीप के. त्रिपाठी*`,
-    `वास्तु एवं ज्योतिष शोधकर्ता तथा ऐप डेवलपर`,
-    `🌐 www.vedicwisdom.world`
+    `— *VastuVeda AI — वैदिक विज़डम*`,
+    `वास्तु विशेषज्ञ डेस्क: +91 9039757766`,
+    `🌐 https://vedic-wisdom-coral.vercel.app`
   ].join('\n');
 
   return {

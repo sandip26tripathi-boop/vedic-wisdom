@@ -119,8 +119,8 @@ export const ReportViewer: React.FC<ReportViewerProps> = ({
   };
 
   const handleShareWhatsApp = () => {
-    const text = `Namaste Sandeep Ji, I have generated my Vedic Wisdom AI Astro-Vastu Report (ID: ${reportId}) for ${fullName}. Please schedule my 1-on-1 verification call.`;
-    window.open(`https://wa.me/919009448601?text=${encodeURIComponent(text)}`, '_blank');
+    const text = `Namaste Vedic Wisdom Specialist Desk, I have generated my VastuVeda AI Report (ID: ${reportId}) Prepared For ${fullName}.`;
+    window.open(`https://wa.me/919039757766?text=${encodeURIComponent(text)}`, '_blank');
   };
 
   return (
@@ -142,7 +142,7 @@ export const ReportViewer: React.FC<ReportViewerProps> = ({
             className="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-all cursor-pointer"
           >
             <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Consult Sandeep Tripathi</span>
+            <span>Consult Vedic Wisdom Desk</span>
           </button>
 
           <button
@@ -177,13 +177,13 @@ export const ReportViewer: React.FC<ReportViewerProps> = ({
             </div>
             <div>
               <span className="font-cinzel text-2xl font-black tracking-widest text-slate-900 dark:text-white flex items-center gap-1.5">
-                VEDIC <span className="gold-gradient-text">WISDOM</span>
+                VASTUVEDA <span className="gold-gradient-text">AI</span>
               </span>
               <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                178 Maple High Street, Bhopal, MP, India • ask.vedicwisdom@gmail.com
+                Powered by Vedic Wisdom • ask.vedicwisdom@gmail.com • WhatsApp: +91 9039757766
               </p>
-              <p className="text-[10px] text-[#B45309] dark:text-[#F3E5AB] font-semibold mt-0.5">
-                Under Research Oversight of Sandeep K. Tripathi & Ravindra Pathak
+              <p className="text-[11px] text-[#B45309] dark:text-[#F3E5AB] font-extrabold mt-0.5">
+                Prepared For: {fullName}
               </p>
             </div>
           </div>
@@ -391,63 +391,25 @@ export const ReportViewer: React.FC<ReportViewerProps> = ({
         </div>
 
         {/* ========================================================================= */}
-        {/* SECTION 4: TAILORED PRACTICAL REMEDIES */}
+        {/* SECTION 4: IMPORTANT ADVISORY NOTE (ENERGIZED SAMAGRI) */}
         {/* ========================================================================= */}
-        <div className="space-y-4">
-          <div className="flex items-center space-x-2 border-b border-[#D4AF37]/25 pb-2">
-            <Layers className="w-4 h-4 text-[#D4AF37]" />
-            <h4 className="font-cinzel text-base font-bold text-slate-900 dark:text-white tracking-wide uppercase">
-              Section 4: Tailored Practical Remedies (Complete Non-Demolition)
-            </h4>
+        <div className="vastu-advisory-box print-avoid-break p-5 rounded-2xl bg-gradient-to-br from-[#FAF0D7] via-[#F3E3C3] to-[#EFE0C2] border-2 border-[#B88628] text-[#4A2E16] space-y-2.5">
+          <div className="flex items-center space-x-2 font-bold text-sm">
+            <ShieldCheck className="w-5 h-5 text-[#B88628]" />
+            <span>Important Advisory Note (महत्वपूर्ण निर्देश)</span>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            {/* Non-Demolition Spatial Remedies */}
-            <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
-              <span className="font-bold text-[#B45309] dark:text-[#F3E5AB] uppercase tracking-wider text-[11px] block">
-                0% Zero-Tear-down Spatial Corrections
-              </span>
-              <div className="space-y-2">
-                {report.tailoredRemedies?.nonDemolitionSpatial?.map((nd: any, idx: number) => (
-                  <div key={idx} className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-0.5">
-                    <span className="font-bold text-slate-900 dark:text-white block">{nd.item}</span>
-                    <p className="text-slate-600 dark:text-slate-300 text-[11px]"><strong>Placement:</strong> {nd.placement}</p>
-                    <p className="text-emerald-600 dark:text-emerald-400 text-[11px]"><strong>Mechanism:</strong> {nd.mechanism}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Lal Kitab Precautions & Mantras */}
-            <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
-              <span className="font-bold text-[#B45309] dark:text-[#F3E5AB] uppercase tracking-wider text-[11px] block">
-                Lal Kitab Grammatical Precautions & Mantras
-              </span>
-              <ul className="space-y-1.5 text-slate-600 dark:text-slate-300">
-                {report.tailoredRemedies?.lalKitabPrecautions?.map((lk: string, idx: number) => (
-                  <li key={idx} className="flex items-start gap-1.5">
-                    <span className="text-[#D4AF37]">•</span>
-                    <span>{lk}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-                <span className="font-semibold text-slate-900 dark:text-white block text-[11px] mb-0.5">
-                  Planetary Frequency Mantra:
-                </span>
-                <p className="font-mono text-xs text-[#B45309] dark:text-[#F3E5AB] bg-amber-500/10 p-2 rounded-lg">
-                  {report.tailoredRemedies?.planetaryMantra}
-                </p>
-              </div>
-            </div>
-          </div>
+          <p className="text-xs leading-relaxed font-semibold">
+            Note on Remedies &amp; Energized Materials: For authentic, direction-specific Vastu corrections and properly energized (Abhimantrit) Vastu Samagri, please obtain and use only verified materials directly through the Vastu Specialist Desk at Vedic Wisdom (WhatsApp: +91 9039757766).
+          </p>
+          <p className="text-xs leading-relaxed font-semibold pt-2 border-t border-[#DEC07C]">
+            उपाय एवं सामग्री संबंधी महत्वपूर्ण नोट: इस रिपोर्ट से संबंधित सटीक वास्तु समाधान एवं शास्त्रोक्त विधि से अभिमंत्रित (Energized) वास्तु सामग्री के लिए कृपया सीधे वैदिक विज़डम के वास्तु विशेषज्ञ डेस्क (WhatsApp: +91 9039757766) से प्रमाणित सामग्री प्राप्त करके ही उपयोग करें।
+          </p>
         </div>
 
         {/* ========================================================================= */}
         {/* MANDATORY LEGAL & ETHICAL WARNING BANNER (Module 1.4) */}
         {/* ========================================================================= */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-amber-500/10 dark:bg-amber-950/30 border border-amber-500/35 text-amber-900 dark:text-amber-200 space-y-1.5 text-xs">
+        <div className="print-avoid-break p-4 sm:p-5 rounded-2xl bg-amber-500/10 dark:bg-amber-950/30 border border-amber-500/35 text-amber-900 dark:text-amber-200 space-y-1.5 text-xs">
           <div className="flex items-center gap-2 font-bold text-sm text-[#B45309] dark:text-[#F3E5AB]">
             <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
             <span>⚠️ Official Legal Disclaimer & Traditional Faith Notice</span>
@@ -458,12 +420,12 @@ export const ReportViewer: React.FC<ReportViewerProps> = ({
         </div>
 
         {/* Report Footer Verification Stamp */}
-        <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-400">
+        <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-500">
           <div>
-            <span>Vedic Wisdom Research Institute • Registered Office: 178 Maple High Street, Bhopal, MP, India</span>
+            <span>VastuVeda AI — Vedic Wisdom • Developed By: Vedic Wisdom</span>
           </div>
-          <div className="font-mono">
-            Direct Helpline: +91 90094 48601
+          <div className="font-mono font-bold">
+            WhatsApp Specialist Desk: +91 9039757766
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 {
-  "id": "https://www.vedicwisdom.world/",
-  "name": "Vedic Wisdom – AI Vastu Pro",
-  "short_name": "Vedic Vastu",
+  "id": "https://vedic-wisdom-coral.vercel.app/",
+  "name": "VastuVeda AI — Vedic Wisdom",
+  "short_name": "VastuVeda AI",
   "description": "Check Home & Office Vastu in 2 minutes with 3-mode zero-deflection direction lock, Energy Scanner, Floor Plan analyzer & zero-demolition Panchtatva remedies.",
   "start_url": "/",
   "scope": "/",

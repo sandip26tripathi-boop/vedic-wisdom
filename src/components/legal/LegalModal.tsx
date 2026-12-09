@@ -98,7 +98,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
 
               <h4 className="font-bold text-[#16221C] dark:text-slate-100 text-sm">1. Educational Research Scope</h4>
               <p>
-                All spatial energy balancing (Vastu) and astrological studies provided by Vedic Wisdom and Sandeep K. Tripathi (Vastu & Astrology Researcher & App Developer) are free educational and cultural research guides. They do not make promises regarding future events, fixed financial yields, employment assurances, or medical treatments.
+                All spatial energy balancing (Vastu) and astrological studies provided by VastuVeda AI — Vedic Wisdom are educational and cultural research guides. They do not make promises regarding future events, fixed financial yields, employment assurances, or medical treatments.
               </p>
 
               <h4 className="font-bold text-[#16221C] dark:text-slate-100 text-sm">2. Non-Structural & Architectural Clarification</h4>
@@ -133,7 +133,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
 
               <h4 className="font-bold text-[#16221C] dark:text-slate-100 text-sm">3. Right to Erasure</h4>
               <p>
-                Users may request the permanent deletion of their saved reports and contact details at any time by emailing us at <span className="font-mono text-amber-600">ask.sandeepktripathi@gmail.com</span>.
+                Users may request the permanent deletion of their saved reports and contact details at any time by emailing us at <span className="font-mono text-amber-600">ask.vedicwisdom@gmail.com</span>.
               </p>
             </div>
           )}
@@ -143,7 +143,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
             <div className="space-y-4 animate-in fade-in duration-150">
               <h4 className="font-bold text-[#16221C] dark:text-slate-100 text-sm">1. Educational Platform Agreement</h4>
               <p>
-                By using Vedic Wisdom – AI Vastu Pro or downloading a spatial report, you acknowledge that you are accessing a free educational and cultural research tool based on traditional Indian Vastu literature.
+                By using VastuVeda AI — Vedic Wisdom or downloading a spatial report, you acknowledge that you are accessing an educational and cultural research tool based on traditional Indian Vastu literature.
               </p>
 
               <h4 className="font-bold text-[#16221C] dark:text-slate-100 text-sm">2. Intellectual Property</h4>
@@ -153,7 +153,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
 
               <h4 className="font-bold text-[#16221C] dark:text-slate-100 text-sm">3. Limitation of Liability</h4>
               <p>
-                In no event shall Vedic Wisdom or Sandeep K. Tripathi (Vastu & Astrology Researcher & App Developer) be liable for business decisions, personal investments, emotional outcomes, or architectural actions undertaken independently by the user.
+                In no event shall VastuVeda AI or Vedic Wisdom be liable for business decisions, personal investments, emotional outcomes, or architectural actions undertaken independently by the user.
               </p>
             </div>
           )}
@@ -184,7 +184,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#F3E3C3]/80 border border-slate-200 dark:border-slate-700 space-y-3">
                 <div className="flex items-center space-x-2.5">
                   <Mail className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span><strong>Official Email:</strong> ask.sandeepktripathi@gmail.com</span>
+                  <span><strong>Official Email:</strong> ask.vedicwisdom@gmail.com</span>
                 </div>
                 <div className="flex items-center space-x-2.5">
                   <Phone className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -196,7 +196,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                 </div>
                 <div className="flex items-center space-x-2.5">
                   <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span><strong>Grievance Officer:</strong> Sandeep K. Tripathi, Vedic Wisdom Advisory</span>
+                  <span><strong>Grievance Officer:</strong> Vedic Wisdom Specialist Desk</span>
                 </div>
               </div>
             </div>

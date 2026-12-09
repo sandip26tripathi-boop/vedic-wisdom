@@ -2,7 +2,7 @@ import { VastuReportResult } from '../data/simpleVastuEngine';
 import { Language } from '../types';
 
 export async function downloadSimpleVastuPdf(
-  report: VastuReportResult,
+  report: VastuReportResult & { clientName?: string },
   lang: Language = 'en'
 ): Promise<void> {
   const isHi = lang === 'hi';
@@ -11,7 +11,7 @@ export async function downloadSimpleVastuPdf(
 
   const pageWidth = 210;
   const pageHeight = 297;
-  const margin = 16;
+  const margin = 15;
   const contentWidth = pageWidth - margin * 2;
 
   // Background tint (Sandalwood Cream #FAF6F0)
@@ -29,14 +29,14 @@ export async function downloadSimpleVastuPdf(
   // Brand Header
   doc.setTextColor(250, 246, 240);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(16);
-  doc.text('VEDIC WISDOM', margin, 14);
+  doc.setFontSize(15);
+  doc.text('VASTUVEDA AI — VEDIC WISDOM', margin, 14);
 
   doc.setFontSize(8.5);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(243, 229, 171);
-  doc.text('AI VASTU PRO  |  ACCESSIBLE RESIDENTIAL VASTU DOSSIER', margin, 20);
-  doc.text('Developed by Sandeep K. Tripathi  |  Astro-Vastu Researcher', margin, 26);
+  doc.text('ACCESSIBLE RESIDENTIAL VASTU DOSSIER', margin, 20);
+  doc.text('Developed By: Vedic Wisdom  |  Official Vastu Specialist Desk', margin, 26);
 
   // Date on top right
   const dateStr = new Date().toLocaleDateString('en-IN', {
@@ -49,7 +49,17 @@ export async function downloadSimpleVastuPdf(
   doc.text(`Generated: ${dateStr}`, pageWidth - margin, 14, { align: 'right' });
   doc.text('WhatsApp: +91 9039757766', pageWidth - margin, 20, { align: 'right' });
 
-  let y = 42;
+  let y = 40;
+  if (report.clientName) {
+    doc.setFillColor(250, 240, 215);
+    doc.setDrawColor(184, 134, 40);
+    doc.roundedRect(margin, y, contentWidth, 9, 2, 2, 'FD');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(74, 14, 23);
+    doc.text(`Prepared For: ${report.clientName}`, margin + 4, y + 6);
+    y += 12;
+  }
 
   // Score Card Box
   doc.setFillColor(255, 255, 255);
@@ -230,6 +240,28 @@ export async function downloadSimpleVastuPdf(
     }
   }
 
+  // Important Advisory Note Box (Replaces DIY Remedies List)
+  if (y > 238) {
+    doc.addPage();
+    doc.setFillColor(250, 246, 240);
+    doc.rect(0, 0, pageWidth, pageHeight, 'F');
+    y = 20;
+  }
+  const advText =
+    'Note on Remedies & Energized Materials: For authentic, direction-specific Vastu corrections and properly energized (Abhimantrit) Vastu Samagri, please obtain and use only verified materials directly through the Vastu Specialist Desk at Vedic Wisdom (WhatsApp: +91 9039757766).';
+  const advLines = doc.splitTextToSize(advText, contentWidth - 8);
+  const advH = 12 + advLines.length * 4;
+  doc.setFillColor(250, 240, 215);
+  doc.setDrawColor(184, 134, 40);
+  doc.roundedRect(margin, y, contentWidth, advH, 2, 2, 'FD');
+  doc.setTextColor(74, 14, 23);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.text('IMPORTANT ADVISORY NOTE', margin + 4, y + 6);
+  doc.setFontSize(7.3);
+  doc.setTextColor(59, 36, 16);
+  doc.text(advLines, margin + 4, y + 11);
+
   // Footer banner on the last page
   const footerY = 278;
   doc.setFillColor(74, 14, 23);
@@ -238,7 +270,7 @@ export async function downloadSimpleVastuPdf(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(7.5);
   doc.text(
-    'Developed by Sandeep K. Tripathi — Astro-Vastu Researcher & Business Consultant',
+    'Developed By: Vedic Wisdom — VastuVeda AI Spatial Diagnostics',
     pageWidth / 2,
     footerY + 6,
     { align: 'center' }
@@ -248,7 +280,7 @@ export async function downloadSimpleVastuPdf(
   doc.setFontSize(6.5);
   doc.setTextColor(243, 229, 171);
   doc.text(
-    'Contact: +91 9039757766  |  Email: ask.sandeepktripathi@gmail.com  |  Zero Demolition Spatial Guidance',
+    'Contact: +91 9039757766  |  Email: ask.vedicwisdom@gmail.com  |  https://vedic-wisdom-coral.vercel.app',
     pageWidth / 2,
     footerY + 11,
     { align: 'center' }
@@ -261,5 +293,5 @@ export async function downloadSimpleVastuPdf(
   );
 
   // Save PDF
-  doc.save(`Vedic-Wisdom-Home-Vastu-Report-${Date.now().toString().slice(-6)}.pdf`);
+  doc.save(`VastuVeda-AI-Vedic-Wisdom-Report-${Date.now().toString().slice(-6)}.pdf`);
 }

@@ -77,7 +77,8 @@ import {
   Navigation,
   MessageCircle,
   ClipboardCheck,
-  Mail
+  Mail,
+  Eye
 } from 'lucide-react';
 import { Language } from '../../types';
 import {
@@ -201,6 +202,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
   const [clientName, setClientName] = useState<string>('');
   const [clientNameError, setClientNameError] = useState<string | null>(null);
   const [entranceSpanPadas, setEntranceSpanPadas] = useState<1 | 2 | 3>(2);
+  const [isSampleReportOpen, setIsSampleReportOpen] = useState<boolean>(false);
   const clientNameInputRef = useRef<HTMLInputElement>(null);
 
   const [isLeadCaptureOpen, setIsLeadCaptureOpen] = useState(false);
@@ -943,11 +945,33 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 : 'Check Vastu for Any Property in 2 Minutes'}
             </h1>
 
-            <p className="text-sm sm:text-base text-stone-600 dark:text-[#3B2410] max-w-2xl mx-auto">
+            <p className="text-sm sm:text-base md:text-[17px] leading-relaxed text-[#3B2410] max-w-3xl mx-auto font-medium">
               {isHi
-                ? 'अपनी आवश्यकता चुनें, 3 आसान तरीकों (क्विक फेसिंग, ऑयल-डैम्प्ड कंपास या फ्री सैटेलाइट मैप) से दिशा लॉक करें, और तुरंत तत्व-संतुलन व विशेषज्ञ उपचार रिपोर्ट पाएं।'
-                : 'Select your property type, lock True North using 3 free zero-deflection modes (Quick Facing, 500ms Oil-Damped Compass, or Free Satellite Rooftop), and get an instant Panchtatva & Expert Advice PDF.'}
+                ? 'अपनी प्रॉपर्टी का प्रकार चुनें, 3 ज़ीरो-डिफ्लेक्शन सटीक तरीकों (क्विक फेसिंग, 500ms ऑयल-डैम्प्ड कंपास या सैटेलाइट रूफटॉप व्यू) से ट्रू नॉर्थ सेट करें, और तुरंत पंचतत्व एवं 32-पद वास्तु संतुलन PDF रिपोर्ट प्राप्त करें।'
+                : 'Choose your property type, calibrate True North via 3 zero-deflection precision modes (Quick Facing, 500ms Oil-Damped Compass, or Satellite Rooftop View), and generate an instant Panchtatva & 32-Pada Spatial Harmony PDF.'}
             </p>
+
+            {/* Primary CTA + Secondary "View Sample Report" Button */}
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => handleStartVastuCheck('home')}
+                className="min-h-[50px] px-6 py-3 rounded-2xl bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] hover:opacity-95 border border-[#B88628] text-[#38210D] font-extrabold text-sm sm:text-base shadow-lg hover:shadow-xl transition-all cursor-pointer inline-flex items-center gap-2"
+              >
+                <Compass className="w-5 h-5 text-[#4A2E16]" />
+                <span>{isHi ? 'निःशुल्क वास्तु जांच शुरू करें' : 'Start Free Vastu Check'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsSampleReportOpen(true)}
+                className="min-h-[50px] px-6 py-3 rounded-2xl bg-[#FFFDF8] hover:bg-[#FAF0D7] border-2 border-[#B88628] text-[#4A2E16] font-bold text-sm sm:text-base shadow-sm hover:shadow-md transition-all cursor-pointer inline-flex items-center gap-2"
+              >
+                <Eye className="w-5 h-5 text-[#B88628]" />
+                <span>{isHi ? 'सैंपल रिपोर्ट देखें' : 'View Sample Report'}</span>
+              </button>
+            </div>
 
             {/* ONLY 2 Primary Property Cards: Home Vastu & Office Vastu */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto pt-2 text-left">
@@ -1001,6 +1025,115 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 </span>
                 <Lock className="w-4 h-4 text-[#B45309] dark:text-[#DEC07C] shrink-0" />
               </button>
+            </div>
+
+            {/* Clarity Block 1: 4-Badge Pillar Strip */}
+            <div className="max-w-4xl mx-auto pt-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+                {[
+                  {
+                    icon: Compass,
+                    en: '16 Vastu Zones',
+                    hi: '16 वास्तु ज़ोन'
+                  },
+                  {
+                    icon: DoorOpen,
+                    en: '32 Main Entrance Padas',
+                    hi: '32 मुख्य द्वार पद'
+                  },
+                  {
+                    icon: ShieldCheck,
+                    en: 'Zero-Demolition Spatial Harmony',
+                    hi: '0% तोड़फोड़ वास्तु संतुलन'
+                  },
+                  {
+                    icon: FileBarChart2,
+                    en: 'Bilingual Hindi/English PDF',
+                    hi: 'द्विभाषी हिंदी/अंग्रेज़ी PDF'
+                  }
+                ].map((pillar, idx) => {
+                  const PillarIcon = pillar.icon;
+                  return (
+                    <div
+                      key={idx}
+                      className="px-3.5 py-3 rounded-2xl bg-[#FFFDF8] border border-[#DEC07C] shadow-xs flex items-center justify-center gap-2 text-center"
+                    >
+                      <PillarIcon className="w-4 h-4 text-[#B88628] shrink-0" />
+                      <span className="text-xs sm:text-[13px] font-bold text-[#4A2E16] leading-snug">
+                        {isHi ? pillar.hi : pillar.en}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Clarity Block 2: 3-Step "How It Works" Visual Guide */}
+            <div className="max-w-4xl mx-auto p-5 sm:p-6 rounded-3xl bg-[#FFFDF8] border border-[#DEC07C] shadow-md text-left space-y-4">
+              <div className="text-center space-y-1">
+                <span className="inline-block px-3 py-0.5 rounded-full bg-[#FAF0D7] border border-[#DEC07C] text-[11px] font-extrabold uppercase tracking-wider text-[#B88628]">
+                  {isHi ? '3 आसान चरणों में कार्यप्रणाली' : 'How It Works — 3 Simple Steps'}
+                </span>
+                <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#4A2E16]">
+                  {isHi
+                    ? 'VastuVeda AI से 2 मिनट में संपूर्ण रिपोर्ट पाएं'
+                    : 'Get Your Complete Spatial Audit in 2 Minutes'}
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                {[
+                  {
+                    step: '1',
+                    icon: Compass,
+                    titleEn: 'Lock True North',
+                    titleHi: 'ट्रू नॉर्थ लॉक करें',
+                    descEn: 'Compass, Quick Facing, or Satellite Rooftop',
+                    descHi: 'कंपास, क्विक फेसिंग या सैटेलाइट रूफटॉप व्यू से दिशा सेट करें'
+                  },
+                  {
+                    step: '2',
+                    icon: DoorOpen,
+                    titleEn: 'Select Main Entrance & Room Zones',
+                    titleHi: 'मुख्य द्वार व कमरे चुनें',
+                    descEn: '16-Zone & 32-Pada Mapping',
+                    descHi: '16-ज़ोन एवं 32-पद मुख्य द्वार मैपिंग करें'
+                  },
+                  {
+                    step: '3',
+                    icon: Download,
+                    titleEn: 'Download Instant PDF Report',
+                    titleHi: 'तुरंत PDF रिपोर्ट डाउनलोड करें',
+                    descEn: 'Instant Panchtatva & 32-Pada PDF Report',
+                    descHi: 'तुरंत पंचतत्व व 32-पद PDF रिपोर्ट प्राप्त करें'
+                  }
+                ].map((item) => {
+                  const StepIcon = item.icon;
+                  return (
+                    <div
+                      key={item.step}
+                      className="p-4 rounded-2xl bg-[#FAF0D7]/60 border border-[#DEC07C] space-y-2 flex flex-col justify-between"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#F3E3C3] border border-[#B88628]/40 text-[11px] font-extrabold text-[#4A2E16]">
+                          {isHi ? `चरण ${item.step}` : `Step ${item.step}`}
+                        </span>
+                        <div className="p-2 rounded-xl bg-[#FFFDF8] border border-[#DEC07C] text-[#B88628]">
+                          <StepIcon className="w-4 h-4" />
+                        </div>
+                      </div>
+                      <div>
+                        <h3 className="font-serif text-base font-bold text-[#4A2E16]">
+                          {isHi ? item.titleHi : item.titleEn}
+                        </h3>
+                        <p className="text-xs sm:text-[13px] text-[#3B2410] mt-1 leading-relaxed">
+                          {isHi ? item.descHi : item.descEn}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Daily Morning Vastu Wisdom & Auspicious Tip Engine (Lazy Loaded Post-Hero) */}
@@ -2285,6 +2418,202 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({ 
                 : 'Save & Download Branded PDF'}
             </button>
           </form>
+        </div>
+      )}
+
+      {/* =================================================================
+          MODAL 3: SAMPLE 32-PADA & PANCHTATVA REPORT PREVIEW MODAL
+      ================================================================== */}
+      {isSampleReportOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isHi ? 'सैंपल 32-पद व पंचतत्व वास्तु रिपोर्ट' : 'Sample 32-Pada & Panchtatva Report Preview'}
+          className="fixed inset-0 z-[80] bg-[#FAF0D7]/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+        >
+          <div
+            className="fixed inset-0 cursor-pointer"
+            onClick={() => setIsSampleReportOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#FDFBF5] border-2 border-[#B88628] shadow-2xl text-[#4A2E16]">
+            {/* Modal Header */}
+            <div className="sticky top-0 z-20 px-5 sm:px-6 py-4 bg-gradient-to-r from-[#FAF0D7] via-[#F3E3C3] to-[#EFE0C2] border-b border-[#DEC07C] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-xl bg-[#FFFDF8] border border-[#DEC07C] text-[#B88628]">
+                  <Eye className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-serif text-lg sm:text-xl font-bold text-[#4A2E16]">
+                    {isHi ? 'सैंपल रिपोर्ट पूर्वावलोकन — VastuVeda AI' : 'Sample Report Preview — VastuVeda AI'}
+                  </h3>
+                  <p className="text-xs font-semibold text-[#3B2410]">
+                    {isHi
+                      ? 'Vedic Wisdom • 32-पद मुख्य द्वार एवं पंचतत्व विश्लेषण नमूना'
+                      : 'Vedic Wisdom • 32-Pada Entrance & Panchtatva Report Card Preview'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsSampleReportOpen(false)}
+                aria-label="Close sample preview"
+                className="min-h-[40px] min-w-[40px] rounded-xl bg-[#FFFDF8] border border-[#DEC07C] text-[#4A2E16] hover:bg-[#FAF0D7] flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Content */}
+            <div className="p-5 sm:p-6 space-y-5">
+              {/* Sample Report Score Banner */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFDF8] border-2 border-[#DEC07C] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FAF0D7] border border-[#DEC07C] text-[11px] font-bold text-[#4A2E16]">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#B88628]" />
+                    <span>VastuVeda AI — Vedic Wisdom • SAMPLE #VW-HOM-842190</span>
+                  </div>
+                  <div className="text-sm font-extrabold text-[#4A2E16]">
+                    {isHi ? 'रिपोर्ट तैयार की गई (Prepared For): ' : 'Prepared For: '}
+                    <span className="text-[#8B4513]">Aarav Sharma (Sample Property)</span>
+                  </div>
+                  <p className="text-xs text-[#3B2410]">
+                    {isHi
+                      ? 'अति-उत्कृष्ट वास्तु संरेखण • मुख्य द्वार 2-पद विस्तार व पंचतत्व संतुलन विश्लेषण'
+                      : 'Exemplary Vastu Harmony • Main Entrance 2-Pada Span & Panchtatva Analysis'}
+                  </p>
+                </div>
+                <div className="w-20 h-20 rounded-full border-4 border-[#DEC07C] bg-[#FAF0D7] flex flex-col items-center justify-center shrink-0 mx-auto sm:mx-0">
+                  <span className="text-2xl font-black text-[#4A2E16]">86</span>
+                  <span className="text-[10px] font-bold text-[#3B2410]">/ 100</span>
+                </div>
+              </div>
+
+              {/* Sample 32-Pada Main Entrance Evaluation Card */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFDF8] border-2 border-[#B88628] space-y-3">
+                <div className="flex items-center gap-2 pb-2 border-b border-[#DEC07C]">
+                  <DoorOpen className="w-5 h-5 text-[#B88628]" />
+                  <div>
+                    <h4 className="font-serif text-base font-bold text-[#4A2E16]">
+                      {isHi
+                        ? 'मुख्य द्वार 32-पद महावास्तु मूल्यांकन (Sample: 336° North)'
+                        : 'Sample Main Entrance 32-Pada Evaluation (336° North • 2 Padas)'}
+                    </h4>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* Beneficial Pada Sample: N3 */}
+                  <div className="p-3.5 rounded-2xl bg-emerald-50/75 border-2 border-emerald-400 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-extrabold text-[#4A2E16]">N3 – Mukhya (मुख्य)</span>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold">
+                        {isHi ? 'लाभदायक पद' : 'Auspicious (लाभदायक)'}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#3B2410]">
+                      <strong>{isHi ? 'विशेषता:' : 'Characteristics:'}</strong>{' '}
+                      {isHi
+                        ? 'उत्तर दिशा का अत्यंत शुभ मुख्य पद, जो करियर में प्रगति, बुद्धि और धन आगमन देता है।'
+                        : 'Auspicious North gateway (Kuber Axis) governing career breakthroughs and wealth.'}
+                    </p>
+                    <p className="text-[11px] font-semibold text-emerald-950 bg-white/80 p-2 rounded-lg border border-emerald-200">
+                      {isHi
+                        ? 'लाभ: करियर व व्यवसाय में नए अवसर और निरंतर धन लाभ लाता है।'
+                        : 'Benefit: Brings continuous career opportunities and strong financial inflow.'}
+                    </p>
+                  </div>
+
+                  {/* Imbalanced Pada Sample: N2 */}
+                  <div className="p-3.5 rounded-2xl bg-rose-50/75 border-2 border-rose-300 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-extrabold text-[#4A2E16]">N2 – Naga (नाग)</span>
+                      <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">
+                        {isHi ? 'हानिकारक पद' : 'Imbalanced (हानिकारक)'}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#3B2410]">
+                      <strong>{isHi ? 'विशेषता:' : 'Characteristics:'}</strong>{' '}
+                      {isHi
+                        ? 'असुरक्षा, ईर्ष्या और संबंधों में अस्थिरता देने वाला उत्तर-वायव्य पद।'
+                        : 'Insecure North-North-West zone prone to jealousy and unstable relationships.'}
+                    </p>
+                    <p className="text-[11px] font-semibold text-rose-950 bg-white/80 p-2 rounded-lg border border-rose-200">
+                      {isHi
+                        ? 'हानि: प्रतिस्पर्धा का भय और सहयोगियों के बीच विश्वास की कमी हो सकती है।'
+                        : 'Loss / Imbalance: Causes hidden rivalry and lack of trust among associates.'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Sample Panchtatva Zone Card */}
+              <div className="p-4 rounded-2xl bg-[#FFFDF8] border border-emerald-300 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h4 className="font-bold text-sm text-[#4A2E16]">
+                      {isHi ? 'रसोईघर (Kitchen) — आग्नेय कोण (SE • 135°)' : 'Kitchen — South-East (Agni • 135°)'}
+                    </h4>
+                  </div>
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">
+                    {isHi ? 'शुभ / अनुकूल' : 'AUSPICIOUS'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  <div className="p-2.5 rounded-xl bg-[#FAF0D7]/50 border border-[#DEC07C]">
+                    <span className="text-[10px] font-bold uppercase text-stone-500 block">
+                      {isHi ? 'पंचतत्व स्थिति' : 'Panchtatva Balance'}
+                    </span>
+                    <span className="font-semibold text-[#4A2E16]">
+                      {isHi ? 'संतुलित — अग्नि तत्व (Fire) के अनुकूल' : 'Balanced — Fire (Agni) harmonizes cleanly'}
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#FAF0D7]/50 border border-[#DEC07C]">
+                    <span className="text-[10px] font-bold uppercase text-stone-500 block">
+                      {isHi ? 'दिशात्मक रंग सामंजस्य' : 'Directional Color Harmony'}
+                    </span>
+                    <span className="font-semibold text-[#4A2E16]">
+                      {isHi ? 'मूंगा लाल, नारंगी या हल्का गुलाबी रंग' : 'Coral Red, Warm Orange, or Soft Pink'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Sample Advisory Note */}
+              <div className="p-4 rounded-2xl bg-gradient-to-br from-[#FAF0D7] via-[#F3E3C3] to-[#EFE0C2] border-2 border-[#B88628] text-xs space-y-1.5">
+                <div className="font-extrabold text-[#4A2E16]">
+                  {isHi ? 'महत्वपूर्ण निर्देश (Important Advisory Note)' : 'Important Advisory Note (महत्वपूर्ण निर्देश)'}
+                </div>
+                <p className="text-[#3B2410] font-semibold leading-relaxed">
+                  {isHi
+                    ? 'उपाय एवं सामग्री संबंधी महत्वपूर्ण नोट: इस रिपोर्ट से संबंधित सटीक वास्तु समाधान एवं शास्त्रोक्त विधि से अभिमंत्रित (Energized) वास्तु सामग्री के लिए कृपया सीधे वैदिक विज़डम के वास्तु विशेषज्ञ डेस्क (WhatsApp: +91 9039757766) से प्रमाणित सामग्री प्राप्त करके ही उपयोग करें।'
+                    : 'Note on Remedies & Energized Materials: For authentic, direction-specific Vastu corrections and properly energized (Abhimantrit) Vastu Samagri, please obtain and use only verified materials directly through the Vastu Specialist Desk at Vedic Wisdom (WhatsApp: +91 9039757766).'}
+                </p>
+              </div>
+
+              {/* Modal Actions */}
+              <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setIsSampleReportOpen(false)}
+                  className="min-h-[46px] px-5 py-2.5 rounded-xl border border-[#DEC07C] bg-[#FFFDF8] text-[#4A2E16] text-sm font-bold hover:bg-[#FAF0D7] cursor-pointer"
+                >
+                  {isHi ? 'बंद करें' : 'Close'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsSampleReportOpen(false);
+                    handleStartVastuCheck('home');
+                  }}
+                  className="min-h-[46px] px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] border border-[#B88628] text-[#38210D] text-sm font-extrabold shadow-md hover:opacity-95 cursor-pointer inline-flex items-center gap-2"
+                >
+                  <span>{isHi ? 'अपनी वास्तु जांच शुरू करें' : 'Start My Vastu Audit'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </section>

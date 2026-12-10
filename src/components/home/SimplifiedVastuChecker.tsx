@@ -1920,8 +1920,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
               <h2 className="font-serif text-xl sm:text-3xl font-bold text-[#4A2E16]">
                 {lockMode === 'satellite'
                   ? isHi
-                    ? 'छत के कोने टैप करें — ब्रह्मस्थान व ट्रू नॉर्थ सिंक करें'
-                    : 'Tap Rooftop Corners — Auto Brahmasthan & True North Sync'
+                    ? 'वैश्विक सैटेलाइट रूफटॉप पिनपॉइंट एवं GPS सीमा ट्रेस (ऑटो ब्रह्मस्थान)'
+                    : 'Global Satellite Rooftop Pinpoint & GPS Boundary Walk'
                   : lockMode === 'quick'
                   ? isHi
                     ? 'अपनी मुख्य दिशा चुनें और डिग्री समायोजित करें'

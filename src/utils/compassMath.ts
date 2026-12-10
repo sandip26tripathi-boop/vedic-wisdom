@@ -320,3 +320,103 @@ export function computePolygonBrahmasthan(corners: LatLngPoint[]): BrahmasthanPo
     isValidPolygon: !isDegenerate
   };
 }
+
+/**
+ * Computes exact ground distance in meters between two geographic coordinates
+ * using local tangent-plane projection (accurate to centimeters over property scales).
+ */
+export function computeGeoDistanceMeters(a: LatLngPoint, b: LatLngPoint): number {
+  const meanLat = ((a.lat + b.lat) / 2) * DEG_TO_RAD;
+  const cosLat = Math.max(0.05, Math.cos(meanLat));
+  const dy = (b.lat - a.lat) * EARTH_METERS_PER_DEG_LAT;
+  const dx = (b.lng - a.lng) * EARTH_METERS_PER_DEG_LAT * cosLat;
+  return Math.hypot(dx, dy);
+}
+
+/**
+ * Computes total walked path length in meters.
+ */
+export function computePathLengthMeters(points: LatLngPoint[], closed = false): number {
+  if (points.length < 2) return 0;
+  let total = 0;
+  for (let i = 1; i < points.length; i++) {
+    total += computeGeoDistanceMeters(points[i - 1], points[i]);
+  }
+  if (closed && points.length >= 3) {
+    total += computeGeoDistanceMeters(points[points.length - 1], points[0]);
+  }
+  return total;
+}
+
+function perpendicularDistanceMeters(
+  pt: LatLngPoint,
+  lineStart: LatLngPoint,
+  lineEnd: LatLngPoint
+): number {
+  const meanLat = ((lineStart.lat + lineEnd.lat + pt.lat) / 3) * DEG_TO_RAD;
+  const cosLat = Math.max(0.05, Math.cos(meanLat));
+
+  const ax = (lineStart.lng - pt.lng) * EARTH_METERS_PER_DEG_LAT * cosLat;
+  const ay = (lineStart.lat - pt.lat) * EARTH_METERS_PER_DEG_LAT;
+  const bx = (lineEnd.lng - pt.lng) * EARTH_METERS_PER_DEG_LAT * cosLat;
+  const by = (lineEnd.lat - pt.lat) * EARTH_METERS_PER_DEG_LAT;
+
+  const dx = bx - ax;
+  const dy = by - ay;
+  const segLen = Math.hypot(dx, dy);
+  if (segLen < 1e-4) return Math.hypot(ax, ay);
+
+  // Distance from origin (0,0) to segment (ax,ay)-(bx,by)
+  return Math.abs(ax * by - ay * bx) / segLen;
+}
+
+/**
+ * Simplifies a walked GPS trace into crisp draggable polygon vertices using
+ * Ramer-Douglas-Peucker simplification while preserving plot corner geometry.
+ */
+export function simplifyGeoTrace(points: LatLngPoint[], toleranceMeters = 1.6): LatLngPoint[] {
+  if (points.length <= 4) return points;
+
+  const rdp = (pts: LatLngPoint[], eps: number): LatLngPoint[] => {
+    if (pts.length <= 2) return pts;
+    let maxDist = 0;
+    let maxIdx = 0;
+    const first = pts[0];
+    const last = pts[pts.length - 1];
+
+    for (let i = 1; i < pts.length - 1; i++) {
+      const d = perpendicularDistanceMeters(pts[i], first, last);
+      if (d > maxDist) {
+        maxDist = d;
+        maxIdx = i;
+      }
+    }
+
+    if (maxDist > eps) {
+      const left = rdp(pts.slice(0, maxIdx + 1), eps);
+      const right = rdp(pts.slice(maxIdx), eps);
+      return [...left.slice(0, -1), ...right];
+    }
+    return [first, last];
+  };
+
+  let simplified = rdp(points, toleranceMeters);
+
+  // Drop closing point if it sits within 2.5m of the starting point
+  if (
+    simplified.length > 3 &&
+    computeGeoDistanceMeters(simplified[0], simplified[simplified.length - 1]) < 2.5
+  ) {
+    simplified = simplified.slice(0, -1);
+  }
+
+  // If still dense (> 16 vertices), increase tolerance gently so corner markers stay clean & draggable
+  let eps = toleranceMeters * 1.5;
+  while (simplified.length > 16 && eps < 8) {
+    simplified = rdp(simplified, eps);
+    eps *= 1.4;
+  }
+
+  return simplified.length >= 3 ? simplified : points.slice(0, Math.min(points.length, 12));
+}
+

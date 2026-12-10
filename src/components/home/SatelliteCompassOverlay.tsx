@@ -626,7 +626,7 @@ export const SatelliteCompassOverlay: React.FC<SatelliteCompassOverlayProps> = (
     mapInstanceRef.current?.setView([lat, lng], 20, { animate: true });
     setStatusMsg(
       isHi
-        ? 'सैटेलाइट व्यू ज़ूम हो गया! भवन पिन को अपनी exact छत पर खींचें, फिर 4+ बाहरी कोनों पर टैप करें।'
+        ? 'सैटेलाइट व्यू ज़ूम हो गया! भवन पिन को अपनी सटीक छत पर खींचें, फिर 4+ बाहरी कोनों पर टैप करें।'
         : 'Zoomed to satellite rooftop! Drag the Building Pin onto your exact roof, then tap 4+ outer corners.'
     );
   };
@@ -1118,7 +1118,7 @@ export const SatelliteCompassOverlay: React.FC<SatelliteCompassOverlayProps> = (
           }`}
         >
           <MapPin className="w-4 h-4 text-[#E5B95C] shrink-0" />
-          <span>{isHi ? 'छत के कोने टैप / खींचें (Satellite)' : 'Tap / Drag Roof Corners (Satellite)'}</span>
+          <span>{isHi ? 'छत के कोने टैप या खींचें' : 'Tap / Drag Roof Corners (Satellite)'}</span>
         </button>
 
         <button
@@ -1131,7 +1131,7 @@ export const SatelliteCompassOverlay: React.FC<SatelliteCompassOverlayProps> = (
           }`}
         >
           <Footprints className="w-4 h-4 shrink-0" />
-          <span>{isHi ? 'प्लॉट सीमा पैदल ट्रेस करें (GPS Trace)' : 'Walk Plot Boundary (GPS Trace)'}</span>
+          <span>{isHi ? 'प्लॉट सीमा पैदल ट्रेस करें (GPS)' : 'Walk Plot Boundary (GPS Trace)'}</span>
         </button>
       </div>
 
@@ -1274,7 +1274,7 @@ export const SatelliteCompassOverlay: React.FC<SatelliteCompassOverlayProps> = (
                 className="min-h-[46px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
               >
                 <Play className="w-4 h-4" />
-                <span>{isHi ? 'वॉक शुरू करें (Start Walk)' : 'Start Walk'}</span>
+                <span>{isHi ? 'वॉक शुरू करें' : 'Start Walk'}</span>
               </button>
             ) : (
               <button
@@ -1283,7 +1283,7 @@ export const SatelliteCompassOverlay: React.FC<SatelliteCompassOverlayProps> = (
                 className="min-h-[46px] px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
               >
                 <Square className="w-4 h-4" />
-                <span>{isHi ? 'वॉक रोकें (Pause)' : 'Pause Walk'}</span>
+                <span>{isHi ? 'वॉक रोकें' : 'Pause Walk'}</span>
               </button>
             )}
 
@@ -1293,7 +1293,7 @@ export const SatelliteCompassOverlay: React.FC<SatelliteCompassOverlayProps> = (
               className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[#FFFDF8] hover:bg-[#F3E3C3] border-2 border-[#B88628] text-[#4A2E16] font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Navigation className="w-4 h-4 text-[#B88628]" />
-              <span>{isHi ? 'कोना जोड़ें (Manual Pin)' : 'Add Corner Point (Manual Pin)'}</span>
+              <span>{isHi ? 'कोना बिंदु जोड़ें' : 'Add Corner Point (Manual Pin)'}</span>
             </button>
 
             <button
@@ -1382,7 +1382,7 @@ export const SatelliteCompassOverlay: React.FC<SatelliteCompassOverlayProps> = (
               <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>
                 {isHi
-                  ? 'ज्यामितीय ब्रह्मस्थान (Polygon Centroid) स्वतः सत्यापित'
+                  ? 'ज्यामितीय ब्रह्मस्थान (केंद्र बिंदु) स्वतः सत्यापित'
                   : 'Geometric Brahmasthan (Polygon Centroid) Computed'}
               </span>
             </div>

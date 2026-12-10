@@ -1,5 +1,5 @@
 import React from 'react';
-import { Cookie, ShieldCheck, CheckCircle2, FileText, X } from 'lucide-react';
+import { Cookie, ShieldCheck, Check, SlidersHorizontal, X } from 'lucide-react';
 import { Language } from '../../types/index.ts';
 import type { LegalDocType } from './LegalModal.tsx';
 
@@ -35,109 +35,103 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
   return (
     <div
       role="dialog"
-      aria-modal="true"
-      aria-label={isHi ? 'कुकी, गोपनीयता एवं पारंपरिक ज्ञान सहमति' : 'Cookie, Privacy & Legal Consent'}
-      className="fixed inset-x-0 bottom-0 z-[70] p-3 sm:p-5 bg-black/45 backdrop-blur-xs flex justify-center"
+      aria-modal="false"
+      aria-labelledby="cookie-consent-title"
+      className="fixed bottom-3 left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-50 w-auto sm:w-[94%] max-w-3xl animate-in fade-in slide-in-from-bottom-4 duration-200 print:hidden"
     >
-      <div className="w-full max-w-4xl rounded-3xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border border-[#DEC07C] shadow-[0_12px_36px_rgba(198,139,44,0.18)] p-5 sm:p-6 text-[#3B2410] space-y-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-[#F3E3C3] border border-[#DEC07C] text-[#4A2E16] shrink-0">
-              <Cookie className="w-6 h-6" />
-            </div>
-            <div>
-              <h2 className="font-serif text-lg sm:text-xl font-bold text-[#4A2E16]">
-                {isHi
-                  ? 'कुकी, गोपनीयता (DPDP/GDPR) एवं पारंपरिक ज्ञान सहमति'
-                  : 'Cookie, Privacy (DPDP & GDPR) & Traditional Knowledge Consent'}
-              </h2>
-              <p className="text-xs sm:text-sm font-semibold text-[#B88628]">
-                Vedic Wisdom – AI Vastu Pro • www.vedicwisdom.world
-              </p>
-            </div>
-          </div>
+      <div className="relative p-4 sm:p-6 rounded-3xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border-2 border-[#B88628] shadow-[0_14px_40px_rgba(74,46,22,0.22)] text-[#3B2410] space-y-4">
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={isHi ? 'कुकी बैनर बंद करें' : 'Dismiss cookie notice'}
+            className="absolute top-3 right-3 min-h-[36px] min-w-[36px] p-1.5 rounded-xl text-[#4A2E16]/70 hover:text-[#4A2E16] hover:bg-[#FAF0D7] transition-colors flex items-center justify-center cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
 
-          {onClose && (
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Dismiss"
-              className="p-2 rounded-xl text-[#4A2E16]/70 hover:text-[#4A2E16] cursor-pointer"
+        <div className="flex items-start gap-3.5 pr-8">
+          <div className="w-11 h-11 rounded-2xl bg-[#FAF0D7] border border-[#DEC07C] flex items-center justify-center shrink-0">
+            <Cookie className="w-5 h-5 text-[#B88628]" />
+          </div>
+          <div className="space-y-1">
+            <h2
+              id="cookie-consent-title"
+              className="font-serif text-base sm:text-lg font-extrabold text-[#4A2E16] flex items-center gap-2"
             >
-              <X className="w-5 h-5" />
-            </button>
-          )}
-        </div>
-
-        <div className="space-y-2 text-[15px] sm:text-[16px] leading-[1.6]">
-          <p>
-            {isHi
-              ? 'हम आपकी थीम, भाषा, कंपास सेंसर कैलिब्रेशन और सुरक्षित Gmail रिपोर्ट सेव करने के लिए आवश्यक कुकीज़ का उपयोग करते हैं (भारत DPDP अधिनियम एवं EU/UK GDPR के अनुरूप)।'
-              : 'We use essential cookies & local storage for your theme, language, compass sensor preferences, and secure Gmail report saving (India DPDP Act & EU/UK GDPR compliant).'}
-          </p>
-          <div className="p-3 rounded-2xl bg-[#FAF0D7] border border-[#DEC07C] flex items-start gap-2.5 text-[14px] sm:text-[15px]">
-            <ShieldCheck className="w-5 h-5 text-[#B88628] shrink-0 mt-0.5" />
-            <span>
+              <span>
+                {isHi ? 'कुकी एवं गोपनीयता सहमति' : 'Cookie & Privacy Preferences'}
+              </span>
+            </h2>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#B88628]">
               {isHi
-                ? 'पारंपरिक ज्ञान अस्वीकरण: वास्तु शास्त्र एक पारंपरिक सांस्कृतिक ज्ञान प्रणाली है, जो केवल शैक्षिक एवं दिशा-संतुलन मार्गदर्शन हेतु है; यह सिविल इंजीनियरिंग, चिकित्सा, वित्तीय या कानूनी सलाह का विकल्प नहीं है।'
-                : 'Traditional Knowledge Disclaimer: Vastu Shastra is a traditional cultural knowledge system provided for educational and spatial harmony guidance, not a substitute for architectural, structural, medical, financial, or legal advice.'}
-            </span>
+                ? 'वैदिक विज़डम — एआई वास्तु प्रो • www.vedicwisdom.world'
+                : 'Vedic Wisdom – AI Vastu Pro • www.vedicwisdom.world'}
+            </p>
           </div>
         </div>
 
-        {/* Clickable Legal Document Links */}
-        <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-bold text-[#4A2E16]">
+        <p className="text-sm sm:text-[15px] leading-relaxed text-[#3B2410]">
+          {isHi
+            ? 'हम आपके वास्तु अनुभव को सहज बनाने के लिए आवश्यक कुकीज़ एवं स्थानीय स्टोरेज का उपयोग करते हैं — जैसे भाषा, थीम, कंपास कैलिब्रेशन और सुरक्षित लॉगिन सत्र। हम आपका डेटा किसी भी तीसरे पक्ष को नहीं बेचते।'
+            : 'We use essential cookies and local browser storage to preserve your language, theme, compass calibration, and secure sign-in session. We never sell your personal data or property details to third parties.'}
+        </p>
+
+        {/* Compliance + Policy Links */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm font-bold text-[#4A2E16]">
+          <span className="inline-flex items-center gap-1.5 text-[#1B6B50]">
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            <span>{isHi ? 'DPDP व GDPR अनुरूप' : 'India DPDP & EU/UK GDPR Ready'}</span>
+          </span>
           <button
             type="button"
             onClick={() => onOpenLegalDoc('cookies')}
-            className="inline-flex items-center gap-1 underline hover:opacity-80 cursor-pointer py-1"
+            className="underline decoration-[#B88628] underline-offset-2 hover:text-[#B88628] cursor-pointer"
           >
-            <FileText className="w-3.5 h-3.5" />
-            <span>{isHi ? 'कुकी नीति' : 'Cookie Policy'}</span>
+            {isHi ? 'कुकी नीति' : 'Cookie Policy'}
           </button>
-          <span>•</span>
           <button
             type="button"
             onClick={() => onOpenLegalDoc('privacy')}
-            className="underline hover:opacity-80 cursor-pointer py-1"
+            className="underline decoration-[#B88628] underline-offset-2 hover:text-[#B88628] cursor-pointer"
           >
             {isHi ? 'गोपनीयता नीति' : 'Privacy Policy'}
           </button>
-          <span>•</span>
           <button
             type="button"
             onClick={() => onOpenLegalDoc('terms')}
-            className="underline hover:opacity-80 cursor-pointer py-1"
+            className="underline decoration-[#B88628] underline-offset-2 hover:text-[#B88628] cursor-pointer"
           >
             {isHi ? 'सेवा की शर्तें' : 'Terms of Service'}
           </button>
-          <span>•</span>
           <button
             type="button"
             onClick={() => onOpenLegalDoc('disclaimer')}
-            className="underline hover:opacity-80 cursor-pointer py-1"
+            className="underline decoration-[#B88628] underline-offset-2 hover:text-[#B88628] cursor-pointer"
           >
             {isHi ? 'अस्वीकरण' : 'Disclaimer'}
           </button>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row gap-3 pt-1">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
           <button
             type="button"
             onClick={onAcceptAll}
-            className="flex-1 min-h-[48px] px-5 py-3 rounded-2xl bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] hover:opacity-95 border border-[#B88628] text-[#38210D] font-bold text-[16px] shadow-md flex items-center justify-center gap-2 cursor-pointer"
+            className="flex-1 min-h-[48px] px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] hover:opacity-95 border border-[#B88628] text-[#38210D] text-sm sm:text-base font-extrabold shadow-md flex items-center justify-center gap-2 cursor-pointer"
           >
-            <CheckCircle2 className="w-5 h-5" />
-            <span>{isHi ? 'सभी स्वीकार करें (Accept All)' : 'Accept All (स्वीकार करें)'}</span>
+            <Check className="w-4 h-4 shrink-0" />
+            <span>{isHi ? 'सभी स्वीकार करें' : 'Accept All'}</span>
           </button>
 
           <button
             type="button"
             onClick={onEssentialOnly}
-            className="min-h-[48px] px-5 py-3 rounded-2xl border border-[#DEC07C] bg-[#FAF0D7] hover:bg-[#F3E3C3] text-[#3B2410] font-semibold text-[16px] cursor-pointer"
+            className="flex-1 min-h-[48px] px-5 py-2.5 rounded-2xl bg-[#FAF0D7] hover:bg-[#F3E3C3] border border-[#DEC07C] text-[#4A2E16] text-sm sm:text-base font-bold flex items-center justify-center gap-2 cursor-pointer"
           >
-            {isHi ? 'केवल आवश्यक (Essential Only)' : 'Essential Only'}
+            <SlidersHorizontal className="w-4 h-4 shrink-0" />
+            <span>{isHi ? 'केवल आवश्यक कुकीज़' : 'Essential Only'}</span>
           </button>
         </div>
       </div>

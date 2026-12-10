@@ -59,7 +59,10 @@ function MainApp() {
   const [currentLang, setCurrentLang] = useState<Language>(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      if (params.get('lang') === 'hi') return 'hi';
+      const qLang = params.get('lang');
+      if (qLang === 'hi' || qLang === 'en') return qLang;
+      const saved = localStorage.getItem('vw_lang');
+      if (saved === 'hi' || saved === 'en') return saved;
     } catch {
       // ignore
     }
@@ -128,9 +131,14 @@ function MainApp() {
 
   useEffect(() => {
     document.documentElement.lang = currentLang === 'hi' ? 'hi' : 'en';
+    try {
+      localStorage.setItem('vw_lang', currentLang);
+    } catch {
+      // ignore
+    }
     document.title =
       currentLang === 'hi'
-        ? 'VastuVeda AI — Vedic Wisdom | घर और ऑफिस का वास्तु 2 मिनट में जांचें'
+        ? 'वास्तुवेद एआई — वैदिक विज़डम | घर और ऑफिस का वास्तु 2 मिनट में जांचें'
         : 'VastuVeda AI — Vedic Wisdom | Check Home, Office & Plot Vastu in 2 Minutes';
 
     const metaDesc = document.querySelector('meta[name="description"]');
@@ -138,7 +146,7 @@ function MainApp() {
       metaDesc.setAttribute(
         'content',
         currentLang === 'hi'
-          ? 'VastuVeda AI — Vedic Wisdom: बिना तोड़-फोड़ घर, ऑफिस व प्लॉट का शुद्ध वैदिक वास्तु जांचें। 16-ज़ोन पंचतत्व, 32-पद मुख्य द्वार विश्लेषण व 15-20 पेज PDF।'
+          ? 'वास्तुवेद एआई — वैदिक विज़डम: बिना तोड़-फोड़ घर, ऑफिस व प्लॉट का शुद्ध वैदिक वास्तु जांचें। 16-ज़ोन पंचतत्व, 32-पद मुख्य द्वार विश्लेषण व 15-20 पेज PDF।'
           : 'Check Home, Office, and Plot Vastu in 2 minutes with VastuVeda AI — Vedic Wisdom. 16-Zone Panchtatva harmony, 32-Pada Vastu Purusha Mandala & 15-20 Page PDF.'
       );
     }

@@ -90,7 +90,7 @@ export const Footer: React.FC<FooterProps> = ({
             <div className="flex-1 text-center sm:text-left space-y-2.5">
               <div>
                 <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#4A2E16]">
-                  VastuVeda AI — Vedic Wisdom
+                  {isHi ? 'वास्तुवेद एआई — वैदिक विज़डम' : 'VastuVeda AI — Vedic Wisdom'}
                 </h2>
                 <p className="text-[16px] sm:text-[17px] font-bold text-[#B88628] mt-0.5">
                   {isHi
@@ -104,7 +104,7 @@ export const Footer: React.FC<FooterProps> = ({
                   {isHi ? 'शोध एवं पद्धति: ' : 'Research & Methodology: '}
                 </strong>
                 {isHi
-                  ? 'वैदिक विज़डम (Vedic Wisdom) द्वारा विकसित एक आधुनिक, तार्किक और 100% बिना-तोड़फोड़ वास्तु विश्लेषण मंच — जो प्राचीन 16-ज़ोन, 32-पद मुख्य द्वार और पंचतत्व सिद्धांतों को सभी के लिए सरल और सुलभ बनाता है।'
+                  ? 'वैदिक विज़डम द्वारा विकसित एक आधुनिक, तार्किक और 100% बिना-तोड़फोड़ वास्तु विश्लेषण मंच — जो प्राचीन 16-ज़ोन, 32-पद मुख्य द्वार और पंचतत्व सिद्धांतों को सभी के लिए सरल और सुलभ बनाता है।'
                   : 'Developed by Vedic Wisdom — an international-standard, zero-demolition Vastu diagnostic platform uniting classical 16-zone geometry, 32-Pada main entrance mapping, and Panchtatva balancing for homes and enterprises.'}
               </p>
 
@@ -113,8 +113,8 @@ export const Footer: React.FC<FooterProps> = ({
                   {isHi ? 'आधिकारिक विशेषज्ञ डेस्क: ' : 'Official Specialist Desk: '}
                 </strong>
                 {isHi
-                  ? 'अभिमंत्रित वास्तु सामग्री एवं सटीक मार्गदर्शन के लिए सीधे संपर्क करें: WhatsApp +91 9039757766'
-                  : 'For verified direction-specific Vastu corrections and energized (Abhimantrit) Vastu Samagri, contact Vedic Wisdom directly on WhatsApp: +91 9039757766.'}
+                  ? 'अभिमंत्रित वास्तु सामग्री एवं सटीक मार्गदर्शन के लिए सीधे संपर्क करें: व्हाट्सएप +91 9039757766'
+                  : 'For verified direction-specific Vastu corrections and energized Vastu Samagri, contact Vedic Wisdom directly on WhatsApp: +91 9039757766.'}
               </p>
             </div>
           </div>
@@ -131,10 +131,14 @@ export const Footer: React.FC<FooterProps> = ({
               </div>
               <div className="flex flex-col">
                 <span className="font-serif text-2xl font-bold text-[#4A2E16] tracking-wide">
-                  VASTUVEDA <span className="text-[#B88628]">AI</span>
+                  {isHi ? (
+                    <>वास्तुवेद <span className="text-[#B88628]">एआई</span></>
+                  ) : (
+                    <>VASTUVEDA <span className="text-[#B88628]">AI</span></>
+                  )}
                 </span>
                 <span className="text-xs font-bold tracking-widest uppercase text-[#4A2E16]/80">
-                  {isHi ? 'हमारे बारे में • Vedic Wisdom' : 'About Us • Vedic Wisdom'}
+                  {isHi ? 'हमारे बारे में • वैदिक विज़डम' : 'About Us • Vedic Wisdom'}
                 </span>
               </div>
             </div>
@@ -147,13 +151,13 @@ export const Footer: React.FC<FooterProps> = ({
 
             <p className="text-[16px] sm:text-[17px] text-[#3B2410] leading-[1.65]">
               {isHi
-                ? "वैदिक विज़डम (Vedic Wisdom) द्वारा विकसित। आवासीय व व्यावसायिक स्थानों के लिए बिना तोड़फोड़ रंगों, धातुओं व दिशा संतुलन पर आधारित पारंपरिक एवं सांस्कृतिक वास्तु मार्गदर्शन।"
+                ? "वैदिक विज़डम द्वारा विकसित। आवासीय व व्यावसायिक स्थानों के लिए बिना तोड़फोड़ रंगों, धातुओं व दिशा संतुलन पर आधारित पारंपरिक एवं सांस्कृतिक वास्तु मार्गदर्शन।"
                 : "Developed by Vedic Wisdom. Providing authentic zero-demolition spatial harmony analysis, 32-Pada main entrance diagnostics, and cultural Vastu insights for residential and commercial spaces."}
             </p>
 
             <div className="pt-2 flex items-center space-x-2.5 text-[16px] font-bold text-[#1B6B50]">
               <ShieldCheck className="w-5 h-5 shrink-0" />
-              <span>{isHi ? "शून्य तोड़फोड़ गारंटी (Zero Demolition Guarantee)" : "100% Zero-Demolition Spatial Remedies"}</span>
+              <span>{isHi ? "100% शून्य तोड़फोड़ स्थानिक उपाय" : "100% Zero-Demolition Spatial Remedies"}</span>
             </div>
           </div>
 
@@ -167,7 +171,9 @@ export const Footer: React.FC<FooterProps> = ({
               <div className="flex items-start space-x-3 py-1">
                 <MapPin className="w-5 h-5 text-[#B88628] shrink-0 mt-1" />
                 <span>
-                  121, Maple Heights, Hoshangabad Road, Bhopal, MP, India
+                  {isHi
+                    ? '121, मेपल हाइट्स, होशंगाबाद रोड, भोपाल, मध्य प्रदेश, भारत'
+                    : '121, Maple Heights, Hoshangabad Road, Bhopal, MP, India'}
                 </span>
               </div>
 
@@ -178,7 +184,7 @@ export const Footer: React.FC<FooterProps> = ({
                 className="min-h-[48px] flex items-center space-x-3 text-[#3B2410] hover:text-[#4A2E16] font-bold transition-colors py-1"
               >
                 <Phone className="w-5 h-5 text-[#1B6B50] shrink-0" />
-                <span>WhatsApp / Call: +91 9039757766</span>
+                <span>{isHi ? 'व्हाट्सएप / कॉल: +91 9039757766' : 'WhatsApp / Call: +91 9039757766'}</span>
               </a>
 
               <a 
@@ -206,7 +212,7 @@ export const Footer: React.FC<FooterProps> = ({
                     className="min-h-[48px] w-full flex items-center gap-2 hover:text-[#B88628] transition-colors text-left cursor-pointer text-[#4A2E16] font-extrabold"
                   >
                     <BookOpen className="w-4 h-4 text-[#B88628] shrink-0" />
-                    <span>{isHi ? "उपयोग मार्गदर्शिका (User Manual)" : "User Manual (Step-by-Step Guide)"}</span>
+                    <span>{isHi ? 'उपयोग मार्गदर्शिका' : 'User Manual (Step-by-Step Guide)'}</span>
                   </button>
                 </li>
               )}
@@ -218,7 +224,7 @@ export const Footer: React.FC<FooterProps> = ({
                     className="min-h-[48px] w-full flex items-center gap-2 hover:text-[#B88628] transition-colors text-left cursor-pointer text-[#4A2E16] font-bold"
                   >
                     <GraduationCap className="w-4 h-4 text-[#B88628] shrink-0" />
-                    <span>{isHi ? "वैदिक वास्तु पाठ्यक्रम" : "Vedic Vastu Shastra Courses"}</span>
+                    <span>{isHi ? 'वैदिक वास्तु पाठ्यक्रम' : 'Vedic Vastu Shastra Courses'}</span>
                   </button>
                 </li>
               )}
@@ -230,7 +236,7 @@ export const Footer: React.FC<FooterProps> = ({
                     className="min-h-[48px] w-full flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-50/90 hover:bg-rose-100 border border-rose-300 text-rose-800 transition-colors text-left cursor-pointer font-extrabold text-[15px]"
                   >
                     <Trash2 className="w-4 h-4 text-rose-600 shrink-0" />
-                    <span>{isHi ? "मेरा सारा डेटा हटाएं (Delete All Data)" : "Delete All My Data"}</span>
+                    <span>{isHi ? 'मेरा सारा डेटा हटाएं' : 'Delete All My Data'}</span>
                   </button>
                 </li>
               )}
@@ -240,7 +246,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => handleLegalClick('disclaimer')}
                   className="min-h-[48px] w-full flex items-center hover:text-[#B88628] transition-colors text-left cursor-pointer text-[#4A2E16] font-bold"
                 >
-                  ⚖️ {isHi ? "पारंपरिक ज्ञान अस्वीकरण" : "Traditional Knowledge Disclaimer"}
+                  ⚖️ {isHi ? 'पारंपरिक ज्ञान अस्वीकरण' : 'Traditional Knowledge Disclaimer'}
                 </button>
               </li>
               <li>
@@ -249,7 +255,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => handleLegalClick('privacy')}
                   className="min-h-[48px] w-full flex items-center hover:text-[#B88628] transition-colors text-left cursor-pointer text-[#3B2410] font-semibold"
                 >
-                  🔒 {isHi ? "गोपनीयता नीति (Privacy Policy)" : "Privacy Policy (DPDP & GDPR)"}
+                  🔒 {isHi ? 'गोपनीयता नीति (DPDP)' : 'Privacy Policy (DPDP & GDPR)'}
                 </button>
               </li>
               <li>
@@ -258,7 +264,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => handleLegalClick('terms')}
                   className="min-h-[48px] w-full flex items-center hover:text-[#B88628] transition-colors text-left cursor-pointer text-[#3B2410] font-semibold"
                 >
-                  📄 {isHi ? "सेवा की शर्तें (Terms of Service)" : "Terms of Service"}
+                  📄 {isHi ? 'सेवा की शर्तें' : 'Terms of Service'}
                 </button>
               </li>
               <li>
@@ -267,7 +273,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => handleLegalClick('cookies')}
                   className="min-h-[48px] w-full flex items-center hover:text-[#B88628] transition-colors text-left cursor-pointer text-[#3B2410] font-semibold"
                 >
-                  🍪 {isHi ? "कुकी नीति (Cookie Policy)" : "Cookie Policy"}
+                  🍪 {isHi ? 'कुकी नीति' : 'Cookie Policy'}
                 </button>
               </li>
               {onOpenCookieSettings && (
@@ -277,7 +283,7 @@ export const Footer: React.FC<FooterProps> = ({
                     onClick={onOpenCookieSettings}
                     className="min-h-[48px] w-full flex items-center hover:text-[#B88628] transition-colors text-left cursor-pointer text-[#4A2E16] font-semibold"
                   >
-                    ⚙️ {isHi ? "कुकी सेटिंग्स (Cookie Settings)" : "Cookie Settings"}
+                    ⚙️ {isHi ? 'कुकी सेटिंग्स' : 'Cookie Settings'}
                   </button>
                 </li>
               )}
@@ -370,10 +376,16 @@ export const Footer: React.FC<FooterProps> = ({
         {/* DYNAMIC COPYRIGHT & ATTRIBUTION */}
         <div className="flex flex-col sm:flex-row items-center justify-between text-[15px] text-[#3B2410] gap-3">
           <div>
-            © 2026 <span className="text-[#4A2E16] font-bold">VastuVeda AI — Vedic Wisdom</span>. {isHi ? "सर्वाधिकार सुरक्षित।" : "All rights reserved."}
+            © 2026{' '}
+            <span className="text-[#4A2E16] font-bold">
+              {isHi ? 'वास्तुवेद एआई — वैदिक विज़डम' : 'VastuVeda AI — Vedic Wisdom'}
+            </span>
+            . {isHi ? 'सर्वाधिकार सुरक्षित।' : 'All rights reserved.'}
           </div>
           <div className="text-[15px] text-[#4A2E16] font-bold text-center sm:text-right">
-            Developed By: Vedic Wisdom • WhatsApp: +91 9039757766
+            {isHi
+              ? 'विकासकर्ता: वैदिक विज़डम • व्हाट्सएप: +91 9039757766'
+              : 'Developed By: Vedic Wisdom • WhatsApp: +91 9039757766'}
           </div>
         </div>
 

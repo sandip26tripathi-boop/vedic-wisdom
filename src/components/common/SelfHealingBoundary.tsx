@@ -118,7 +118,7 @@ export class SelfHealingBoundary extends Component<
             className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] hover:opacity-95 border border-[#B88628] text-[#38210D] text-sm font-bold shadow-md cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" />
-            <span>{isHi ? 'पुनः प्रारंभ करें (Recover)' : 'Restore Module'}</span>
+            <span>{isHi ? 'पुनः प्रारंभ करें' : 'Restore Module'}</span>
           </button>
         </div>
       );

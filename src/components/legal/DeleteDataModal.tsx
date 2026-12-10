@@ -51,7 +51,7 @@ export const DeleteDataModal: React.FC<DeleteDataModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cancel deletion"
+            aria-label={isHi ? 'डेटा हटाना रद्द करें' : 'Cancel deletion'}
             className="p-1.5 rounded-lg text-rose-700 hover:bg-rose-100 cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -61,7 +61,7 @@ export const DeleteDataModal: React.FC<DeleteDataModalProps> = ({
         <div className="p-5 space-y-3 text-xs sm:text-sm leading-relaxed">
           <p className="font-semibold text-[#4A2E16]">
             {isHi
-              ? 'पुष्टि करने पर, VastuVeda AI — Vedic Wisdom निम्नलिखित सभी रिकॉर्ड स्थायी रूप से मिटा देगा:'
+              ? 'पुष्टि करने पर, वास्तुवेद एआई — वैदिक विज़डम निम्नलिखित सभी रिकॉर्ड स्थायी रूप से मिटा देगा:'
               : 'Upon confirmation, VastuVeda AI — Vedic Wisdom will permanently erase all of your records:'}
           </p>
 
@@ -69,21 +69,21 @@ export const DeleteDataModal: React.FC<DeleteDataModalProps> = ({
             <li>
               •{' '}
               {isHi
-                ? 'Firebase Firestore में सहेजी गई आपकी सभी वास्तु रिपोर्ट्स'
-                : 'All Vastu reports & records stored in Firebase Firestore'}{' '}
+                ? 'क्लाउड डेटाबेस में सहेजी गई आपकी सभी वास्तु रिपोर्ट्स'
+                : 'All Vastu reports & records stored in cloud database'}{' '}
               {user?.email ? `(${user.email})` : ''}
             </li>
             <li>
               •{' '}
               {isHi
-                ? 'ब्राउज़र का पूरा localStorage एवं sessionStorage ड्राफ्ट डेटा'
-                : 'All browser localStorage and sessionStorage keys & form drafts'}
+                ? 'ब्राउज़र का पूरा स्थानीय स्टोरेज एवं सत्र ड्राफ्ट डेटा'
+                : 'All browser local storage and session form drafts'}
             </li>
             <li>
               •{' '}
               {isHi
                 ? 'ऑफ़लाइन सिंक कतार एवं सक्रिय लॉगिन सत्र (स्वचालित साइन-आउट)'
-                : 'Offline IndexedDB queue & active session (clean automatic sign-out)'}
+                : 'Offline sync queue & active session (clean automatic sign-out)'}
             </li>
           </ul>
 

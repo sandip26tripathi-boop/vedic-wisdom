@@ -93,10 +93,14 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
             <div className="flex flex-col min-w-0">
               <span className="font-serif text-[11.5px] min-[360px]:text-sm sm:text-xl font-bold tracking-tighter min-[360px]:tracking-tight sm:tracking-wider text-[#4A2E16] flex items-center gap-0.5 sm:gap-1 whitespace-nowrap">
-                VASTUVEDA <span className="text-[#B88628]">AI</span>
+                {isHi ? (
+                  <>वास्तुवेद <span className="text-[#B88628]">एआई</span></>
+                ) : (
+                  <>VASTUVEDA <span className="text-[#B88628]">AI</span></>
+                )}
               </span>
               <span className="text-[8.5px] min-[360px]:text-[9.5px] sm:text-[11px] font-semibold text-[#3B2410] tracking-wide uppercase truncate">
-                Vedic Wisdom
+                {isHi ? 'वैदिक विज़डम' : 'Vedic Wisdom'}
               </span>
             </div>
           </a>
@@ -198,8 +202,24 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={onThemeToggle}
               className="p-1 min-[360px]:p-1.5 sm:p-2 rounded-full border border-[#DEC07C] bg-[#FAF0D7] text-[#4A2E16] hover:bg-[#F3E3C3] transition-colors cursor-pointer shrink-0"
-              aria-label={currentTheme === 'dark' ? 'Switch to Bright Pearl Ivory Mode' : 'Switch to Warm Parchment Mode'}
-              title={currentTheme === 'dark' ? 'Bright Ivory Mode' : 'Eye-Comfort Parchment Mode'}
+              aria-label={
+                isHi
+                  ? currentTheme === 'dark'
+                    ? 'आइवरी मोड पर स्विच करें'
+                    : 'पर्चमेंट मोड पर स्विच करें'
+                  : currentTheme === 'dark'
+                  ? 'Switch to Bright Pearl Ivory Mode'
+                  : 'Switch to Warm Parchment Mode'
+              }
+              title={
+                isHi
+                  ? currentTheme === 'dark'
+                    ? 'आइवरी मोड'
+                    : 'पर्चमेंट मोड'
+                  : currentTheme === 'dark'
+                  ? 'Bright Ivory Mode'
+                  : 'Eye-Comfort Parchment Mode'
+              }
             >
               {currentTheme === 'dark' ? (
                 <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#B88628]" />
@@ -219,7 +239,7 @@ export const Header: React.FC<HeaderProps> = ({
                   {user.avatar ? (
                     <img
                       src={user.avatar}
-                      alt={user.name || 'User'}
+                      alt={user.name || (isHi ? 'उपयोगकर्ता' : 'User')}
                       className="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover border border-[#B88628]"
                     />
                   ) : (
@@ -228,7 +248,7 @@ export const Header: React.FC<HeaderProps> = ({
                     </div>
                   )}
                   <span className="hidden xl:inline text-xs font-semibold text-[#3B2410] max-w-[90px] truncate">
-                    {user.name || 'Account'}
+                    {user.name || (isHi ? 'खाता' : 'Account')}
                   </span>
                 </button>
 
@@ -236,7 +256,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-[#FFFDF8] border border-[#DEC07C] shadow-2xl p-2 z-50 text-xs">
                     <div className="p-2 border-b border-[#DEC07C]/60">
                       <div className="font-bold text-[#4A2E16] truncate">
-                        {user.name || 'User'}
+                        {user.name || (isHi ? 'उपयोगकर्ता' : 'User')}
                       </div>
                       <div className="text-[11px] text-[#3B2410]/80 truncate">
                         {user.email}

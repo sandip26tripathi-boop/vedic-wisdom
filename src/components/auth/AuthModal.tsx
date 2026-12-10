@@ -302,8 +302,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       if (err.code === 'auth/unauthorized-domain') {
         const currentDomain = typeof window !== 'undefined' ? window.location.hostname : 'domain';
         setErrorMsg(isHi
-          ? `यह डोमेन (${currentDomain}) Firebase Authorized Domains में नहीं है। आप नीचे सीधे ईमेल से प्रवेश कर सकते हैं।`
-          : `Domain (${currentDomain}) is not authorized in Firebase Console. You can sign in directly with email below.`);
+          ? `यह डोमेन (${currentDomain}) अधिकृत डोमेन सूची में नहीं है। आप नीचे सीधे ईमेल से प्रवेश कर सकते हैं।`
+          : `Domain (${currentDomain}) is not authorized for sign-in. You can sign in directly with email below.`);
         return;
       }
 
@@ -405,7 +405,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   ? 'अपनी रिपोर्ट्स, 32-पद ऑडिट एवं डैशबोर्ड तक पहुँचने हेतु लॉगिन करें।'
                   : 'Access your Vastu dossiers, 32-Pada evaluations & dashboard.')
               : (isHi
-                  ? 'VastuVeda AI — वैदिक विज़डम से जुड़ें और व्यक्तिगत सेवाएं प्राप्त करें।'
+                  ? 'वास्तुवेद एआई — वैदिक विज़डम से जुड़ें और व्यक्तिगत सेवाएं प्राप्त करें।'
                   : 'Join VastuVeda AI — Vedic Wisdom for spatial harmony & learning.')}
           </p>
         </div>
@@ -537,7 +537,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
               <div className="relative flex justify-center text-[10px] uppercase font-bold tracking-wider">
                 <span className="bg-[#FAF9F6] dark:bg-[#111827] px-3 text-slate-400 dark:text-slate-500">
-                  {isHi ? 'या WhatsApp / Email से जारी रखें' : 'or Continue with WhatsApp / Email'}
+                  {isHi ? 'या व्हाट्सएप / ईमेल से जारी रखें' : 'or Continue with WhatsApp / Email'}
                 </span>
               </div>
             </div>
@@ -637,8 +637,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   {isLoading
                     ? (isHi ? 'सत्यापन किया जा रहा है...' : 'Verifying Account...')
                     : authMode === 'signup'
-                      ? (isHi ? 'WhatsApp / Email से आगे बढ़ें' : 'Continue with WhatsApp / Email')
-                      : (isHi ? 'WhatsApp / Email से साइन इन करें' : 'Continue with WhatsApp / Email')}
+                      ? (isHi ? 'व्हाट्सएप / ईमेल से आगे बढ़ें' : 'Continue with WhatsApp / Email')
+                      : (isHi ? 'व्हाट्सएप / ईमेल से साइन इन करें' : 'Continue with WhatsApp / Email')}
                 </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
@@ -654,7 +654,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onClick={() => { setAuthMode('signup'); setErrorMsg(''); }}
                     className="font-bold text-[#B45309] dark:text-[#F3E5AB] hover:underline cursor-pointer"
                   >
-                    {isHi ? 'नया खाता बनाएं (Sign Up)' : 'Sign Up here'}
+                    {isHi ? 'नया खाता बनाएं' : 'Sign Up here'}
                   </button>
                 </p>
               ) : (
@@ -665,7 +665,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onClick={() => { setAuthMode('signin'); setErrorMsg(''); }}
                     className="font-bold text-[#B45309] dark:text-[#F3E5AB] hover:underline cursor-pointer"
                   >
-                    {isHi ? 'साइन इन करें (Sign In)' : 'Sign In here'}
+                    {isHi ? 'साइन इन करें' : 'Sign In here'}
                   </button>
                 </p>
               )}

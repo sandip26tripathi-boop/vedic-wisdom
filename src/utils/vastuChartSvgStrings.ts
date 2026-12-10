@@ -86,11 +86,11 @@ export function build16ZoneBarChartSvg(zones: Zone16ScoreItem[], isHi: boolean =
     ${barsSvg}
     <g transform="translate(${padL}, ${height - 7})">
       <rect x="0" y="-7" width="8" height="8" rx="2" fill="#1B6B50" />
-      <text x="12" y="0" font-family="sans-serif" font-size="8.5" font-weight="700" fill="#4A2E16">${isHi ? 'उत्तम (75+)' : 'Uttam (75+)'}</text>
-      <rect x="85" y="-7" width="8" height="8" rx="2" fill="#D4A23E" />
-      <text x="97" y="0" font-family="sans-serif" font-size="8.5" font-weight="700" fill="#4A2E16">${isHi ? 'सामान्य (55–74)' : 'Samanya (55–74)'}</text>
-      <rect x="195" y="-7" width="8" height="8" rx="2" fill="#C84B31" />
-      <text x="207" y="0" font-family="sans-serif" font-size="8.5" font-weight="700" fill="#4A2E16">${esc(isHi ? 'ध्यान योग्य (<55)' : 'Dhyan Yogya (<55)')}</text>
+      <text x="12" y="0" font-family="sans-serif" font-size="8.5" font-weight="700" fill="#4A2E16">${isHi ? 'उत्तम (75+)' : 'Excellent (75+)'}</text>
+      <rect x="92" y="-7" width="8" height="8" rx="2" fill="#D4A23E" />
+      <text x="104" y="0" font-family="sans-serif" font-size="8.5" font-weight="700" fill="#4A2E16">${isHi ? 'सामान्य (55–74)' : 'Moderate (55–74)'}</text>
+      <rect x="206" y="-7" width="8" height="8" rx="2" fill="#C84B31" />
+      <text x="218" y="0" font-family="sans-serif" font-size="8.5" font-weight="700" fill="#4A2E16">${esc(isHi ? 'ध्यान योग्य (<55)' : 'Needs Attention (<55)')}</text>
     </g>
   </svg>`;
 }
@@ -215,7 +215,7 @@ export function buildEntrance32PadaArcSvg(
         <rect x="242" y="${py - 12}" width="184" height="30" rx="7" fill="#FAF0D7" stroke="${badgeBg}" stroke-width="1" />
         <text x="250" y="${py}" font-family="sans-serif" font-size="10" font-weight="800" fill="#4A2E16">${esc(p.code)} – ${esc(isHi ? p.devtaNameHi : p.devtaName)}</text>
         <text x="418" y="${py}" text-anchor="end" font-family="sans-serif" font-size="10.5" font-weight="900" fill="${badgeBg}">${p.overlapPercent}%</text>
-        <text x="250" y="${py + 12}" font-family="sans-serif" font-size="8.2" font-weight="700" fill="${badgeBg}">${p.isBeneficial ? (isHi ? 'लाभदायक पद (Beneficial)' : 'Beneficial Pada') : (isHi ? 'हानिकारक पद (Imbalanced)' : 'Imbalanced Pada')}</text>
+        <text x="250" y="${py + 12}" font-family="sans-serif" font-size="8.2" font-weight="700" fill="${badgeBg}">${p.isBeneficial ? (isHi ? 'लाभदायक पद' : 'Beneficial Pada') : (isHi ? 'हानिकारक पद' : 'Imbalanced Pada')}</text>
       `;
     })
     .join('');

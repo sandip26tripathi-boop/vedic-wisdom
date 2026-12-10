@@ -96,9 +96,15 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
               </div>
               <div>
                 <div className="font-serif text-base sm:text-lg font-extrabold text-[#4A2E16]">
-                  VastuVeda AI <span className="text-[#B88628]">• Dashboard</span>
+                  {isHi ? (
+                    <>वास्तुवेद एआई <span className="text-[#B88628]">• डैशबोर्ड</span></>
+                  ) : (
+                    <>VastuVeda AI <span className="text-[#B88628]">• Dashboard</span></>
+                  )}
                 </div>
-                <div className="text-[11px] font-semibold text-[#8B4513]">Vedic Wisdom • Pure Vedic Vastu</div>
+                <div className="text-[11px] font-semibold text-[#8B4513]">
+                  {isHi ? 'वैदिक विज़डम • शुद्ध वैदिक वास्तु' : 'Vedic Wisdom • Pure Vedic Vastu'}
+                </div>
               </div>
             </div>
           </div>
@@ -124,7 +130,9 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
 
             <a
               href={`https://wa.me/919039757766?text=${encodeURIComponent(
-                `Namaste Vedic Wisdom Specialist Desk, I am accessing my VastuVeda AI Dashboard (${user?.name || 'User'}).`
+                isHi
+                  ? `नमस्ते वैदिक विज़डम विशेषज्ञ डेस्क, मैं अपना वास्तुवेद एआई डैशबोर्ड उपयोग कर रहा/रही हूँ (${user?.name || 'उपयोगकर्ता'})।`
+                  : `Namaste Vedic Wisdom Specialist Desk, I am accessing my VastuVeda AI Dashboard (${user?.name || 'User'}).`
               )}`}
               target="_blank"
               rel="noopener noreferrer"
@@ -188,7 +196,7 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
             <div className="flex items-center gap-2">
               <FileText className="w-5 h-5 text-[#B88628]" />
               <h2 className="font-serif text-lg sm:text-xl font-extrabold text-[#4A2E16]">
-                {isHi ? 'सहेजी गई वास्तु रिपोर्ट्स (Saved Vastu Dossiers)' : 'Saved Vastu Dossiers'}
+                {isHi ? 'सहेजी गई वास्तु रिपोर्ट्स' : 'Saved Vastu Dossiers'}
               </h2>
             </div>
             <span className="px-3 py-1 rounded-full bg-[#FAF0D7] border border-[#DEC07C] text-xs font-bold text-[#4A2E16]">
@@ -229,7 +237,13 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
                         {rep.reportId || 'VASTU-REPORT'} • {rep.mode || 'home'}
                       </div>
                       <div className="font-serif text-base font-extrabold text-[#4A2E16]">
-                        {rep.clientName ? `Prepared For: ${rep.clientName}` : isHi ? rep.gradeHi : rep.gradeEn}
+                        {rep.clientName
+                          ? isHi
+                            ? `रिपोर्ट तैयार की गई: ${rep.clientName}`
+                            : `Prepared For: ${rep.clientName}`
+                          : isHi
+                          ? rep.gradeHi
+                          : rep.gradeEn}
                       </div>
                     </div>
                     <div className="px-3 py-1 rounded-xl bg-[#FAF0D7] border border-[#B88628] text-sm font-black text-[#4A2E16]">
@@ -275,12 +289,12 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
           <div className="space-y-1">
             <h2 className="font-serif text-base sm:text-lg font-extrabold text-rose-900 flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-rose-600" />
-              <span>{isHi ? 'शून्य-प्रतिधारण गोपनीयता नियंत्रण (Privacy Control)' : 'Zero-Retention Privacy Control'}</span>
+              <span>{isHi ? 'शून्य-प्रतिधारण गोपनीयता नियंत्रण' : 'Zero-Retention Privacy Control'}</span>
             </h2>
             <p className="text-xs sm:text-sm text-rose-950">
               {isHi
-                ? 'आप एक क्लिक में अपनी सभी क्लाउड रिपोर्ट्स (Firestore), ब्राउज़र स्टोरेज और लॉगिन सत्र स्थायी रूप से हटा सकते हैं।'
-                : 'Permanently delete all your saved Firestore cloud reports, clear browser localStorage & sessionStorage, and sign out cleanly.'}
+                ? 'आप एक क्लिक में अपनी सभी क्लाउड रिपोर्ट्स, ब्राउज़र स्टोरेज और लॉगिन सत्र स्थायी रूप से हटा सकते हैं।'
+                : 'Permanently delete all your saved cloud reports, clear browser local storage & session storage, and sign out cleanly.'}
             </p>
           </div>
           <button
@@ -289,7 +303,7 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
             className="min-h-[46px] px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 shadow-md shrink-0 cursor-pointer"
           >
             <Trash2 className="w-4 h-4" />
-            <span>{isHi ? 'मेरा सारा डेटा हटाएं (Delete All Data)' : 'Delete All My Data'}</span>
+            <span>{isHi ? 'मेरा सारा डेटा हटाएं' : 'Delete All My Data'}</span>
           </button>
         </section>
       </main>

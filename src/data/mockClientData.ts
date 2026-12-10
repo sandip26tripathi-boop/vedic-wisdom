@@ -1,4 +1,4 @@
-import { ActiveConsultation, EnrolledCourseStatus, SpatialRemedy, UserProfile } from '../types/index.ts';
+import { ActiveAuditPipeline, EnrolledCourseStatus, SpatialRemedy, UserProfile } from '../types/index.ts';
 
 export const defaultMockUser: UserProfile = {
   id: 'usr_vedic_9009',
@@ -136,7 +136,7 @@ export const sampleFloorplans = [
   }
 ];
 
-export const mockActiveConsultations: ActiveConsultation[] = [
+export const mockActiveConsultations: ActiveAuditPipeline[] = [
   {
     id: 'CNS-2026-IND-01',
     title: 'Automotive Component Plant Spatial Energy Neutralization',

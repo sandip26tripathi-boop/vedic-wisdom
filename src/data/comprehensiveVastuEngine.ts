@@ -757,7 +757,7 @@ export const ALL_TAG_ITEMS: TagItemMeta[] = [
     id: 'bar',
     mode: 'home',
     nameEn: 'Bar',
-    nameHi: 'बार (Bar)',
+    nameHi: 'बार कक्ष',
     subtitleEn: 'Social & Beverage Lounge',
     subtitleHi: 'पेय व मनोरंजन क्षेत्र',
     icon: 'Wine',
@@ -1093,7 +1093,7 @@ export const ALL_TAG_ITEMS: TagItemMeta[] = [
     id: 'inverter',
     mode: 'home',
     nameEn: 'Inverter',
-    nameHi: 'इन्वर्टर (Inverter)',
+    nameHi: 'इन्वर्टर',
     subtitleEn: 'Stored Electrical Fire Backup',
     subtitleHi: 'विद्युत ऊर्जा बैकअप',
     icon: 'BatteryCharging',
@@ -1141,7 +1141,7 @@ export const ALL_TAG_ITEMS: TagItemMeta[] = [
     id: 'gas_stove',
     mode: 'home',
     nameEn: 'Gas Stove',
-    nameHi: 'गैस चूल्हा (Stove)',
+    nameHi: 'गैस चूल्हा',
     subtitleEn: 'Primary Agni Burner Point',
     subtitleHi: 'मुख्य अग्नि ऊर्जा केंद्र',
     icon: 'Flame',
@@ -1237,7 +1237,7 @@ export const ALL_TAG_ITEMS: TagItemMeta[] = [
     id: 'pets',
     mode: 'home',
     nameEn: 'Pets',
-    nameHi: 'पालतू पशु (Pets)',
+    nameHi: 'पालतू पशु स्थान',
     subtitleEn: 'Companionship & Living Energy',
     subtitleHi: 'जीवंत ऊर्जा व सद्भाव',
     icon: 'Dog',
@@ -1285,7 +1285,7 @@ export const ALL_TAG_ITEMS: TagItemMeta[] = [
     id: 'stairs',
     mode: 'home',
     nameEn: 'Staircase',
-    nameHi: 'सीढ़ी (Staircase)',
+    nameHi: 'सीढ़ी',
     subtitleEn: 'Structural Weight & Ascent',
     subtitleHi: 'भारी निर्माण व ऊर्ध्व गति',
     icon: 'Footprints',
@@ -1301,7 +1301,7 @@ export const ALL_TAG_ITEMS: TagItemMeta[] = [
     defectNoteEn: 'Staircase in North-East (Ishan) or Center puts heavy pressure on prosperity.',
     defectNoteHi: 'ईशान (NE) या ब्रह्मस्थान में सीढ़ी होने से मानसिक दबाव और प्रगति में रुकावट आती है।',
     idealTipsEn: ['Stairs should turn clockwise while climbing up.', 'Keep steps odd-numbered (e.g., 15, 17, 19).'],
-    idealTipsHi: ['चढ़ते समय सीढ़ियां घड़ी की सुई की दिशा (Clockwise) में घूमें।'],
+    idealTipsHi: ['चढ़ते समय सीढ़ियां घड़ी की सुई की दिशा (दक्षिणावर्त) में घूमें।'],
     remedyBaseEn: ['Apply a Brass or Aluminum strip on the first and last step depending on zone.', 'Never keep dustbins, toilets, or pooja under the stairs.'],
     remedyBaseHi: ['पहली व आखिरी सीढ़ी पर उपयुक्त धातु की पट्टी लगाएं।', 'सीढ़ी के नीचे मंदिर या शौचालय बिल्कुल न बनाएं।']
   },
@@ -1505,7 +1505,7 @@ export const ALL_TAG_ITEMS: TagItemMeta[] = [
     id: 'office_accounts',
     mode: 'office',
     nameEn: 'Account Department',
-    nameHi: 'लेखा विभाग (Accounts)',
+    nameHi: 'लेखा विभाग',
     subtitleEn: 'Finance, Billing & Cashflow',
     subtitleHi: 'वित्त, हिसाब-किताब व कैशफ्लो',
     icon: 'Calculator',
@@ -1625,7 +1625,7 @@ export const ALL_TAG_ITEMS: TagItemMeta[] = [
     id: 'office_water',
     mode: 'office',
     nameEn: 'Drinking Water',
-    nameHi: 'पीने का पानी (RO / Dispenser)',
+    nameHi: 'पीने का पानी / आरओ डिस्पेंसर',
     subtitleEn: 'Hydration & Vital Flow',
     subtitleHi: 'पेयजल व प्राण प्रवाह',
     icon: 'Droplets',
@@ -1745,7 +1745,7 @@ export const ALL_TAG_ITEMS: TagItemMeta[] = [
     id: 'office_ac',
     mode: 'office',
     nameEn: 'Office AC',
-    nameHi: 'ऑफिस एसी (Office AC)',
+    nameHi: 'ऑफिस एसी',
     subtitleEn: 'Climate & Calm Environment',
     subtitleHi: 'शीतल व शांत कार्य वातावरण',
     icon: 'Wind',
@@ -1889,7 +1889,7 @@ export const ALL_TAG_ITEMS: TagItemMeta[] = [
     id: 'office_waiting',
     mode: 'office',
     nameEn: 'Waiting Room',
-    nameHi: 'प्रतीक्षा कक्ष (Waiting Room)',
+    nameHi: 'प्रतीक्षा कक्ष',
     subtitleEn: 'Visitor Comfort & Patience',
     subtitleHi: 'आगंतुक विश्राम व धैर्य',
     icon: 'Armchair',
@@ -2167,6 +2167,15 @@ export function evaluateTagItem(
   const zoneEl = dir.element;
   const itemEl = meta.element;
 
+  const ELEMENT_HI_MAP: Record<PanchtatvaElement, string> = {
+    Water: 'जल',
+    Air: 'वायु',
+    Fire: 'अग्नि',
+    Earth: 'पृथ्वी',
+    Space: 'आकाश'
+  };
+  const itemElHi = ELEMENT_HI_MAP[itemEl] || 'ऊर्जा';
+
   let panchtatvaConflictEn = `Balanced — ${dir.elementEn} harmonizes with ${itemEl}`;
   let panchtatvaConflictHi = `संतुलित — ${dir.elementHi} के अनुकूल`;
 
@@ -2176,7 +2185,7 @@ export function evaluateTagItem(
       panchtatvaConflictHi = `${dir.elementHi} क्षेत्र में ऊर्जा का असंतुलन`;
     } else {
       panchtatvaConflictEn = `${itemEl} Energy clashing with ${dir.elementEn} (${code})`;
-      panchtatvaConflictHi = `${dir.elementHi} (${code}) के साथ ${itemEl} तत्व का टकराव`;
+      panchtatvaConflictHi = `${dir.elementHi} (${code}) के साथ ${itemElHi} तत्व का टकराव`;
     }
   }
 
@@ -2410,11 +2419,11 @@ function build16ZoneAndPanchtatva(
   });
 
   const elDefs: { element: PanchtatvaElement; nameEn: string; nameHi: string; colorHex: string }[] = [
-    { element: 'Water', nameEn: 'Water (Jal)', nameHi: 'जल तत्व (Water)', colorHex: '#2563EB' },
-    { element: 'Air', nameEn: 'Air (Vayu)', nameHi: 'वायु तत्व (Air)', colorHex: '#16A34A' },
-    { element: 'Fire', nameEn: 'Fire (Agni)', nameHi: 'अग्नि तत्व (Fire)', colorHex: '#DC2626' },
-    { element: 'Earth', nameEn: 'Earth (Prithvi)', nameHi: 'पृथ्वी तत्व (Earth)', colorHex: '#CA8A04' },
-    { element: 'Space', nameEn: 'Space (Akash)', nameHi: 'आकाश तत्व (Space)', colorHex: '#7C3AED' }
+    { element: 'Water', nameEn: 'Water Element', nameHi: 'जल तत्व', colorHex: '#2563EB' },
+    { element: 'Air', nameEn: 'Air Element', nameHi: 'वायु तत्व', colorHex: '#16A34A' },
+    { element: 'Fire', nameEn: 'Fire Element', nameHi: 'अग्नि तत्व', colorHex: '#DC2626' },
+    { element: 'Earth', nameEn: 'Earth Element', nameHi: 'पृथ्वी तत्व', colorHex: '#CA8A04' },
+    { element: 'Space', nameEn: 'Space Element', nameHi: 'आकाश तत्व', colorHex: '#7C3AED' }
   ];
 
   const rawScores = elDefs.map((ed) => {
@@ -2438,7 +2447,7 @@ function build16ZoneAndPanchtatva(
       score: r.score,
       sharePct,
       colorHex: r.colorHex,
-      statusEn: r.score >= 75 ? 'Uttam (Balanced)' : r.score >= 58 ? 'Samanya (Moderate)' : 'Dhyan Yogya (Low)',
+      statusEn: r.score >= 75 ? 'Balanced' : r.score >= 58 ? 'Moderate' : 'Needs Attention',
       statusHi: r.score >= 75 ? 'उत्तम (संतुलित)' : r.score >= 58 ? 'सामान्य' : 'ध्यान योग्य'
     };
   });
@@ -2571,7 +2580,7 @@ export function generateComprehensiveVastuReport(
   const topTakeawaysEn: string[] = [
     primaryEnt?.entranceGeometry
       ? `32-Pada Main Entrance (${primaryEnt.entranceGeometry.centerDeg}°): ${primaryEnt.entranceGeometry.beneficialOverlapPct}% beneficial Pada overlap (${primaryEnt.touchedPadas?.map((p) => `${p.code} ${p.overlapPercent}%`).join(', ')}).`
-      : `Overall 16-Zone Harmony Score is ${overallScore}/100 with ${balancedItems.length} Uttam (Auspicious) zones.`,
+      : `Overall 16-Zone Harmony Score is ${overallScore}/100 with ${balancedItems.length} auspicious zones.`,
     `Plot Geometry (${plotGeometry.shapeLabelEn}): ${plotGeometry.areaSqFt} sq.ft; strongest element is ${strongestEl.nameEn} (${strongestEl.score}/100).`,
     priorityZone
       ? `Top Priority Area: ${priorityZone.nameEn} in ${priorityZone.directionNameEn} (${priorityZone.directionCode}) — ${priorityZone.panchtatvaConflictEn}.`

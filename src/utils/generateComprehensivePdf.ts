@@ -15,27 +15,54 @@ import {
 import { Language } from '../types';
 
 const ADVISORY_EN =
-  'Note on Remedies & Energized Materials: For authentic, direction-specific Vastu corrections and properly energized (Abhimantrit) Vastu Samagri, please obtain and use only verified materials directly through the Vastu Specialist Desk at Vedic Wisdom (WhatsApp: +91 9039757766).';
+  'Note on Remedies & Energized Articles: For authentic, direction-specific Vastu corrections and properly energized Vastu articles, please obtain and use only verified materials directly through the Vastu Specialist Desk at Vedic Wisdom (WhatsApp: +91 9039757766).';
 
 const ADVISORY_HI =
-  'उपाय एवं सामग्री संबंधी महत्वपूर्ण नोट: इस रिपोर्ट से संबंधित सटीक वास्तु समाधान एवं शास्त्रोक्त विधि से अभिमंत्रित (Energized) वास्तु सामग्री के लिए कृपया सीधे वैदिक विज़डम के वास्तु विशेषज्ञ डेस्क (WhatsApp: +91 9039757766) से प्रमाणित सामग्री प्राप्त करके ही उपयोग करें।';
+  'उपाय एवं सामग्री संबंधी महत्वपूर्ण नोट: इस रिपोर्ट से संबंधित सटीक वास्तु समाधान एवं शास्त्रोक्त विधि से अभिमंत्रित वास्तु सामग्री के लिए कृपया सीधे वैदिक विज़डम के वास्तु विशेषज्ञ डेस्क (व्हाट्सएप: +91 9039757766) से प्रमाणित सामग्री प्राप्त करके ही उपयोग करें।';
+
+const ELEMENT_HI_LABEL: Record<string, string> = {
+  Water: 'जल तत्व',
+  Air: 'वायु तत्व',
+  Fire: 'अग्नि तत्व',
+  Earth: 'पृथ्वी तत्व',
+  Space: 'आकाश तत्व'
+};
 
 const CLASSICAL_PRINCIPLES_EN = [
   {
     title: '1. Space & Brahmasthan Equilibrium',
-    body: 'The geometric centroid (Brahmasthan) represents Akash Tatva. Keeping the center light, unobstructed, and free of heavy columns preserves holistic energy circulation across all 16 directional vectors.'
+    body: 'The geometric centroid (Brahmasthan) represents the Space element. Keeping the center light, unobstructed, and free of heavy columns preserves holistic energy circulation across all 16 directional vectors.'
   },
   {
-    title: '2. Panchtatva Elemental Resonance',
+    title: '2. Five-Element (Panchtatva) Resonance',
     body: 'Each direction resonates with one of the Five Great Elements: Water (N-NE), Air (E-ESE), Fire (SE-SSE), Earth (S-SW), and Space/Metal (W-NW). Color, lighting, and functional activity must harmonize with the local element rather than conflict with it.'
   },
   {
     title: '3. 32-Pada Threshold Precision',
-    body: 'According to the classical Vastu Purusha Mandala, each quadrant wall houses 8 cosmic Padas (11.25 degrees each). Only the N3-N4, E3-E4, S3-S4, and W3-W4 threshold segments sustain unperturbed supportive inflow.'
+    body: 'According to the classical Vastu Purusha Mandala, each quadrant wall houses 8 directional Padas (11.25 degrees each). Only the N3-N4, E3-E4, S3-S4, and W3-W4 threshold segments sustain unperturbed supportive inflow.'
   },
   {
     title: '4. Zero-Demolition Directional Harmonization',
-    body: 'Imbalances caused by elemental clashes or corner cuts/extensions can be neutralized through Vedic Vastu color balancing, light modulation, and authentic Abhimantrit Vastu Samagri sourced through Vedic Wisdom.'
+    body: 'Imbalances caused by elemental clashes or corner cuts/extensions can be neutralized through Vedic Vastu color balancing, light modulation, and authentic energized Vastu articles sourced through Vedic Wisdom.'
+  }
+];
+
+const CLASSICAL_PRINCIPLES_HI = [
+  {
+    title: '1. आकाश तत्व एवं ब्रह्मस्थान संतुलन',
+    body: 'भवन का ज्यामितीय केंद्र (ब्रह्मस्थान) आकाश तत्व का प्रतिनिधित्व करता है। मध्य भाग को हल्का, खुला और भारी स्तंभों या निर्माण से मुक्त रखने पर सभी 16 दिशाओं में सकारात्मक ऊर्जा का सहज प्रवाह बना रहता है।'
+  },
+  {
+    title: '2. पंचतत्व ऊर्जा सामंजस्य',
+    body: 'प्रत्येक दिशा पांच महाभूतों में से किसी एक से जुड़ी होती है: जल (उत्तर-ईशान), वायु (पूर्व-ESE), अग्नि (आग्नेय-SSE), पृथ्वी (दक्षिण-नैऋत्य) और आकाश/धातु (पश्चिम-वायव्य)। रंग, प्रकाश और कक्ष उपयोग को स्थानीय तत्व के अनुकूल रखना आवश्यक है।'
+  },
+  {
+    title: '3. 32-पद मुख्य द्वार सूक्ष्म विश्लेषण',
+    body: 'शास्त्रीय वास्तु पुरुष मंडल के अनुसार प्रत्येक दिशा की दीवार में 8 विशिष्ट पद (प्रत्येक 11.25°) होते हैं। केवल N3, N4, E3, E4, S3, S4, W3 और W4 पद ही निर्बाध शुभ ऊर्जा प्रवाह प्रदान करते हैं।'
+  },
+  {
+    title: '4. शून्य तोड़-फोड़ दिशात्मक संतुलन',
+    body: 'तत्वीय टकराव या कटे/बढ़े कोनों से उत्पन्न असंतुलन को बिना किसी दीवार तोड़े वैदिक वास्तु रंग संतुलन, प्रकाश संयोजन और वैदिक विज़डम से प्राप्त प्रामाणिक अभिमंत्रित वास्तु सामग्री द्वारा संतुलित किया जा सकता है।'
   }
 ];
 
@@ -249,20 +276,20 @@ async function generateHindiPdfWithDevanagari(
     <div class="pdf-page-block">
       <div style="background:#4A0E17;border-bottom:4px solid #D4AF37;border-radius:14px;padding:18px 22px;color:#FAF6F0;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <div style="font-size:21px;font-weight:900;color:#F3E5AB;">VastuVeda AI — Vedic Wisdom</div>
+          <div style="font-size:21px;font-weight:900;color:#F3E5AB;">वास्तुवेद एआई — वैदिक विज़डम</div>
           <div style="font-size:11.5px;color:#E8D5B5;margin-top:4px;">वैदिक वास्तु शास्त्र • 16-ज़ोन पंचतत्व एवं 32-पद वास्तु पुरुष मंडल डोजियर</div>
         </div>
         <div style="text-align:right;font-size:10.5px;color:#F3E5AB;">
-          <div><strong>ID:</strong> ${escapeHtml(report.reportId)}</div>
+          <div><strong>रिपोर्ट ID:</strong> ${escapeHtml(report.reportId)}</div>
           <div>${escapeHtml(dateStr)}</div>
-          <div>WhatsApp: +91 9039757766</div>
+          <div>व्हाट्सएप: +91 9039757766</div>
         </div>
       </div>
 
       ${
         clientDisplay
           ? `<div style="background:#FAF0D7;border:2px solid #B88628;border-radius:10px;padding:10px 16px;margin-bottom:12px;font-size:14px;font-weight:800;color:#4A0E17;">
-               रिपोर्ट तैयार की गई (Prepared For): <span style="color:#8B4513;">${escapeHtml(clientDisplay)}</span>
+               रिपोर्ट तैयार की गई: <span style="color:#8B4513;">${escapeHtml(clientDisplay)}</span>
                <span style="float:right;font-size:11.5px;color:#3B2410;">${escapeHtml(categoryName)}</span>
              </div>`
           : ''
@@ -281,7 +308,7 @@ async function generateHindiPdfWithDevanagari(
       </div>
 
       <div style="background:#FFFDF8;border:1.5px solid #DEC07C;border-radius:12px;padding:12px 16px;margin-bottom:12px;">
-        <div style="font-size:13px;font-weight:800;color:#4A0E17;margin-bottom:8px;">मुख्य 3 निष्कर्ष (Top 3 Key Takeaways)</div>
+        <div style="font-size:13px;font-weight:800;color:#4A0E17;margin-bottom:8px;">मुख्य 3 निष्कर्ष</div>
         ${report.topTakeawaysHi
           .map(
             (t, idx) =>
@@ -291,7 +318,7 @@ async function generateHindiPdfWithDevanagari(
       </div>
 
       <div style="background:#FFFDF8;border:1.5px solid #DEC07C;border-radius:12px;padding:12px 16px;margin-bottom:12px;">
-        <div style="font-size:13px;font-weight:800;color:#4A0E17;margin-bottom:8px;">ट्रैफिक-लाइट रूम स्टेटस (Traffic-Light Summary)</div>
+        <div style="font-size:13px;font-weight:800;color:#4A0E17;margin-bottom:8px;">ट्रैफिक-लाइट कक्ष स्थिति सारांश</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
           ${report.balancedItems
             .map(
@@ -324,7 +351,7 @@ async function generateHindiPdfWithDevanagari(
   pageBlocks.push(`
     <div class="pdf-page-block">
       <div style="background:#4A0E17;color:#FAF6F0;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:800;margin-bottom:14px;">
-        दृश्य वास्तु विश्लेषण चार्ट (Pure-SVG Analytical Charts)
+        दृश्य वास्तु विश्लेषण चार्ट (16 ज़ोन, पंचतत्व एवं 32-पद)
       </div>
       ${bar16Png ? `<div style="background:#FFFDF8;border:1.5px solid #DEC07C;border-radius:12px;padding:10px;margin-bottom:14px;"><img src="${bar16Png}" style="width:100%;height:auto;" /></div>` : ''}
       ${panchtatvaPng ? `<div style="background:#FFFDF8;border:1.5px solid #DEC07C;border-radius:12px;padding:10px;margin-bottom:14px;"><img src="${panchtatvaPng}" style="width:100%;height:auto;" /></div>` : ''}
@@ -336,7 +363,7 @@ async function generateHindiPdfWithDevanagari(
   pageBlocks.push(`
     <div class="pdf-page-block">
       <div style="background:#4A0E17;color:#FAF6F0;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:800;margin-bottom:14px;">
-        मुख्य द्वार 32-पद वास्तु पुरुष मंडल विश्लेषण (Main Entrance 32-Pada Deep Dive)
+        मुख्य द्वार 32-पद वास्तु पुरुष मंडल विस्तृत विश्लेषण
       </div>
       <div style="font-size:12px;color:#3B2410;background:#FAF0D7;border:1px solid #DEC07C;border-radius:10px;padding:10px 14px;margin-bottom:12px;">
         वैदिक वास्तु शास्त्र के अनुसार प्रत्येक दिशा में केवल 2 विशिष्ट पद (N3, N4, E3, E4, S3, S4, W3, W4) ही पूर्णतः लाभदायक माने जाते हैं। शेष पद अपने गुणधर्म के अनुसार असंतुलन उत्पन्न कर सकते हैं।
@@ -356,7 +383,7 @@ async function generateHindiPdfWithDevanagari(
                   (p) => `
                 <div style="background:${p.isBeneficial ? '#F0FDF4' : '#FFF1F2'};border:1.5px solid ${p.isBeneficial ? '#10B981' : '#F43F5E'};border-radius:10px;padding:11px 14px;margin-bottom:9px;">
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-                    <strong style="font-size:13px;color:#4A0E17;">${escapeHtml(p.code)} – ${escapeHtml(p.devtaName)} (${escapeHtml(p.devtaNameHi)}) • ${escapeHtml(p.degreeRange)}</strong>
+                    <strong style="font-size:13px;color:#4A0E17;">${escapeHtml(p.code)} – ${escapeHtml(p.devtaNameHi)} • ${escapeHtml(p.degreeRange)}</strong>
                     <span style="padding:3px 9px;border-radius:999px;font-size:10px;font-weight:800;background:${p.isBeneficial ? '#059669' : '#E11D48'};color:#fff;">
                       ${p.isBeneficial ? 'लाभदायक पद' : 'हानिकारक पद'}${typeof p.overlapPercent === 'number' ? ` (${p.overlapPercent}%)` : ''}
                     </span>
@@ -388,14 +415,14 @@ async function generateHindiPdfWithDevanagari(
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
         <div style="background:#FFFDF8;border:1.5px solid #DEC07C;border-radius:10px;padding:12px;font-size:11.5px;">
-          <strong style="color:#4A0E17;">प्लॉट माप (Dimensions):</strong><br/>
-          ${report.plotGeometry.lengthFt} ft × ${report.plotGeometry.widthFt} ft (क्षेत्रफल: ${report.plotGeometry.areaSqFt} sq.ft)<br/>
+          <strong style="color:#4A0E17;">प्लॉट का माप:</strong><br/>
+          ${report.plotGeometry.lengthFt} ft × ${report.plotGeometry.widthFt} ft (क्षेत्रफल: ${report.plotGeometry.areaSqFt} वर्ग फीट)<br/>
           लंबाई-चौड़ाई अनुपात: ${report.plotGeometry.aspectRatio}:1
         </div>
         <div style="background:#FFFDF8;border:1.5px solid #DEC07C;border-radius:10px;padding:12px;font-size:11.5px;">
           <strong style="color:#4A0E17;">कमी / विस्तार वाले ज़ोन:</strong><br/>
-          कमी (Deficient): ${report.plotGeometry.deficientZones.join(', ') || 'कोई नहीं'}<br/>
-          विस्तार (Extended): ${report.plotGeometry.extendedZones.join(', ') || 'कोई नहीं'}
+          कमी वाले ज़ोन: ${report.plotGeometry.deficientZones.join(', ') || 'कोई नहीं'}<br/>
+          विस्तार वाले ज़ोन: ${report.plotGeometry.extendedZones.join(', ') || 'कोई नहीं'}
         </div>
       </div>
     </div>
@@ -415,8 +442,8 @@ async function generateHindiPdfWithDevanagari(
           <div style="background:#FFFDF8;border:2px solid #DEC07C;border-radius:14px;padding:18px;margin-bottom:18px;">
             <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #DEC07C;padding-bottom:10px;margin-bottom:12px;">
               <div>
-                <div style="font-size:17px;font-weight:900;color:#4A0E17;">${escapeHtml(z.code)} — ${escapeHtml(z.nameHi)} (${escapeHtml(z.nameEn)})</div>
-                <div style="font-size:11.5px;color:#8B4513;font-weight:700;">कोण विस्तार: ${escapeHtml(z.degreeRange)} • तत्व: ${escapeHtml(z.element)}</div>
+                <div style="font-size:17px;font-weight:900;color:#4A0E17;">${escapeHtml(z.code)} — ${escapeHtml(z.nameHi)}</div>
+                <div style="font-size:11.5px;color:#8B4513;font-weight:700;">कोण विस्तार: ${escapeHtml(z.degreeRange)} • तत्व: ${escapeHtml(ELEMENT_HI_LABEL[z.element] || z.element)}</div>
               </div>
               <div style="text-align:right;">
                 <div style="font-size:20px;font-weight:900;color:${z.score >= 70 ? '#065F46' : z.score >= 50 ? '#92400E' : '#9F1239'};">${z.score}/100</div>
@@ -427,7 +454,7 @@ async function generateHindiPdfWithDevanagari(
               <strong>वैदिक गुणधर्म एवं जीवन प्रभाव:</strong> ${escapeHtml(sanitizeReportText(z.attributeHi))}
             </div>
             <div style="background:#FAF0D7;border:1px solid #DEC07C;border-radius:10px;padding:10px 14px;font-size:12px;color:#4A0E17;">
-              <strong>सर्वोत्तम उपयोग (Optimal Purpose):</strong> ${escapeHtml(sanitizeReportText(z.idealUseHi))}
+              <strong>सर्वोत्तम उपयोग:</strong> ${escapeHtml(sanitizeReportText(z.idealUseHi))}
             </div>
           </div>
         `
@@ -492,13 +519,13 @@ async function generateHindiPdfWithDevanagari(
     `);
   }
 
-  // FINAL PAGE 1: Vedic Harmony Principles
+  // FINAL PAGE 1: Vedic Harmony Principles (100% Devanagari Hindi)
   pageBlocks.push(`
     <div class="pdf-page-block">
       <div style="background:#4A0E17;color:#FAF6F0;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:800;margin-bottom:16px;">
-        वैदिक वास्तु संतुलन के शास्त्रीय सिद्धांत (Vedic Spatial Harmony Principles)
+        वैदिक वास्तु संतुलन के शास्त्रीय सिद्धांत
       </div>
-      ${CLASSICAL_PRINCIPLES_EN.map(
+      ${CLASSICAL_PRINCIPLES_HI.map(
         (pr) => `
         <div style="background:#FFFDF8;border:1.5px solid #DEC07C;border-radius:12px;padding:14px 16px;margin-bottom:12px;">
           <div style="font-size:13.5px;font-weight:800;color:#4A0E17;margin-bottom:5px;">${escapeHtml(pr.title)}</div>
@@ -509,11 +536,11 @@ async function generateHindiPdfWithDevanagari(
     </div>
   `);
 
-  // FINAL PAGE 2: Diagnostic Summary + Important Advisory Note (EN + HI)
+  // FINAL PAGE 2: Diagnostic Summary + Important Advisory Note (100% Devanagari Hindi)
   pageBlocks.push(`
     <div class="pdf-page-block">
       <div style="background:#4A0E17;color:#FAF6F0;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:800;margin-bottom:14px;">
-        अंतिम वास्तु निष्कर्ष एवं महत्वपूर्ण निर्देश (Final Summary & Advisory)
+        अंतिम वास्तु निष्कर्ष एवं महत्वपूर्ण निर्देश
       </div>
       <div style="background:#F0FDF4;border:1.5px solid #10B981;border-radius:12px;padding:14px;margin-bottom:12px;">
         <div style="font-size:13px;font-weight:800;color:#065F46;margin-bottom:6px;">1. पहले से संतुलित एवं शुभ क्षेत्र:</div>
@@ -528,21 +555,20 @@ async function generateHindiPdfWithDevanagari(
           .join('')}
       </div>
       <div style="background:linear-gradient(135deg,#FAF0D7,#EFE0C2);border:2.5px solid #B88628;border-radius:14px;padding:18px;">
-        <div style="font-size:14px;font-weight:900;color:#4A0E17;margin-bottom:8px;">महत्वपूर्ण निर्देश (Important Advisory Note)</div>
-        <div style="font-size:12px;font-weight:700;color:#3B2410;line-height:1.65;margin-bottom:10px;">${escapeHtml(ADVISORY_HI)}</div>
-        <div style="font-size:11.5px;font-weight:700;color:#4A0E17;line-height:1.55;border-top:1px solid #DEC07C;padding-top:9px;">${escapeHtml(ADVISORY_EN)}</div>
+        <div style="font-size:14px;font-weight:900;color:#4A0E17;margin-bottom:8px;">महत्वपूर्ण निर्देश</div>
+        <div style="font-size:12px;font-weight:700;color:#3B2410;line-height:1.65;">${escapeHtml(ADVISORY_HI)}</div>
         <div style="margin-top:12px;background:#059669;color:#ffffff;display:inline-block;padding:8px 16px;border-radius:10px;font-size:12px;font-weight:800;">
-          WhatsApp विशेषज्ञ डेस्क: +91 9039757766
+          व्हाट्सएप विशेषज्ञ डेस्क: +91 9039757766
         </div>
       </div>
     </div>
   `);
 
-  // Render each block onto its own A4 PDF page with clean repeating headers, Mandala watermark & Page X of Y
+  // Render each block onto its own A4 PDF page with pure Hindi header/footer + Sandalwood Cream background + Vastu Purusha Mandala watermark
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
-  const margin = 15;
+  const margin = 12;
   const contentWidth = 210 - margin * 2;
-  const maxContentH = 297 - 20 - 16; // top + bottom footer margin
+  const totalPages = pageBlocks.length;
 
   const host = document.createElement('div');
   host.style.position = 'fixed';
@@ -555,9 +581,26 @@ async function generateHindiPdfWithDevanagari(
   try {
     for (let idx = 0; idx < pageBlocks.length; idx++) {
       if (idx > 0) doc.addPage();
-      stampPageDecorations(doc, report.reportId, idx > 0);
+      stampPageDecorations(doc, report.reportId, false);
 
-      host.innerHTML = `<div style="width:780px;background:#FAF6F0;padding:8px;box-sizing:border-box;">${pageBlocks[idx]}</div>`;
+      const repeatingHeaderHtml =
+        idx > 0
+          ? `<div style="background:#4A0E17;border-bottom:3px solid #D4AF37;border-radius:8px;padding:7px 14px;color:#FAF6F0;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;">
+               <span style="font-weight:800;color:#F3E5AB;">वास्तुवेद एआई • वैदिक विज़डम</span>
+               <span style="color:#E8D5B5;">रिपोर्ट ID: ${escapeHtml(report.reportId)} | व्हाट्सएप: +91 9039757766</span>
+             </div>`
+          : '';
+
+      const pageFooterHtml = `
+        <div style="margin-top:14px;padding-top:8px;border-top:1.5px solid #D4AF37;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:700;color:#4A0E17;">
+          <span>वास्तुवेद एआई — वैदिक विज़डम | व्हाट्सएप: +91 9039757766</span>
+          <span style="color:#8B4513;">पृष्ठ ${idx + 1} / ${totalPages}</span>
+        </div>`;
+
+      host.innerHTML = `<div style="width:780px;min-height:1080px;background:#FAF6F0;padding:10px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>${repeatingHeaderHtml}${pageBlocks[idx]}</div>
+        ${pageFooterHtml}
+      </div>`;
       const canvas = await html2canvas(host.firstElementChild as HTMLElement, {
         scale: 2,
         useCORS: true,
@@ -566,8 +609,8 @@ async function generateHindiPdfWithDevanagari(
 
       const imgData = canvas.toDataURL('image/jpeg', 0.92);
       const naturalH = (canvas.height * contentWidth) / canvas.width;
-      const topY = idx === 0 ? 12 : 17.5;
-      const availableH = 297 - topY - 15.5;
+      const topY = 8;
+      const availableH = 297 - 16;
       let drawW = contentWidth;
       let drawH = naturalH;
       if (drawH > availableH) {
@@ -577,21 +620,20 @@ async function generateHindiPdfWithDevanagari(
       }
       const xOffset = margin + (contentWidth - drawW) / 2;
       doc.addImage(imgData, 'JPEG', xOffset, topY, drawW, drawH, undefined, 'FAST');
+      drawMandalaWatermarkOverlay(doc);
 
       // Clickable WhatsApp link on final page
       if (idx === pageBlocks.length - 1) {
         const waUrl = `https://wa.me/919039757766?text=${encodeURIComponent(
-          `Namaste Vedic Wisdom Specialist Desk, Report ${report.reportId} (${report.overallScore}/100).`
+          `नमस्ते वैदिक विज़डम विशेषज्ञ डेस्क, रिपोर्ट ${report.reportId} (${report.overallScore}/100) के लिए मार्गदर्शन चाहिए।`
         )}`;
-        doc.link(margin, topY + drawH - 22, contentWidth, 20, { url: waUrl });
+        doc.link(margin, topY + drawH - 34, contentWidth, 22, { url: waUrl });
       }
-      void maxContentH;
     }
   } finally {
     document.body.removeChild(host);
   }
 
-  stampFooterAndPageNumbers(doc);
   doc.save(`VastuVeda-AI-${catMeta ? catMeta.id : report.mode}-HI-${report.reportId}.pdf`);
 }
 
@@ -792,9 +834,9 @@ export async function downloadComprehensiveVastuPdf(
     if (listText.length === 0) listText.push('None');
     doc.text(listText, bx + 2, y + 23);
   };
-  renderBucket('UTTAM / BALANCED', report.balancedItems, 0, [5, 150, 105]);
-  renderBucket('SAMANYA / NEUTRAL', report.attentionItems, 1, [217, 119, 6]);
-  renderBucket('DHYAN YOGYA / PRIORITY', report.defectItems, 2, [225, 29, 72]);
+  renderBucket('EXCELLENT / BALANCED', report.balancedItems, 0, [5, 150, 105]);
+  renderBucket('MODERATE / NEUTRAL', report.attentionItems, 1, [217, 119, 6]);
+  renderBucket('PRIORITY / IMBALANCED', report.defectItems, 2, [225, 29, 72]);
   y += 55;
 
   // Quick 32-Pada Verdict Banner on Page 1
@@ -1029,7 +1071,7 @@ export async function downloadComprehensiveVastuPdf(
       doc.setTextColor(95, 70, 40);
       doc.text(
         z.geometryStatus === 'deficient'
-          ? 'Spatial Note: Zone exhibits geometric contraction/cut — strengthen via Vedic element & Samagri alignment.'
+          ? 'Spatial Note: Zone exhibits geometric contraction/cut — strengthen via Vedic element & energized article alignment.'
           : z.geometryStatus === 'extended'
           ? 'Spatial Note: Zone exhibits angular projection — harmonize activity load & elemental color balance.'
           : 'Spatial Note: Zone maintains balanced radial proportions relative to the Brahmasthan centroid.',
@@ -1156,10 +1198,10 @@ export async function downloadComprehensiveVastuPdf(
   }
 
   // =========================================================================
-  // FINAL PAGE: DIAGNOSTIC SUMMARY & ENERGIZED SAMAGRI ADVISORY NOTE
+  // FINAL PAGE: DIAGNOSTIC SUMMARY & ENERGIZED ARTICLES ADVISORY NOTE
   // =========================================================================
   y = startNewPage();
-  y = drawSectionBar('FINAL DIAGNOSTIC SUMMARY & ENERGIZED SAMAGRI ADVISORY', y);
+  y = drawSectionBar('FINAL DIAGNOSTIC SUMMARY & ENERGIZED VASTU ARTICLES ADVISORY', y);
 
   const renderBulletSection = (title: string, lines: string[], rgb: [number, number, number]) => {
     doc.setFont('helvetica', 'bold');
@@ -1197,7 +1239,7 @@ export async function downloadComprehensiveVastuPdf(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9.5);
   doc.setTextColor(74, 14, 23);
-  doc.text('IMPORTANT ADVISORY NOTE (ABHIMANTRIT VASTU SAMAGRI & GUIDANCE)', margin + 5, y + 7.5);
+  doc.text('IMPORTANT ADVISORY NOTE (ENERGIZED VASTU ARTICLES & GUIDANCE)', margin + 5, y + 7.5);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
@@ -1214,7 +1256,7 @@ export async function downloadComprehensiveVastuPdf(
   doc.text('1-Tap WhatsApp Desk: +91 9039757766 (Vedic Wisdom)', margin + 10, btnY + 6.5);
 
   const waInquiryUrl = `https://wa.me/919039757766?text=${encodeURIComponent(
-    `Namaste Vedic Wisdom Specialist Desk, I am ${clientDisplay || 'a client'}. For Report ${report.reportId} (Score: ${report.overallScore}/100), I need verified Abhimantrit Vastu Samagri and guidance.`
+    `Hello Vedic Wisdom Specialist Desk, I am ${clientDisplay || 'a client'}. For Report ${report.reportId} (Score: ${report.overallScore}/100), I need verified energized Vastu articles and guidance.`
   )}`;
   doc.link(margin + 5, btnY, 118, 10, { url: waInquiryUrl });
 

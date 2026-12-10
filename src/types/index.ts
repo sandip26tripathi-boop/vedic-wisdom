@@ -2,7 +2,7 @@ export type Language = 'en' | 'hi';
 
 export type Theme = 'light' | 'dark';
 
-export interface ConsultationService {
+export interface VastuServiceItem {
   id: string;
   titleKey: string;
   category: 'industrial' | 'corporate' | 'villa' | 'astrology';
@@ -100,8 +100,8 @@ export type ClientPortalTab =
   | 'reports' 
   | 'courses';
 
-// Active Consultation Pipeline
-export interface ActiveConsultation {
+// Active Audit Pipeline
+export interface ActiveAuditPipeline {
   id: string;
   title: string;
   propertyType: 'Industrial Plant' | 'Corporate HQ' | 'Luxury Villa' | 'KP Astro Strategy';

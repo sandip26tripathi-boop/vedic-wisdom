@@ -805,7 +805,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
     if (resolvedClientName.length < 2) {
       setClientNameError(
         isHi
-          ? 'कृपया रिपोर्ट तैयार करने से पहले ग्राहक का पूरा नाम (Client Full Name) दर्ज करें।'
+          ? 'कृपया रिपोर्ट तैयार करने से पहले ग्राहक का पूरा नाम दर्ज करें।'
           : 'Please enter the Client Full Name before generating the Vastu report.'
       );
       clientNameInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -942,7 +942,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
       .join(', ');
 
     const text = isHi
-      ? `🙏 *VastuVeda AI — Vedic Wisdom वास्तु रिपोर्ट*\n👤 *रिपोर्ट तैयार की गई:* ${lead?.fullName || reportResult.clientName || 'Client'}\n🆔 *रिपोर्ट ID:* ${reportResult.reportId}\n🏠 *श्रेणी:* ${label}\n📊 *वास्तु स्कोर:* ${reportResult.overallScore}/100 (${reportResult.gradeHi})\n✅ *संतुलित क्षेत्र:* ${balancedNames || 'N/A'}\n⚠️ *सुधार योग्य क्षेत्र:* ${defectNames || 'कोई गंभीर दोष नहीं'}\n\n🌐 https://vedic-wisdom-coral.vercel.app\n📞 वास्तु विशेषज्ञ डेस्क (WhatsApp): +91 9039757766`
+      ? `🙏 *वास्तुवेद एआई — वैदिक विज़डम वास्तु रिपोर्ट*\n👤 *रिपोर्ट तैयार की गई:* ${lead?.fullName || reportResult.clientName || 'ग्राहक'}\n🆔 *रिपोर्ट ID:* ${reportResult.reportId}\n🏠 *श्रेणी:* ${label}\n📊 *वास्तु स्कोर:* ${reportResult.overallScore}/100 (${reportResult.gradeHi})\n✅ *संतुलित क्षेत्र:* ${balancedNames || 'उपलब्ध नहीं'}\n⚠️ *सुधार योग्य क्षेत्र:* ${defectNames || 'कोई गंभीर दोष नहीं'}\n\n🌐 https://vedic-wisdom-coral.vercel.app\n📞 वास्तु विशेषज्ञ डेस्क (व्हाट्सएप): +91 9039757766`
       : `🙏 *VastuVeda AI — Vedic Wisdom Report*\n👤 *Prepared For:* ${lead?.fullName || reportResult.clientName || 'Client'}\n🆔 *Report ID:* ${reportResult.reportId}\n🏠 *Property:* ${label}\n📊 *Vastu Score:* ${reportResult.overallScore}/100 (${reportResult.gradeEn})\n✅ *Auspicious Zones:* ${balancedNames || 'N/A'}\n⚠️ *Needs Attention:* ${defectNames || 'None'}\n\n🌐 https://vedic-wisdom-coral.vercel.app\n📞 Vastu Specialist Desk (WhatsApp): +91 9039757766`;
 
     const phoneDigits = lead?.whatsappNumber?.replace(/\D/g, '') || '';
@@ -1055,7 +1055,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
     const cat = PROPERTY_CATEGORIES.find((c) => c.id === reportResult.mode);
     const label = cat ? (isHi ? cat.nameHi : cat.nameEn) : reportResult.mode;
     const text = isHi
-      ? `मैंने VastuVeda AI — Vedic Wisdom पर अपना ${label} स्कोर (${reportResult.overallScore}/100) जांचा! https://vedic-wisdom-coral.vercel.app`
+      ? `मैंने वास्तुवेद एआई — वैदिक विज़डम पर अपना ${label} स्कोर (${reportResult.overallScore}/100) जांचा! https://vedic-wisdom-coral.vercel.app`
       : `I checked my ${label} Score (${reportResult.overallScore}/100) on VastuVeda AI — Vedic Wisdom! Check yours in 2 minutes: https://vedic-wisdom-coral.vercel.app`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
@@ -1070,7 +1070,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
     window.speechSynthesis.cancel();
     const takeaways = (isHi ? reportResult.topTakeawaysHi : reportResult.topTakeawaysEn).join(' ');
     const speechText = isHi
-      ? `VastuVeda AI वैदिक विज़डम रिपोर्ट। ${reportResult.clientName ? `ग्राहक: ${reportResult.clientName}।` : ''} आपका समग्र वास्तु स्कोर 100 में से ${reportResult.overallScore} है। ${reportResult.gradeHi}। ${reportResult.summaryHi} मुख्य बिंदु: ${takeaways} शुभ स्थान: ${reportResult.balancedItems.length}, सुधार योग्य स्थान: ${reportResult.defectItems.length}।`
+      ? `वास्तुवेद एआई वैदिक विज़डम रिपोर्ट। ${reportResult.clientName ? `ग्राहक: ${reportResult.clientName}।` : ''} आपका समग्र वास्तु स्कोर 100 में से ${reportResult.overallScore} है। ${reportResult.gradeHi}। ${reportResult.summaryHi} मुख्य बिंदु: ${takeaways} शुभ स्थान: ${reportResult.balancedItems.length}, सुधार योग्य स्थान: ${reportResult.defectItems.length}।`
       : `VastuVeda AI Vedic Wisdom Report${reportResult.clientName ? ` prepared for ${reportResult.clientName}` : ''}. Your overall Vastu harmony score is ${reportResult.overallScore} out of 100. ${reportResult.gradeEn}. ${reportResult.summaryEn} Key takeaways: ${takeaways} Balanced rooms: ${reportResult.balancedItems.length}, imbalanced rooms needing attention: ${reportResult.defectItems.length}.`;
 
     const utterance = new SpeechSynthesisUtterance(speechText);
@@ -1111,14 +1111,14 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
 
     const statusLabel = isBalanced
       ? isHi
-        ? 'शुभ / अनुकूल (Auspicious)'
+        ? 'शुभ / अनुकूल'
         : 'AUSPICIOUS'
       : isNeutral
       ? isHi
-        ? 'सामान्य (Neutral)'
+        ? 'सामान्य'
         : 'NEUTRAL / AVERAGE'
       : isHi
-      ? 'अशुभ / दोषपूर्ण (Inauspicious)'
+      ? 'अशुभ / दोषपूर्ण'
       : 'INAUSPICIOUS';
 
     const touchedPadaLabel =
@@ -1695,7 +1695,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
             {/* 3. 1-Tap Plot Shape Selector */}
             <div className="space-y-1.5">
               <span className="block text-xs sm:text-sm font-bold text-[#4A2E16]">
-                {isHi ? '1-टैप प्लॉट / घर का आकार चुनें (Plot Shape)' : '1-Tap Plot Shape Selector (Geometry & Brahmasthan Math)'}
+                {isHi ? '1-टैप प्लॉट / घर का आकार चुनें' : '1-Tap Plot Shape Selector (Geometry & Brahmasthan Math)'}
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {(
@@ -1715,7 +1715,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                     {
                       id: 'triangular' as PlotShape,
                       en: 'Triangular (Trikona)',
-                      hi: 'त्रिकोणीय (Trikona)',
+                      hi: 'त्रिकोणीय',
                       svg: <polygon points="16,5 28,25 4,25" stroke="currentColor" strokeWidth="2.2" fill="currentColor" fillOpacity="0.14" />
                     },
                     {
@@ -1747,7 +1747,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
               {plotShape === 'irregular' && (
                 <div className="p-3 rounded-xl bg-[#FAF0D7]/70 border border-[#DEC07C] flex flex-wrap items-center gap-2 text-xs">
                   <span className="font-bold text-[#4A2E16]">
-                    {isHi ? 'प्रभावित कोना (Corner):' : 'Corner Adjustment:'}
+                    {isHi ? 'प्रभावित कोना:' : 'Corner Adjustment:'}
                   </span>
                   {(['NE', 'SE', 'SW', 'NW'] as IrregularCorner[]).map((c) => (
                     <button
@@ -1775,7 +1775,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                           : 'bg-[#FFFDF8] text-[#4A2E16] border-[#DEC07C]'
                       }`}
                     >
-                      {m === 'cut' ? (isHi ? 'कटा हुआ (Cut)' : 'Cut / Missing') : isHi ? 'बढ़ा हुआ (Extended)' : 'Extended Corner'}
+                      {m === 'cut' ? (isHi ? 'कटा हुआ' : 'Cut / Missing') : isHi ? 'बढ़ा हुआ' : 'Extended Corner'}
                     </button>
                   ))}
                 </div>
@@ -1787,7 +1787,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs sm:text-sm font-bold text-[#4A2E16]">
                   {isHi
-                    ? 'मुख्य द्वार की चौड़ाई — सटीक 32-पद प्रतिशत गणना (Main Door Width)'
+                    ? 'मुख्य द्वार की चौड़ाई — सटीक 32-पद प्रतिशत गणना'
                     : 'Main Entrance Door Width (Actual 32-Pada Overlap % Math)'}
                 </span>
                 <span className="text-[11px] font-semibold text-[#8B6F21]">
@@ -2075,11 +2075,11 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                         : 'Manual Dial Active'
                       : sensorSource === 'absolute'
                       ? isHi
-                        ? 'Android Absolute True North • 500ms स्मूद'
+                        ? 'सटीक ट्रू नॉर्थ • 500ms स्मूद'
                         : 'True North Absolute • 500ms Oil-Damped'
                       : sensorSource === 'webkit'
                       ? isHi
-                        ? `iOS Safari Compass${iosCompassAccuracy !== null && iosCompassAccuracy >= 0 ? ` (±${Math.round(iosCompassAccuracy)}°)` : ''}`
+                        ? `iOS सटीक कंपास${iosCompassAccuracy !== null && iosCompassAccuracy >= 0 ? ` (±${Math.round(iosCompassAccuracy)}°)` : ''}`
                         : `iOS True Compass${iosCompassAccuracy !== null && iosCompassAccuracy >= 0 ? ` (±${Math.round(iosCompassAccuracy)}°)` : ''}`
                       : sensorSource === 'relative'
                       ? isHi
@@ -2196,7 +2196,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                       {isFrozen ? (
                         <>
                           <Unlock className="w-4 h-4" />
-                          <span>{isHi ? 'लॉक खोलें (Unlock)' : 'Unlock Direction'}</span>
+                          <span>{isHi ? 'लॉक खोलें' : 'Unlock Direction'}</span>
                         </>
                       ) : isCapturingLock ? (
                         <>
@@ -2392,7 +2392,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
 
             <p className="text-[11px] leading-relaxed text-[#3B2410]/85 max-w-2xl mx-auto p-2.5 rounded-xl bg-[#FAF0D7]/70 border border-[#DEC07C] text-center">
               {isHi
-                ? 'सटीकता नोट: हमारा 500ms ऑयल-डैम्प्ड सर्कुलर कंपास Android Absolute True North और iOS webkitCompassHeading को स्क्रीन रोटेशन के साथ समायोजित करता है। लोहे/सरिया के प्रभाव को पूरी तरह हटाने के लिए सैटेलाइट रूफटॉप पर छत के कोने टैप करके ब्रह्मस्थान और ट्रू नॉर्थ सिंक करें।'
+                ? 'सटीकता नोट: हमारा 500ms ऑयल-डैम्प्ड सर्कुलर कंपास Android और iOS के सटीक ट्रू नॉर्थ सेंसर को स्क्रीन रोटेशन के साथ समायोजित करता है। लोहे/सरिया के प्रभाव को पूरी तरह हटाने के लिए सैटेलाइट रूफटॉप पर छत के कोने टैप करके ब्रह्मस्थान और ट्रू नॉर्थ सिंक करें।'
                 : 'Accuracy Notice: Our 500ms oil-damped circular compass prioritizes Android True North (`deviceorientationabsolute`) and iOS `webkitCompassHeading` with screen-angle compensation. To eliminate indoor rebar/electrical deflection, tap your rooftop corners in Satellite Rooftop mode to auto-compute the Brahmasthan and sync True North.'}
             </p>
           </div>
@@ -2784,13 +2784,13 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                   <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/60 border border-[#DEC07C] text-[#4A2E16] text-xs font-bold">
                     <ShieldCheck className="w-4 h-4 text-[#B88628]" />
                     <span>
-                      VastuVeda AI — Vedic Wisdom • {isHi ? currentCatMeta.nameHi : currentCatMeta.nameEn} • {reportResult.reportId}
+                      {isHi ? 'वास्तुवेद एआई — वैदिक विज़डम' : 'VastuVeda AI — Vedic Wisdom'} • {isHi ? currentCatMeta.nameHi : currentCatMeta.nameEn} • {reportResult.reportId}
                     </span>
                   </div>
                   {reportResult.clientName && (
                     <div className="inline-flex sm:flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#FFFDF8] border border-[#B88628]/50 text-sm sm:text-base font-extrabold text-[#4A2E16] shadow-xs">
                       <span>
-                        {isHi ? 'रिपोर्ट तैयार की गई (Prepared For):' : 'Prepared For:'}
+                        {isHi ? 'रिपोर्ट तैयार की गई:' : 'Prepared For:'}
                       </span>
                       <span className="text-[#8B4513]">{reportResult.clientName}</span>
                     </div>
@@ -2937,7 +2937,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
               <div className="lg:col-span-7 vastu-report-card print-avoid-break p-5 rounded-3xl bg-[#FFFDF8] border-2 border-[#DEC07C] shadow-md space-y-3">
                 <h3 className="font-serif text-base sm:text-lg font-bold text-[#4A2E16] flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-[#B88628]" />
-                  <span>{isHi ? 'मुख्य 3 निष्कर्ष (Top 3 Key Takeaways)' : 'Top 3 Key Takeaways'}</span>
+                  <span>{isHi ? 'मुख्य 3 निष्कर्ष' : 'Top 3 Key Takeaways'}</span>
                 </h3>
                 <ul className="space-y-2 text-xs sm:text-sm text-[#3B2410]">
                   {(isHi ? reportResult.topTakeawaysHi : reportResult.topTakeawaysEn).map((line, i) => (
@@ -2955,7 +2955,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
               <div className="lg:col-span-5 vastu-report-card print-avoid-break p-5 rounded-3xl bg-[#FFFDF8] border-2 border-[#DEC07C] shadow-md space-y-3">
                 <h3 className="font-serif text-base sm:text-lg font-bold text-[#4A2E16] flex items-center gap-2">
                   <BarChart3 className="w-4 h-4 text-[#B88628]" />
-                  <span>{isHi ? 'ट्रैफिक-लाइट रूम स्टेटस (Quick Room Pills)' : 'Traffic-Light Room Status Pills'}</span>
+                  <span>{isHi ? 'ट्रैफिक-लाइट कक्ष स्थिति' : 'Traffic-Light Room Status Pills'}</span>
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {reportResult.balancedItems.map((it) => (
@@ -2964,7 +2964,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-400 text-emerald-900 text-xs font-extrabold"
                     >
                       <span className="w-2 h-2 rounded-full bg-emerald-600" />
-                      <span>{isHi ? it.nameHi : it.nameEn} • {isHi ? 'उत्तम' : 'Uttam'}</span>
+                      <span>{isHi ? it.nameHi : it.nameEn} • {isHi ? 'उत्तम' : 'Auspicious'}</span>
                     </span>
                   ))}
                   {reportResult.attentionItems.map((it) => (
@@ -2973,7 +2973,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 border border-amber-400 text-amber-950 text-xs font-extrabold"
                     >
                       <span className="w-2 h-2 rounded-full bg-amber-600" />
-                      <span>{isHi ? it.nameHi : it.nameEn} • {isHi ? 'सामान्य' : 'Samanya'}</span>
+                      <span>{isHi ? it.nameHi : it.nameEn} • {isHi ? 'सामान्य' : 'Moderate'}</span>
                     </span>
                   ))}
                   {reportResult.defectItems.map((it) => (
@@ -2982,7 +2982,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-100 border border-rose-400 text-rose-900 text-xs font-extrabold"
                     >
                       <span className="w-2 h-2 rounded-full bg-rose-600" />
-                      <span>{isHi ? it.nameHi : it.nameEn} • {isHi ? 'ध्यान योग्य' : 'Dhyan Yogya'}</span>
+                      <span>{isHi ? it.nameHi : it.nameEn} • {isHi ? 'ध्यान योग्य' : 'Priority'}</span>
                     </span>
                   ))}
                 </div>
@@ -3028,7 +3028,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                     <div>
                       <h3 className="font-serif text-lg sm:text-xl font-bold text-[#4A2E16]">
                         {isHi
-                          ? 'मुख्य द्वार 32-पद वास्तु पुरुष मंडल मूल्यांकन (Main Entrance 32-Pada Analysis)'
+                          ? 'मुख्य द्वार 32-पद वास्तु पुरुष मंडल मूल्यांकन'
                           : 'Main Entrance 32-Pada Vastu Purusha Mandala Evaluation'}
                       </h3>
                       <p className="text-xs text-[#3B2410]">
@@ -3070,11 +3070,17 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
                               <div className="text-sm sm:text-base font-extrabold text-[#4A2E16]">
-                                {p.code} – {p.devtaName} ({p.devtaNameHi})
+                                {p.code} – {isHi ? p.devtaNameHi : p.devtaName}
                               </div>
                               <div className="text-[11px] font-semibold text-stone-600">
-                                {p.quadrant} Quadrant • {p.degreeRange}
-                                {typeof p.overlapPercent === 'number' && ` • Overlap: ${p.overlapPercent}% (${p.overlapDeg}°)`}
+                                {isHi
+                                  ? `${p.quadrant === 'North' ? 'उत्तर' : p.quadrant === 'East' ? 'पूर्व' : p.quadrant === 'South' ? 'दक्षिण' : 'पश्चिम'} क्षेत्र`
+                                  : `${p.quadrant} Quadrant`}{' '}
+                                • {p.degreeRange}
+                                {typeof p.overlapPercent === 'number' &&
+                                  (isHi
+                                    ? ` • विस्तार: ${p.overlapPercent}% (${p.overlapDeg}°)`
+                                    : ` • Overlap: ${p.overlapPercent}% (${p.overlapDeg}°)`)}
                               </div>
                             </div>
                             <span
@@ -3086,17 +3092,17 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                             >
                               {p.isBeneficial
                                 ? isHi
-                                  ? 'लाभदायक पद (Auspicious)'
-                                  : 'Auspicious / Beneficial (लाभदायक पद)'
+                                  ? 'लाभदायक पद'
+                                  : 'Auspicious / Beneficial'
                                 : isHi
-                                ? 'हानिकारक पद (Imbalanced)'
-                                : 'Inauspicious / Imbalanced (हानिकारक पद)'}
+                                ? 'हानिकारक पद'
+                                : 'Inauspicious / Imbalanced'}
                             </span>
                           </div>
 
                           <div className="text-xs leading-relaxed text-[#3B2410]">
                             <strong className="text-[#4A2E16]">
-                              {isHi ? 'पद की विशेषता (Characteristics): ' : 'Pada Characteristics: '}
+                              {isHi ? 'पद की विशेषता: ' : 'Pada Characteristics: '}
                             </strong>
                             {isHi ? p.characteristicsHi : p.characteristicsEn}
                           </div>
@@ -3184,7 +3190,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                       {isHi ? 'वास्तु विश्लेषण सारांश एवं महत्वपूर्ण निर्देश' : 'Vastu Diagnostic Summary & Important Advisory'}
                     </h3>
                     <p className="text-xs text-stone-600 font-semibold">
-                      VastuVeda AI — Vedic Wisdom • WhatsApp: +91 9039757766
+                      {isHi ? 'वास्तुवेद एआई — वैदिक विज़डम • व्हाट्सएप: +91 9039757766' : 'VastuVeda AI — Vedic Wisdom • WhatsApp: +91 9039757766'}
                     </p>
                   </div>
                 </div>
@@ -3237,24 +3243,26 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                 <div className="flex items-center gap-2 text-sm sm:text-base font-extrabold text-[#4A2E16]">
                   <ShieldCheck className="w-5 h-5 text-[#B88628] shrink-0" />
                   <span>
-                    {isHi
-                      ? 'महत्वपूर्ण निर्देश (Important Advisory Note)'
-                      : 'Important Advisory Note (महत्वपूर्ण निर्देश)'}
+                    {isHi ? 'महत्वपूर्ण निर्देश' : 'Important Advisory Note'}
                   </span>
                 </div>
 
-                <p className="text-xs sm:text-sm font-semibold text-[#3B2410] leading-relaxed">
-                  Note on Remedies &amp; Energized Materials: For authentic, direction-specific Vastu corrections and properly energized (Abhimantrit) Vastu Samagri, please obtain and use only verified materials directly through the Vastu Specialist Desk at Vedic Wisdom (WhatsApp: +91 9039757766).
-                </p>
-
-                <p className="text-xs sm:text-sm font-semibold text-[#4A2E16] leading-relaxed pt-2 border-t border-[#DEC07C]/70">
-                  उपाय एवं सामग्री संबंधी महत्वपूर्ण नोट: इस रिपोर्ट से संबंधित सटीक वास्तु समाधान एवं शास्त्रोक्त विधि से अभिमंत्रित (Energized) वास्तु सामग्री के लिए कृपया सीधे वैदिक विज़डम के वास्तु विशेषज्ञ डेस्क (WhatsApp: +91 9039757766) से प्रमाणित सामग्री प्राप्त करके ही उपयोग करें।
-                </p>
+                {isHi ? (
+                  <p className="text-xs sm:text-sm font-semibold text-[#4A2E16] leading-relaxed">
+                    उपाय एवं सामग्री संबंधी महत्वपूर्ण नोट: इस रिपोर्ट से संबंधित सटीक वास्तु समाधान एवं शास्त्रोक्त विधि से अभिमंत्रित वास्तु सामग्री के लिए कृपया सीधे वैदिक विज़डम के वास्तु विशेषज्ञ डेस्क (व्हाट्सएप: +91 9039757766) से प्रमाणित सामग्री प्राप्त करके ही उपयोग करें।
+                  </p>
+                ) : (
+                  <p className="text-xs sm:text-sm font-semibold text-[#3B2410] leading-relaxed">
+                    Note on Remedies &amp; Energized Materials: For authentic, direction-specific Vastu corrections and properly energized Vastu articles, please obtain and use only verified materials directly through the Vastu Specialist Desk at Vedic Wisdom (WhatsApp: +91 9039757766).
+                  </p>
+                )}
 
                 <div className="pt-2 flex flex-wrap gap-2.5 print:hidden">
                   <a
                     href={`https://wa.me/919039757766?text=${encodeURIComponent(
-                      `Namaste Vedic Wisdom Specialist Desk, I am ${reportResult.clientName || capturedClientLead?.fullName || user?.name || 'a client'}. For Report ${reportResult.reportId} (Score: ${reportResult.overallScore}/100), I would like verified direction-specific Vastu guidance and energized (Abhimantrit) Vastu Samagri.`
+                      isHi
+                        ? `नमस्ते वैदिक विज़डम विशेषज्ञ डेस्क, मैं ${reportResult.clientName || capturedClientLead?.fullName || user?.name || 'ग्राहक'} हूँ। रिपोर्ट ${reportResult.reportId} (स्कोर: ${reportResult.overallScore}/100) के लिए मुझे दिशा-विशिष्ट वास्तु मार्गदर्शन एवं अभिमंत्रित वास्तु सामग्री की जानकारी चाहिए।`
+                        : `Hello Vedic Wisdom Specialist Desk, I am ${reportResult.clientName || capturedClientLead?.fullName || user?.name || 'a client'}. For Report ${reportResult.reportId} (Score: ${reportResult.overallScore}/100), I would like verified direction-specific Vastu guidance and energized Vastu articles.`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -3263,7 +3271,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                     <MessageCircle className="w-4 h-4" />
                     <span>
                       {isHi
-                        ? 'Vedic Wisdom विशेषज्ञ डेस्क (WhatsApp: +91 9039757766)'
+                        ? 'वैदिक विज़डम विशेषज्ञ डेस्क (व्हाट्सएप: +91 9039757766)'
                         : 'Contact Vedic Wisdom Specialist Desk (WhatsApp: +91 9039757766)'}
                     </span>
                   </a>
@@ -3376,7 +3384,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
             <div className="space-y-3">
               <div>
                 <label className="block text-sm font-bold mb-1">
-                  {isHi ? 'पूरा नाम (Full Name)' : 'Full Name'}
+                  {isHi ? 'पूरा नाम' : 'Full Name'}
                 </label>
                 <input
                   type="text"
@@ -3390,7 +3398,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
 
               <div>
                 <label className="block text-sm font-bold mb-1">
-                  {isHi ? 'व्हाट्सएप नंबर (WhatsApp Number)' : 'WhatsApp Number'}
+                  {isHi ? 'व्हाट्सएप नंबर' : 'WhatsApp Number'}
                 </label>
                 <div className="flex gap-2">
                   <select
@@ -3486,11 +3494,11 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                 </div>
                 <div>
                   <h3 className="font-serif text-lg sm:text-xl font-bold text-[#4A2E16]">
-                    {isHi ? 'सैंपल रिपोर्ट पूर्वावलोकन — VastuVeda AI' : 'Sample Report Preview — VastuVeda AI'}
+                    {isHi ? 'सैंपल रिपोर्ट पूर्वावलोकन — वास्तुवेद एआई' : 'Sample Report Preview — VastuVeda AI'}
                   </h3>
                   <p className="text-xs font-semibold text-[#3B2410]">
                     {isHi
-                      ? 'Vedic Wisdom • 32-पद मुख्य द्वार एवं पंचतत्व विश्लेषण नमूना'
+                      ? 'वैदिक विज़डम • 32-पद मुख्य द्वार एवं पंचतत्व विश्लेषण नमूना'
                       : 'Vedic Wisdom • 32-Pada Entrance & Panchtatva Report Card Preview'}
                   </p>
                 </div>
@@ -3498,7 +3506,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
               <button
                 type="button"
                 onClick={() => setIsSampleReportOpen(false)}
-                aria-label="Close sample preview"
+                aria-label={isHi ? 'सैंपल पूर्वावलोकन बंद करें' : 'Close sample preview'}
                 className="min-h-[40px] min-w-[40px] rounded-xl bg-[#FFFDF8] border border-[#DEC07C] text-[#4A2E16] hover:bg-[#FAF0D7] flex items-center justify-center cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -3512,11 +3520,17 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                 <div className="space-y-1.5">
                   <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FAF0D7] border border-[#DEC07C] text-[11px] font-bold text-[#4A2E16]">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#B88628]" />
-                    <span>VastuVeda AI — Vedic Wisdom • SAMPLE #VW-HOM-842190</span>
+                    <span>
+                      {isHi
+                        ? 'वास्तुवेद एआई — वैदिक विज़डम • सैंपल #VW-HOM-842190'
+                        : 'VastuVeda AI — Vedic Wisdom • SAMPLE #VW-HOM-842190'}
+                    </span>
                   </div>
                   <div className="text-sm font-extrabold text-[#4A2E16]">
-                    {isHi ? 'रिपोर्ट तैयार की गई (Prepared For): ' : 'Prepared For: '}
-                    <span className="text-[#8B4513]">Aarav Sharma (Sample Property)</span>
+                    {isHi ? 'रिपोर्ट तैयार की गई: ' : 'Prepared For: '}
+                    <span className="text-[#8B4513]">
+                      {isHi ? 'आरव शर्मा (नमूना प्रॉपर्टी)' : 'Aarav Sharma (Sample Property)'}
+                    </span>
                   </div>
                   <p className="text-xs text-[#3B2410]">
                     {isHi
@@ -3537,7 +3551,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                   <div>
                     <h4 className="font-serif text-base font-bold text-[#4A2E16]">
                       {isHi
-                        ? 'मुख्य द्वार 32-पद वास्तु मूल्यांकन (Sample: 336° North)'
+                        ? 'मुख्य द्वार 32-पद वास्तु मूल्यांकन (नमूना: 336° उत्तर)'
                         : 'Sample Main Entrance 32-Pada Evaluation (336° North • 2 Padas)'}
                     </h4>
                   </div>
@@ -3547,9 +3561,11 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                   {/* Beneficial Pada Sample: N3 */}
                   <div className="p-3.5 rounded-2xl bg-emerald-50/75 border-2 border-emerald-400 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-extrabold text-[#4A2E16]">N3 – Mukhya (मुख्य)</span>
+                      <span className="text-sm font-extrabold text-[#4A2E16]">
+                        {isHi ? 'N3 – मुख्य' : 'N3 – Mukhya'}
+                      </span>
                       <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold">
-                        {isHi ? 'लाभदायक पद' : 'Auspicious (लाभदायक)'}
+                        {isHi ? 'लाभदायक पद' : 'Auspicious'}
                       </span>
                     </div>
                     <p className="text-[11px] text-[#3B2410]">
@@ -3568,9 +3584,11 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                   {/* Imbalanced Pada Sample: N2 */}
                   <div className="p-3.5 rounded-2xl bg-rose-50/75 border-2 border-rose-300 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-extrabold text-[#4A2E16]">N2 – Naga (नाग)</span>
+                      <span className="text-sm font-extrabold text-[#4A2E16]">
+                        {isHi ? 'N2 – नाग' : 'N2 – Naga'}
+                      </span>
                       <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">
-                        {isHi ? 'हानिकारक पद' : 'Imbalanced (हानिकारक)'}
+                        {isHi ? 'हानिकारक पद' : 'Imbalanced'}
                       </span>
                     </div>
                     <p className="text-[11px] text-[#3B2410]">
@@ -3593,7 +3611,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <h4 className="font-bold text-sm text-[#4A2E16]">
-                      {isHi ? 'रसोईघर (Kitchen) — आग्नेय कोण (SE • 135°)' : 'Kitchen — South-East (Agni • 135°)'}
+                      {isHi ? 'रसोईघर — आग्नेय कोण (SE • 135°)' : 'Kitchen — South-East (Agni • 135°)'}
                     </h4>
                   </div>
                   <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">
@@ -3606,7 +3624,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                       {isHi ? 'पंचतत्व स्थिति' : 'Panchtatva Balance'}
                     </span>
                     <span className="font-semibold text-[#4A2E16]">
-                      {isHi ? 'संतुलित — अग्नि तत्व (Fire) के अनुकूल' : 'Balanced — Fire (Agni) harmonizes cleanly'}
+                      {isHi ? 'संतुलित — अग्नि तत्व के अनुकूल' : 'Balanced — Fire (Agni) harmonizes cleanly'}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-[#FAF0D7]/50 border border-[#DEC07C]">
@@ -3623,12 +3641,12 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
               {/* Sample Advisory Note */}
               <div className="p-4 rounded-2xl bg-gradient-to-br from-[#FAF0D7] via-[#F3E3C3] to-[#EFE0C2] border-2 border-[#B88628] text-xs space-y-1.5">
                 <div className="font-extrabold text-[#4A2E16]">
-                  {isHi ? 'महत्वपूर्ण निर्देश (Important Advisory Note)' : 'Important Advisory Note (महत्वपूर्ण निर्देश)'}
+                  {isHi ? 'महत्वपूर्ण निर्देश' : 'Important Advisory Note'}
                 </div>
                 <p className="text-[#3B2410] font-semibold leading-relaxed">
                   {isHi
-                    ? 'उपाय एवं सामग्री संबंधी महत्वपूर्ण नोट: इस रिपोर्ट से संबंधित सटीक वास्तु समाधान एवं शास्त्रोक्त विधि से अभिमंत्रित (Energized) वास्तु सामग्री के लिए कृपया सीधे वैदिक विज़डम के वास्तु विशेषज्ञ डेस्क (WhatsApp: +91 9039757766) से प्रमाणित सामग्री प्राप्त करके ही उपयोग करें।'
-                    : 'Note on Remedies & Energized Materials: For authentic, direction-specific Vastu corrections and properly energized (Abhimantrit) Vastu Samagri, please obtain and use only verified materials directly through the Vastu Specialist Desk at Vedic Wisdom (WhatsApp: +91 9039757766).'}
+                    ? 'उपाय एवं सामग्री संबंधी महत्वपूर्ण नोट: इस रिपोर्ट से संबंधित सटीक वास्तु समाधान एवं शास्त्रोक्त विधि से अभिमंत्रित वास्तु सामग्री के लिए कृपया सीधे वैदिक विज़डम के वास्तु विशेषज्ञ डेस्क (व्हाट्सएप: +91 9039757766) से प्रमाणित सामग्री प्राप्त करके ही उपयोग करें।'
+                    : 'Note on Remedies & Energized Materials: For authentic, direction-specific Vastu corrections and properly energized Vastu articles, please obtain and use only verified materials directly through the Vastu Specialist Desk at Vedic Wisdom (WhatsApp: +91 9039757766).'}
                 </p>
               </div>
 

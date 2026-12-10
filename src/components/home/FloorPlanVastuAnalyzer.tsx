@@ -1,4 +1,4 @@
-﻿import React, { useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Check,
   Compass,
@@ -273,7 +273,7 @@ export const FloorPlanVastuAnalyzer: React.FC<FloorPlanVastuAnalyzerProps> = ({
         ctx.stroke();
 
         const meta = modeItems.find((m) => m.id === pin.itemId);
-        const label = `${meta ? meta.nameEn : pin.itemId} (${pin.directionCode})`;
+        const label = `${meta ? (isHi ? meta.nameHi : meta.nameEn) : pin.itemId} (${pin.directionCode})`;
         ctx.font = 'bold 12px sans-serif';
         const textW = ctx.measureText(label).width + 12;
         ctx.fillStyle = 'rgba(255,255,255,0.92)';
@@ -387,7 +387,7 @@ export const FloorPlanVastuAnalyzer: React.FC<FloorPlanVastuAnalyzerProps> = ({
                   <span>
                     {isDirectionLocked
                       ? isHi
-                        ? 'दिशा बदलें (Unlock)'
+                        ? 'दिशा बदलें'
                         : 'Unlock Map'
                       : isHi
                       ? 'नक्शा दिशा लॉक करें'
@@ -415,7 +415,7 @@ export const FloorPlanVastuAnalyzer: React.FC<FloorPlanVastuAnalyzerProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
                   <span className="flex items-center gap-1.5">
                     <RotateCw className="w-3.5 h-3.5 text-[#4A2E16] dark:text-[#4A2E16]" />
-                    <span>{isHi ? 'उत्तर दिशा घुमाएं (North Rotation):' : 'North Rotation (0°–360°):'}</span>
+                    <span>{isHi ? 'उत्तर दिशा घुमाएं (0°–360°):' : 'North Rotation (0°–360°):'}</span>
                   </span>
                   <div className="flex items-center gap-1.5">
                     {[0, 90, 180, 270].map((deg) => (

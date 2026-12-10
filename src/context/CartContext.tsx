@@ -4,7 +4,7 @@ export interface CartItem {
   id: string;
   title: string;
   subtitle?: string;
-  category: 'Astrology Consultation' | 'Astro-Vastu Audit' | 'Academy Certification' | 'Digital Report';
+  category: 'Astrology Analysis' | 'Astro-Vastu Audit' | 'Academy Certification' | 'Digital Report';
   price: number; // In INR (₹)
   originalPrice?: number;
   badge?: string;

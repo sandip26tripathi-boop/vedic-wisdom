@@ -56,7 +56,7 @@ const WEEKLY_VASTU_TIPS: DailyVastuTip[] = [
     tipTitleEn: 'Calm the Mind & Purify Water Energy',
     tipTitleHi: 'मन की शांति एवं जल तत्व को शुद्ध करें',
     tipBodyEn:
-      'Mop your floors with a pinch of rock salt (Sendha Namak) on Monday morning (except North-East marble if sensitive, use plain pure water there). Keep fresh drinking water in the North-East or North to attract mental clarity, emotional peace, and smooth cash flow.',
+      'Mop your floors with a pinch of natural rock salt on Monday morning (except North-East marble if sensitive, use plain pure water there). Keep fresh drinking water in the North-East or North to attract mental clarity, emotional peace, and smooth cash flow.',
     tipBodyHi:
       'सोमवार प्रातः घर में हल्के सेंधा नमक के पानी से पोंछा लगाएं (ईशान कोण में शुद्ध जल का उपयोग करें)। उत्तर या ईशान कोण में स्वच्छ पीने का जल रखने से मानसिक शांति, स्पष्ट निर्णय और सहज धन-प्रवाह बढ़ता है।',
     remedyActionEn: 'Ensure no leaking taps exist in the North or North-East today.',
@@ -207,7 +207,7 @@ export function getTodayVastuTip(date: Date = new Date()): ComputedDailyVastuTip
   const auspiciousTagHi = occasion ? `${occasion.nameHi} • ${base.auspiciousTagHi}` : base.auspiciousTagHi;
 
   const morningGreetingEn = [
-    `🙏 *Suprabhat! Warm Vedic Wisdom Morning Greeting*`,
+    `🙏 *Good Morning! Warm Vedic Wisdom Greeting*`,
     `📅 *${formattedDateEn}*`,
     `✨ *${auspiciousTagEn}*`,
     ``,
@@ -233,7 +233,7 @@ export function getTodayVastuTip(date: Date = new Date()): ComputedDailyVastuTip
     ``,
     `✅ *आज का सरल उपाय:* ${base.remedyActionHi}`,
     ``,
-    `— *VastuVeda AI — वैदिक विज़डम*`,
+    `— *वास्तुवेद एआई — वैदिक विज़डम*`,
     `वास्तु विशेषज्ञ डेस्क: +91 9039757766`,
     `🌐 https://vedic-wisdom-coral.vercel.app`
   ].join('\n');

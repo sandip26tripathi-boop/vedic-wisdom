@@ -1,17 +1,17 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   BookOpen,
-  Search,
   Compass,
-  Square,
+  Layers,
   DoorOpen,
-  FileBarChart2,
-  ShieldCheck,
-  Volume2,
+  FileText,
   Trash2,
-  MessageCircle,
-  CheckCircle2
+  Printer,
+  ChevronRight,
+  CheckCircle2,
+  Sparkles,
+  ShieldCheck
 } from 'lucide-react';
 import { Language } from '../../types/index.ts';
 
@@ -25,209 +25,307 @@ interface UserManualModalProps {
 
 interface ManualChapter {
   id: string;
-  stepNumber: string;
-  icon: React.FC<{ className?: string }>;
+  num: string;
   titleEn: string;
   titleHi: string;
-  summaryEn: string;
-  summaryHi: string;
+  subtitleEn: string;
+  subtitleHi: string;
+  icon: React.ReactNode;
   stepsEn: string[];
   stepsHi: string[];
-  illustrationSvg: string;
-  tipEn: string;
-  tipHi: string;
+  proTipEn: string;
+  proTipHi: string;
+  illustrationSvgEn: string;
+  illustrationSvgHi: string;
 }
 
 const CHAPTERS: ManualChapter[] = [
   {
-    id: 'calibrating-true-north',
-    stepNumber: '01',
-    icon: Compass,
-    titleEn: 'Calibrating True North (3 Precision Modes)',
-    titleHi: 'सटीक उत्तर दिशा (True North) कैलिब्रेट करना',
-    summaryEn:
-      'Choose Quick Facing, 1100ms Oil-Damped Compass, or Satellite Rooftop View for zero-deflection directional alignment.',
-    summaryHi:
-      'सटीक दिशा मापने के लिए क्विक फेसिंग, 1100ms ऑयल-डैम्प्ड कंपास या सैटेलाइट रूफटॉप व्यू का उपयोग करें।',
+    id: 'compass',
+    num: '01',
+    titleEn: 'Accurate Compass & True North Calibration',
+    titleHi: 'सटीक कंपास एवं वास्तविक उत्तर कैलिब्रेशन',
+    subtitleEn: 'Stand at the geometric center (Brahmasthan) for exact 360° alignment',
+    subtitleHi: 'सटीक 360° माप के लिए घर या प्लॉट के मध्य (ब्रह्मस्थान) में खड़े हों',
+    icon: <Compass className="w-4 h-4" />,
     stepsEn: [
-      'Hold your phone completely flat (parallel to the floor) near the center of the room or main threshold.',
-      'Stay at least 3–4 feet away from iron grills, heavy electronics, magnets, and magnetic phone cases to avoid compass deflection.',
-      'Perform a gentle Figure-8 hand motion for 3 seconds if your browser asks to calibrate the magnetometer.',
-      'Once aligned, tap Lock Bearing to capture a 2-second circular vector average, or choose Satellite Rooftop / Quick Facing if indoors.'
+      'Hold your phone flat and parallel to the floor at chest height, away from heavy iron almirahs, magnets, speakers, or electrical panels.',
+      'Stand at the approximate center (Brahmasthan) of your home, office, or plot and face your Main Entrance or target room.',
+      'Tap "Enable / Calibrate Compass" and move your phone gently in a Figure-8 motion twice so the 500ms oil-damped needle settles steadily.',
+      'If your device lacks a magnetic sensor (or on desktop), use Satellite Rooftop Map, Walk-the-Perimeter GPS Trace, or Manual Quick-Select Directions.',
+      'Once aligned, tap "Lock Direction" so the True North orientation stays frozen before tagging rooms.'
     ],
     stepsHi: [
-      'फोन को फर्श के समानांतर (बिल्कुल सीधा) कमरे के मध्य या मुख्य द्वार पर पकड़ें।',
-      'सही रीडिंग के लिए लोहे की ग्रिल, भारी इलेक्ट्रॉनिक्स, स्पीकर या चुंबकीय मोबाइल कवर से 3-4 फीट दूर रहें।',
-      'यदि सेंसर अस्थिर हो, तो 3 सेकंड के लिए हवा में 8 (Figure-8) के आकार में फोन घुमाएं।',
-      'दिशा तय होने पर Lock बटन दबाएं या इंडोर होने पर Satellite Rooftop / Quick Facing मोड चुनें।'
+      'अपने फोन को लोहे की अलमारी, चुंबक, स्पीकर या बिजली के पैनल से दूर रखकर फर्श के समानांतर सीधा पकड़ें।',
+      'घर, ऑफिस या भूखंड के मध्य भाग (ब्रह्मस्थान) में खड़े हों और मुख्य द्वार या संबंधित कमरे की ओर मुख करें।',
+      '"कंपास चालू / कैलिब्रेट करें" पर टैप करें और फोन को हवा में दो बार आठ के आकार में घुमाएं ताकि 500ms स्थिर सुई सटीक उत्तर दिशा दिखाए।',
+      'यदि आपके फोन में चुंबकीय सेंसर नहीं है या आप डेस्कटॉप पर हैं, तो सैटेलाइट छत नक्शा, बाउंड्री वॉक GPS ट्रेस या मैन्युअल दिशा चुनें विकल्प उपयोग करें।',
+      'सही दिशा मिल जाने पर "दिशा लॉक करें" दबाएं ताकि सभी कमरों के टैगिंग के दौरान वास्तविक उत्तर स्थिर रहे।'
     ],
-    illustrationSvg: `<svg viewBox="0 0 220 110" width="220" height="110" xmlns="http://www.w3.org/2000/svg">
-      <rect width="220" height="110" rx="12" fill="#FDFBF5" stroke="#DEC07C" stroke-width="1.5"/>
-      <circle cx="62" cy="55" r="36" fill="#FAF0D7" stroke="#B88628" stroke-width="2"/>
-      <polygon points="62,25 68,55 62,49 56,55" fill="#B91C1C"/>
-      <polygon points="62,85 68,55 62,61 56,55" fill="#4A2E16"/>
-      <text x="62" y="21" text-anchor="middle" font-size="9" font-weight="800" fill="#B91C1C">N 0°</text>
-      <text x="62" y="99" text-anchor="middle" font-size="8" font-weight="700" fill="#4A2E16">S 180°</text>
-      <text x="160" y="34" text-anchor="middle" font-size="9" font-weight="800" fill="#4A2E16">1100ms Damping</text>
-      <rect x="115" y="42" width="90" height="20" rx="6" fill="#FFFDF8" stroke="#DEC07C"/>
-      <text x="160" y="55" text-anchor="middle" font-size="8.5" font-weight="700" fill="#065F46">Keep Away from Metal</text>
-      <rect x="115" y="68" width="90" height="20" rx="6" fill="#F3E3C3" stroke="#B88628"/>
-      <text x="160" y="81" text-anchor="middle" font-size="8.5" font-weight="700" fill="#4A2E16">Lock 2s Vector Avg</text>
+    proTipEn:
+      'Use the -1° / +1° fine-tune buttons or Satellite Rooftop True North Sync if indoor steel beams slightly deflect your mobile magnetometer.',
+    proTipHi:
+      'यदि घर के अंदर लोहे के सरिये से मोबाइल कंपास हल्का प्रभावित हो, तो -1° / +1° सूक्ष्म समायोजन या सैटेलाइट वास्तविक उत्तर सिंक का उपयोग करें।',
+    illustrationSvgEn: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140" width="360" height="140">
+      <rect x="0" y="0" width="360" height="140" rx="14" fill="#FFFDF8" stroke="#DEC07C" stroke-width="1.5"/>
+      <circle cx="88" cy="70" r="46" fill="#FAF0D7" stroke="#B88628" stroke-width="2"/>
+      <circle cx="88" cy="70" r="36" fill="none" stroke="#DEC07C" stroke-dasharray="3 2"/>
+      <text x="88" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#B91C1C">N 0°</text>
+      <text x="126" y="74" text-anchor="middle" font-size="10" font-weight="800" fill="#4A2E16">E</text>
+      <text x="88" y="112" text-anchor="middle" font-size="10" font-weight="800" fill="#4A2E16">S</text>
+      <text x="50" y="74" text-anchor="middle" font-size="10" font-weight="800" fill="#4A2E16">W</text>
+      <polygon points="88,40 83,70 93,70" fill="#DC2626"/>
+      <polygon points="88,100 83,70 93,70" fill="#4A2E16"/>
+      <circle cx="88" cy="70" r="4.5" fill="#E5B95C" stroke="#4A2E16"/>
+      <rect x="160" y="24" width="178" height="38" rx="9" fill="#FAF0D7" stroke="#DEC07C"/>
+      <text x="172" y="40" font-size="10" font-weight="800" fill="#4A2E16">500ms Oil-Damped Needle</text>
+      <text x="172" y="54" font-size="9" fill="#3B2410">Zero jitter across 0°/360° North</text>
+      <rect x="160" y="74" width="178" height="42" rx="9" fill="#ECFDF5" stroke="#10B981"/>
+      <text x="172" y="91" font-size="10" font-weight="800" fill="#065F46">Keep Away from Metal</text>
+      <text x="172" y="106" font-size="9" fill="#064E3B">Hold flat at Brahmasthan center</text>
     </svg>`,
-    tipEn: 'Sensor Disclaimer: Smartphone compass sensors measure local magnetic north (not survey-grade Geographic True North). Indoors near steel/RCC, prefer Satellite Rooftop or Quick Facing.',
-    tipHi: 'सेंसर अस्वीकरण: मोबाइल कंपास चुंबकीय उत्तर मापता है (यह सर्वे-ग्रेड उपकरण नहीं है)। आरसीसी या धातु के पास सटीक भौगोलिक उत्तर के लिए Satellite Rooftop या Quick Facing चुनें।'
+    illustrationSvgHi: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140" width="360" height="140">
+      <rect x="0" y="0" width="360" height="140" rx="14" fill="#FFFDF8" stroke="#DEC07C" stroke-width="1.5"/>
+      <circle cx="88" cy="70" r="46" fill="#FAF0D7" stroke="#B88628" stroke-width="2"/>
+      <circle cx="88" cy="70" r="36" fill="none" stroke="#DEC07C" stroke-dasharray="3 2"/>
+      <text x="88" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#B91C1C">उत्तर 0°</text>
+      <text x="124" y="74" text-anchor="middle" font-size="9.5" font-weight="800" fill="#4A2E16">पू</text>
+      <text x="88" y="112" text-anchor="middle" font-size="9.5" font-weight="800" fill="#4A2E16">द</text>
+      <text x="52" y="74" text-anchor="middle" font-size="9.5" font-weight="800" fill="#4A2E16">प</text>
+      <polygon points="88,40 83,70 93,70" fill="#DC2626"/>
+      <polygon points="88,100 83,70 93,70" fill="#4A2E16"/>
+      <circle cx="88" cy="70" r="4.5" fill="#E5B95C" stroke="#4A2E16"/>
+      <rect x="158" y="24" width="182" height="38" rx="9" fill="#FAF0D7" stroke="#DEC07C"/>
+      <text x="170" y="40" font-size="10" font-weight="800" fill="#4A2E16">500ms स्थिर कंपास सुई</text>
+      <text x="170" y="54" font-size="9" fill="#3B2410">बिना कंपन सटीक वास्तविक उत्तर</text>
+      <rect x="158" y="74" width="182" height="42" rx="9" fill="#ECFDF5" stroke="#10B981"/>
+      <text x="170" y="91" font-size="10" font-weight="800" fill="#065F46">धातु और चुंबक से दूर रखें</text>
+      <text x="170" y="106" font-size="9" fill="#064E3B">ब्रह्मस्थान पर फोन समतल पकड़ें</text>
+    </svg>`
   },
   {
-    id: 'plot-shape-and-size',
-    stepNumber: '02',
-    icon: Square,
-    titleEn: 'Selecting Plot Shape & Optional Dimensions (Length × Width)',
-    titleHi: 'प्लॉट का आकार (Shape) और वैकल्पिक माप (Length × Width)',
-    summaryEn:
-      'Choose Regular, Irregular / L-Shape, Triangular, or Circular geometry to compute exact Brahmasthan centroid balance.',
-    summaryHi:
-      'सही ब्रह्मस्थान केंद्र और दिशात्मक क्षेत्र अनुपात जानने के लिए प्लॉट का आकार व लंबाई-चौड़ाई चुनें।',
+    id: 'plot',
+    num: '02',
+    titleEn: 'Plot Shape, Dimensions & Cut/Extension Analysis',
+    titleHi: 'भूखंड आकृति, लंबाई-चौड़ाई एवं कटे/बढ़े कोने',
+    subtitleEn: 'Configure Regular, L-Shape, T-Shape, Triangular, or Irregular geometries',
+    subtitleHi: 'नियमित, एल-आकार, टी-आकार, त्रिकोणीय या अनियमित भूखंड की ज्यामिति गणना',
+    icon: <Layers className="w-4 h-4" />,
     stepsEn: [
-      'Regular (Square / Rectangle): Standard 4-corner plot where the Brahmasthan sits symmetrically at the geometric center.',
-      'Irregular / L-Shape: Select the affected corner (NE, SE, SW, NW) and mark Cut or Extended; our engine calculates centroid shift & deficient/extended zones.',
-      'Triangular & Circular / Oval: Computes polygon shoelace centroid or balanced radial distribution automatically.',
-      'Optional Dimensions: Enter Length × Width in feet for exact wall length & doorway arc math, or leave blank for an automatic 30 × 40 ft estimation.'
+      'Choose your Property Category (Home, Office, Shop, Factory, Hospital, Plot, etc.) from the 12 Vedic Vastu categories.',
+      'Select your Plot Shape: Regular (Rectangle/Square), L-Shape, T-Shape, Triangular, or Irregular.',
+      'Enter Length × Width in feet so the engine computes exact square footage, aspect ratio, and effective radial distance.',
+      'For L-Shape, T-Shape, or Irregular plots, select the primary Corner (NE, SE, SW, NW) and toggle whether it is Cut (Deficient) or Extended (Projected).',
+      'The Vastu Math Engine automatically shifts the geometric Centroid (Brahmasthan) and scores every deficient or extended zone among the 16 zones.'
     ],
     stepsHi: [
-      'नियमित (वर्ग/आयात): मानक 4-कोने वाला प्लॉट जहां ब्रह्मस्थान ठीक ज्यामितीय केंद्र पर होता है।',
-      'असम / L-आकार: प्रभावित कोना (NE, SE, SW, NW) और कटा (Cut) या बढ़ा (Extended) चुनें ताकि कोनों के असंतुलन की गणना हो सके।',
-      'त्रिकोणीय एवं गोलाकार: स्वचालित रूप से वास्तविक केंद्रक (Centroid) और त्रिज्या अनुपात की गणना होती है।',
-      'वैकल्पिक माप: यदि आकार ज्ञात न हो तो लंबाई-चौड़ाई खाली छोड़ दें; सिस्टम स्वतः 30 × 40 ft मानक अनुपात से गणना कर लेगा।'
+      '12 वैदिक वास्तु श्रेणियों में से अपनी संपत्ति का प्रकार चुनें (घर, ऑफिस, दुकान, फैक्ट्री, अस्पताल, भूखंड आदि)।',
+      'अपने भूखंड की आकृति चुनें: नियमित (आयताकार/वर्गाकार), एल-आकार, टी-आकार, त्रिकोणीय या अनियमित।',
+      'फीट में लंबाई × चौड़ाई दर्ज करें ताकि सिस्टम कुल वर्ग फीट क्षेत्रफल, अनुपात और प्रभावी त्रिज्या की गणना करे।',
+      'एल-आकार, टी-आकार या अनियमित भूखंड के लिए प्रभावित कोना (NE, SE, SW, NW) चुनें और बताएं कि वह कटा हुआ है या बढ़ा हुआ है।',
+      'वास्तु गणित इंजन स्वतः वास्तविक ज्यामितीय केंद्र (ब्रह्मस्थान) की गणना कर सभी 16 ज़ोन के अनुपात और स्कोर तैयार करता है।'
     ],
-    illustrationSvg: `<svg viewBox="0 0 220 110" width="220" height="110" xmlns="http://www.w3.org/2000/svg">
-      <rect width="220" height="110" rx="12" fill="#FDFBF5" stroke="#DEC07C" stroke-width="1.5"/>
-      <rect x="14" y="20" width="40" height="44" fill="#FAF0D7" stroke="#4A2E16" stroke-width="1.8"/>
-      <circle cx="34" cy="42" r="3" fill="#B88628"/>
-      <text x="34" y="78" text-anchor="middle" font-size="8" font-weight="700" fill="#4A2E16">Regular</text>
-      <path d="M68,20 H108 V38 H90 V64 H68 Z" fill="#FAF0D7" stroke="#B91C1C" stroke-width="1.8"/>
-      <circle cx="83" cy="42" r="3" fill="#B91C1C"/>
-      <text x="88" y="78" text-anchor="middle" font-size="8" font-weight="700" fill="#B91C1C">L-Shape</text>
-      <polygon points="140,20 162,64 118,64" fill="#FAF0D7" stroke="#D97706" stroke-width="1.8"/>
-      <circle cx="140" cy="49" r="3" fill="#D97706"/>
-      <text x="140" y="78" text-anchor="middle" font-size="8" font-weight="700" fill="#92400E">Triangle</text>
-      <circle cx="190" cy="42" r="21" fill="#FAF0D7" stroke="#059669" stroke-width="1.8"/>
-      <circle cx="190" cy="42" r="3" fill="#059669"/>
-      <text x="190" y="78" text-anchor="middle" font-size="8" font-weight="700" fill="#065F46">Circular</text>
-      <text x="110" y="98" text-anchor="middle" font-size="8" font-weight="800" fill="#8B4513">Blank Length × Width → Auto 30 × 40 ft Standard</text>
+    proTipEn:
+      'On the Satellite Rooftop Map, you can also tap your building roof corners or use Walk-the-Perimeter GPS Trace to compute the exact centroid automatically.',
+    proTipHi:
+      'सैटेलाइट छत नक्शे पर आप सीधे अपनी इमारत के कोने चिह्नित कर या बाउंड्री वॉक GPS ट्रेस से स्वतः सटीक ब्रह्मस्थान केंद्र निकाल सकते हैं।',
+    illustrationSvgEn: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140" width="360" height="140">
+      <rect x="0" y="0" width="360" height="140" rx="14" fill="#FFFDF8" stroke="#DEC07C" stroke-width="1.5"/>
+      <rect x="24" y="26" width="84" height="84" rx="4" fill="#FAF0D7" stroke="#B88628" stroke-width="2"/>
+      <circle cx="66" cy="68" r="5" fill="#4A0E17"/>
+      <text x="66" y="126" text-anchor="middle" font-size="9.5" font-weight="800" fill="#4A2E16">Regular</text>
+      <polygon points="140,26 196,26 196,68 224,68 224,110 140,110" fill="#FAF0D7" stroke="#B88628" stroke-width="2"/>
+      <circle cx="174" cy="76" r="5" fill="#DC2626"/>
+      <text x="182" y="126" text-anchor="middle" font-size="9.5" font-weight="800" fill="#4A2E16">L-Shape</text>
+      <polygon points="295,26 336,110 254,110" fill="#FAF0D7" stroke="#B88628" stroke-width="2"/>
+      <circle cx="295" cy="82" r="5" fill="#B88628"/>
+      <text x="295" y="126" text-anchor="middle" font-size="9.5" font-weight="800" fill="#4A2E16">Triangular</text>
     </svg>`,
-    tipEn: 'Leaving Length × Width blank will display an "Estimated Std" note cleanly inside both your live dashboard and PDF report.',
-    tipHi: 'माप खाली छोड़ने पर लाइव रिपोर्ट और PDF दोनों में स्पष्ट रूप से "अनुमानित मानक (30×40 ft)" अंकित होता है।'
+    illustrationSvgHi: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140" width="360" height="140">
+      <rect x="0" y="0" width="360" height="140" rx="14" fill="#FFFDF8" stroke="#DEC07C" stroke-width="1.5"/>
+      <rect x="24" y="26" width="84" height="84" rx="4" fill="#FAF0D7" stroke="#B88628" stroke-width="2"/>
+      <circle cx="66" cy="68" r="5" fill="#4A0E17"/>
+      <text x="66" y="126" text-anchor="middle" font-size="9.5" font-weight="800" fill="#4A2E16">नियमित</text>
+      <polygon points="140,26 196,26 196,68 224,68 224,110 140,110" fill="#FAF0D7" stroke="#B88628" stroke-width="2"/>
+      <circle cx="174" cy="76" r="5" fill="#DC2626"/>
+      <text x="182" y="126" text-anchor="middle" font-size="9.5" font-weight="800" fill="#4A2E16">एल-आकार</text>
+      <polygon points="295,26 336,110 254,110" fill="#FAF0D7" stroke="#B88628" stroke-width="2"/>
+      <circle cx="295" cy="82" r="5" fill="#B88628"/>
+      <text x="295" y="126" text-anchor="middle" font-size="9.5" font-weight="800" fill="#4A2E16">त्रिकोणीय</text>
+    </svg>`
   },
   {
-    id: 'main-entrance-32-pada',
-    stepNumber: '03',
-    icon: DoorOpen,
-    titleEn: 'Main Entrance Width (3.5 ft / Custom) & 32-Pada Logic',
-    titleHi: 'मुख्य द्वार की चौड़ाई (3.5 ft / कस्टम) और 32-पद विज्ञान',
-    summaryEn:
-      'Every quadrant houses 8 Vedic Padas (11.25° each). Door width determines the exact angular span and % overlap across 1, 2, or 3 Padas.',
-    summaryHi:
-      '360° परिधि 32 वैदिक पदों (प्रत्येक 11.25°) में विभाजित है। द्वार की चौड़ाई से प्रत्येक स्पर्शित पद का सटीक % निकलता है।',
+    id: 'pada32',
+    num: '03',
+    titleEn: '32-Pada Main Entrance & Door Width Precision',
+    titleHi: '32-पद मुख्य द्वार एवं चौड़ाई सटीक गणना',
+    subtitleEn: 'Calculate exact Pada overlap percentages using doorway width & 11.25° sectors',
+    subtitleHi: 'द्वार की चौड़ाई व 11.25° खंडों के आधार पर सटीक पद प्रतिशत की गणना',
+    icon: <DoorOpen className="w-4 h-4" />,
     stepsEn: [
-      'Select your Main Door width: 3.5 ft (standard home door), 4 ft (wide entry), 8 ft (main gate), or enter a Custom width in feet.',
-      'Our math engine treats your locked Entrance Degree as the door center and calculates angular span using 2 × atan((width / 2) / radius).',
-      'Each 11.25° Vedic Pada touched by the door arc shows its exact Percentage Overlap (%), Vedic Deity, Characteristics, and Benefits/Losses.',
-      'Only two Padas per quadrant — N3, N4, E3, E4, S3, S4, W3, W4 — are classically auspicious thresholds; remaining 24 Padas indicate specific adjustments.'
+      'Select your Main Door Width (3 ft, 3.5 ft Standard, 4 ft Wide, or 8 ft Main Gate) in Step 1.',
+      'Stand at the center of your home and point your locked compass toward the center of your Main Entrance, then tap the "Main Entrance" card in Step 2.',
+      'The engine computes the exact angular span of your door width relative to your plot radius and identifies every Pada touched (up to 3 Padas).',
+      'Only 8 classical Padas — N3, N4, E3, E4, S3, S4, W3, and W4 — are Auspicious thresholds; the remaining 24 Padas require zero-demolition Vedic balancing.',
+      'View exact overlap percentages (for example: 65% N3 Mukhya + 35% N4 Bhallata) inside both your screen dashboard and the downloadable PDF.'
     ],
     stepsHi: [
-      'अपने मुख्य द्वार की चौड़ाई चुनें: 3.5 ft (सामान्य), 4 ft (चौड़ा), 8 ft (मुख्य गेट), या कस्टम फ़ीट दर्ज करें।',
-      'सिस्टम लॉक किए गए प्रवेश कोण को द्वार का केंद्र मानकर त्रिकोणमितीय सूत्र 2 × atan((width / 2) / radius) से द्वार का कोणीय विस्तार निकालता है।',
-      'हर स्पर्शित पद (11.25°) का सटीक ओवरलैप प्रतिशत (%), वैदिक देवता नाम, पद की विशेषता और लाभ/हानि दिखाई जाती है।',
-      'प्रत्येक दिशा में केवल 2 पद (N3, N4, E3, E4, S3, S4, W3, W4) ही पूर्णतः लाभदायक माने जाते हैं।'
+      'चरण 1 में अपने मुख्य द्वार की चौड़ाई चुनें (3 फीट, 3.5 फीट मानक, 4 फीट चौड़ा या 8 फीट मुख्य गेट)।',
+      'घर के केंद्र में खड़े होकर लॉक्ड कंपास को मुख्य द्वार के मध्य की ओर इंगित करें और चरण 2 में "मुख्य द्वार" कार्ड पर टैप करें।',
+      'इंजन आपके भूखंड की त्रिज्या के अनुसार दरवाज़े के कोणीय विस्तार की गणना करता है और स्पर्श किए गए प्रत्येक पद (अधिकतम 3 पद) को चिह्नित करता है।',
+      'वैदिक वास्तु के अनुसार केवल 8 पद — N3, N4, E3, E4, S3, S4, W3 व W4 — पूर्णतः शुभ माने जाते हैं; शेष 24 पदों हेतु बिना तोड़फोड़ संतुलन अनुशंसित है।',
+      'स्क्रीन डैशबोर्ड और PDF रिपोर्ट दोनों में प्रत्येक पद का सटीक प्रतिशत देखें।'
     ],
-    illustrationSvg: `<svg viewBox="0 0 220 110" width="220" height="110" xmlns="http://www.w3.org/2000/svg">
-      <rect width="220" height="110" rx="12" fill="#FDFBF5" stroke="#DEC07C" stroke-width="1.5"/>
-      <path d="M 35 88 A 75 75 0 0 1 185 88" fill="none" stroke="#DEC07C" stroke-width="12"/>
-      <path d="M 78 30 A 75 75 0 0 1 142 30" fill="none" stroke="#059669" stroke-width="13"/>
-      <line x1="110" y1="90" x2="88" y2="23" stroke="#4A2E16" stroke-width="1.5" stroke-dasharray="3 2"/>
-      <line x1="110" y1="90" x2="132" y2="23" stroke="#4A2E16" stroke-width="1.5" stroke-dasharray="3 2"/>
-      <text x="110" y="20" text-anchor="middle" font-size="9" font-weight="800" fill="#065F46">N3 (62%) • N4 (38%)</text>
-      <text x="110" y="102" text-anchor="middle" font-size="8" font-weight="700" fill="#4A2E16">Each Pada = 11.25° (360° / 32)</text>
+    proTipEn:
+      'A wider main gate (8 ft) often spans two or three adjacent Padas simultaneously. Checking the exact overlap prevents partial entry into an imbalanced Pada.',
+    proTipHi:
+      'चौड़ा मुख्य गेट (8 फीट) अक्सर एक साथ दो या तीन पदों को स्पर्श करता है। सटीक प्रतिशत देखने से अशुभ पद के आंशिक प्रभाव का सही आकलन होता है।',
+    illustrationSvgEn: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140" width="360" height="140">
+      <rect x="0" y="0" width="360" height="140" rx="14" fill="#FFFDF8" stroke="#DEC07C" stroke-width="1.5"/>
+      <rect x="18" y="22" width="44" height="58" rx="8" fill="#FEE2E2" stroke="#DC2626"/>
+      <text x="40" y="55" text-anchor="middle" font-size="11" font-weight="800" fill="#991B1B">N1</text>
+      <rect x="68" y="22" width="44" height="58" rx="8" fill="#FEE2E2" stroke="#DC2626"/>
+      <text x="90" y="55" text-anchor="middle" font-size="11" font-weight="800" fill="#991B1B">N2</text>
+      <rect x="118" y="22" width="52" height="58" rx="8" fill="#D1FAE5" stroke="#059669" stroke-width="2"/>
+      <text x="144" y="49" text-anchor="middle" font-size="12" font-weight="900" fill="#065F46">N3</text>
+      <text x="144" y="65" text-anchor="middle" font-size="8.5" font-weight="700" fill="#065F46">65%</text>
+      <rect x="176" y="22" width="52" height="58" rx="8" fill="#D1FAE5" stroke="#059669" stroke-width="2"/>
+      <text x="202" y="49" text-anchor="middle" font-size="12" font-weight="900" fill="#065F46">N4</text>
+      <text x="202" y="65" text-anchor="middle" font-size="8.5" font-weight="700" fill="#065F46">35%</text>
+      <rect x="234" y="22" width="44" height="58" rx="8" fill="#FEE2E2" stroke="#DC2626"/>
+      <text x="256" y="55" text-anchor="middle" font-size="11" font-weight="800" fill="#991B1B">N5</text>
+      <rect x="284" y="22" width="58" height="58" rx="8" fill="#FAF0D7" stroke="#B88628"/>
+      <text x="313" y="48" text-anchor="middle" font-size="9" font-weight="800" fill="#4A2E16">11.25°</text>
+      <text x="313" y="63" text-anchor="middle" font-size="8" fill="#3B2410">Per Pada</text>
+      <line x1="132" y1="95" x2="214" y2="95" stroke="#B88628" stroke-width="5" stroke-linecap="round"/>
+      <text x="173" y="118" text-anchor="middle" font-size="9.5" font-weight="800" fill="#4A2E16">Door Span Overlap • Auspicious N3 + N4</text>
     </svg>`,
-    tipEn: 'Widening a gate to 8 ft spans multiple 11.25° Padas simultaneously—always verify the exact % distribution in your PDF.',
-    tipHi: '8 फीट जैसा चौड़ा गेट एक साथ 2–3 पदों को छू सकता है—PDF रिपोर्ट में प्रत्येक पद का प्रतिशत अवश्य जांचें।'
+    illustrationSvgHi: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140" width="360" height="140">
+      <rect x="0" y="0" width="360" height="140" rx="14" fill="#FFFDF8" stroke="#DEC07C" stroke-width="1.5"/>
+      <rect x="18" y="22" width="44" height="58" rx="8" fill="#FEE2E2" stroke="#DC2626"/>
+      <text x="40" y="55" text-anchor="middle" font-size="11" font-weight="800" fill="#991B1B">N1</text>
+      <rect x="68" y="22" width="44" height="58" rx="8" fill="#FEE2E2" stroke="#DC2626"/>
+      <text x="90" y="55" text-anchor="middle" font-size="11" font-weight="800" fill="#991B1B">N2</text>
+      <rect x="118" y="22" width="52" height="58" rx="8" fill="#D1FAE5" stroke="#059669" stroke-width="2"/>
+      <text x="144" y="49" text-anchor="middle" font-size="12" font-weight="900" fill="#065F46">N3</text>
+      <text x="144" y="65" text-anchor="middle" font-size="8.5" font-weight="700" fill="#065F46">65%</text>
+      <rect x="176" y="22" width="52" height="58" rx="8" fill="#D1FAE5" stroke="#059669" stroke-width="2"/>
+      <text x="202" y="49" text-anchor="middle" font-size="12" font-weight="900" fill="#065F46">N4</text>
+      <text x="202" y="65" text-anchor="middle" font-size="8.5" font-weight="700" fill="#065F46">35%</text>
+      <rect x="234" y="22" width="44" height="58" rx="8" fill="#FEE2E2" stroke="#DC2626"/>
+      <text x="256" y="55" text-anchor="middle" font-size="11" font-weight="800" fill="#991B1B">N5</text>
+      <rect x="284" y="22" width="58" height="58" rx="8" fill="#FAF0D7" stroke="#B88628"/>
+      <text x="313" y="48" text-anchor="middle" font-size="9" font-weight="800" fill="#4A2E16">11.25°</text>
+      <text x="313" y="63" text-anchor="middle" font-size="8" fill="#3B2410">प्रति पद</text>
+      <line x1="132" y1="95" x2="214" y2="95" stroke="#B88628" stroke-width="5" stroke-linecap="round"/>
+      <text x="173" y="118" text-anchor="middle" font-size="9.5" font-weight="800" fill="#4A2E16">द्वार विस्तार • शुभ पद N3 + N4</text>
+    </svg>`
   },
   {
-    id: 'reading-15-20-page-report',
-    stepNumber: '04',
-    icon: FileBarChart2,
-    titleEn: 'Reading Your 15–20 Page Report, Charts & Audio Summary',
-    titleHi: 'अपनी 15–20 पेज रिपोर्ट, चार्ट और ऑडियो सारांश को समझना',
-    summaryEn:
-      'Get immediate clarity from Page 1 Executive Summary, 3 Pure-SVG Charts, 1-Tap Audio Read-Aloud, and clean multi-page A4 PDF export.',
-    summaryHi:
-      'Page 1 सारांश, 3 शुद्ध-SVG चार्ट, 1-टैप ऑडियो वाचन (Listen to Report) और बिना कटे 15–20 पेज A4 PDF का लाभ उठाएं।',
+    id: 'report',
+    num: '04',
+    titleEn: 'Reading Your 15–20 Page PDF & Visual Charts',
+    titleHi: '15–20 पेज की PDF रिपोर्ट एवं दृश्य चार्ट समझना',
+    subtitleEn: 'Executive Summary, 16-Zone Bar Chart, Panchtatva Ring & Audio Read-Aloud',
+    subtitleHi: 'कार्यकारी सारांश, 16-ज़ोन बार चार्ट, पंचतत्व चक्र एवं ऑडियो सुनना',
+    icon: <FileText className="w-4 h-4" />,
     stepsEn: [
-      'Page 1 Executive Summary: Shows Prepared For [Client Name], 0–100 Harmony Score Gauge, Top 3 Takeaways, Traffic-Light Room Pills (Uttam / Samanya / Dhyan Yogya), and 32-Pada Quick Verdict.',
-      '3 Pure-SVG Visual Charts: Inspect 16-Zone Spatial Balance bars against the 70–100 ideal band, Panchtatva 5-Element distribution ring, and Entrance 32-Pada overlap arc.',
-      '1-Tap Listen to Report: Tap "Listen to Report" to hear a bilingual summary read aloud directly on your phone via speechSynthesis.',
-      'Clean Multi-Page A4 PDF (15–20 Pages): Includes 2 zones per page across all 16 Vedic zones, full room cards never cut mid-page, and centered Mandala watermarks.'
+      'After tagging your rooms/objects in Step 2, enter your Name & WhatsApp number once to unlock your personalized report ("Prepared For: [Your Name]").',
+      'Page 1 shows your Executive Summary: Overall Harmony Score Gauge (0–100), Top 3 Key Takeaways, Traffic-Light Room Status (Balanced / Neutral / Priority), and 32-Pada Verdict.',
+      'Page 2 presents pure-SVG Analytical Charts: 16-Zone Bar Chart with Ideal Balance Band (70–100), Panchtatva Five-Element Balance Ring, and 32-Pada Entrance Arc.',
+      'Pages 3–14 detail your 32-Pada Entrance evaluation, Plot Geometry & Brahmasthan diagram, complete 16-Zone breakdown (2 clean zones per page), and Room-by-Room findings.',
+      'Tap "Listen to Report" on screen to hear the executive summary spoken aloud in English or Hindi, and tap "Download 15–20 Page PDF" for offline printing or sharing.'
     ],
     stepsHi: [
-      'Page 1 कार्यकारी सारांश: ग्राहक का नाम, 0–100 स्कोर गेज, शीर्ष 3 मुख्य निष्कर्ष, ट्रैफिक-लाइट रूम स्टेटस (उत्तम / सामान्य / ध्यान योग्य) और मुख्य द्वार परिणाम एक साथ दिखता है।',
-      '3 शुद्ध-SVG दृश्य चार्ट: 16-ज़ोन बार चार्ट, पंचतत्व 5-तत्व रिंग चार्ट और मुख्य द्वार 32-पद आर्क डायग्राम।',
-      '1-टैप ऑडियो (Listen to Report): बिना पढ़े पूरी रिपोर्ट का सारांश हिंदी या अंग्रेज़ी में सीधे सुनें।',
-      '15–20 पेज A4 PDF डोजियर: सभी 16 ज़ोन (2 प्रति पेज), कमरे-वार विस्तृत विश्लेषण और पृष्ठ के बीच में बिना किसी कटौती के प्रिंट-रेडी लेआउट।'
+      'चरण 2 में कमरे और वस्तुएँ टैग करने के बाद अपनी व्यक्तिगत रिपोर्ट देखने के लिए अपना नाम और व्हाट्सएप नंबर दर्ज करें।',
+      'पृष्ठ 1 पर कार्यकारी सारांश दिखाई देता है: संपूर्ण वास्तु स्कोर गेज (0–100), मुख्य 3 निष्कर्ष, रूम स्टेटस (उत्तम / सामान्य / ध्यान योग्य) और 32-पद मुख्य द्वार परिणाम।',
+      'पृष्ठ 2 पर विश्लेषणात्मक चार्ट होते हैं: 16-ज़ोन बार चार्ट (आदर्श संतुलन स्तर 70–100), पंचतत्व संतुलन चक्र और 32-पद मुख्य द्वार आर्क।',
+      'पृष्ठ 3–14 में 32-पद प्रवेश विश्लेषण, भूखंड ज्यामिति व ब्रह्मस्थान आरेख, सभी 16 ज़ोन का विस्तृत विवरण (प्रति पृष्ठ 2 ज़ोन) और कमरा-वार समीक्षा दी गई है।',
+      'स्क्रीन पर "रिपोर्ट सुनें" बटन दबाकर अपनी चुनी हुई भाषा में सारांश सुनें और "15–20 पेज PDF डाउनलोड करें" से ऑफ़लाइन प्रिंट या साझा करें।'
     ],
-    illustrationSvg: `<svg viewBox="0 0 220 110" width="220" height="110" xmlns="http://www.w3.org/2000/svg">
-      <rect width="220" height="110" rx="12" fill="#FDFBF5" stroke="#DEC07C" stroke-width="1.5"/>
-      <rect x="14" y="16" width="56" height="78" rx="6" fill="#FFFDF8" stroke="#B88628" stroke-width="1.5"/>
-      <rect x="14" y="16" width="56" height="14" rx="4" fill="#4A0E17"/>
-      <text x="42" y="25" text-anchor="middle" font-size="7" font-weight="800" fill="#F3E5AB">PAGE 1 DASH</text>
-      <circle cx="42" cy="48" r="11" fill="#FAF0D7" stroke="#059669" stroke-width="2.5"/>
-      <text x="42" y="51" text-anchor="middle" font-size="8" font-weight="900" fill="#065F46">84</text>
-      <rect x="20" y="66" width="44" height="6" rx="2" fill="#D1FAE5"/>
-      <rect x="20" y="76" width="44" height="6" rx="2" fill="#FEF3C7"/>
-      <rect x="82" y="18" width="124" height="22" rx="6" fill="#D1FAE5" stroke="#10B981"/>
-      <text x="144" y="32" text-anchor="middle" font-size="8.5" font-weight="800" fill="#065F46">Green: Uttam • Amber: Samanya • Coral</text>
-      <rect x="82" y="46" width="124" height="22" rx="6" fill="#FAF0D7" stroke="#DEC07C"/>
-      <text x="144" y="60" text-anchor="middle" font-size="8.5" font-weight="800" fill="#4A2E16">🔊 1-Tap Listen to Report Audio</text>
-      <rect x="82" y="74" width="124" height="20" rx="6" fill="#F3E3C3" stroke="#B88628"/>
-      <text x="144" y="87" text-anchor="middle" font-size="8" font-weight="800" fill="#4A2E16">Zero Mid-Page Card Cuts (A4 PDF)</text>
+    proTipEn:
+      'For authentic direction-specific corrections and properly energized Vastu Samagri, use the direct WhatsApp Specialist Desk button (+91 9039757766) at the end of your report.',
+    proTipHi:
+      'सटीक दिशा-विशेष समाधान एवं शास्त्रोक्त अभिमंत्रित वास्तु सामग्री हेतु रिपोर्ट के अंत में दिए गए सीधे व्हाट्सएप विशेषज्ञ डेस्क (+91 9039757766) से संपर्क करें।',
+    illustrationSvgEn: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140" width="360" height="140">
+      <rect x="0" y="0" width="360" height="140" rx="14" fill="#FFFDF8" stroke="#DEC07C" stroke-width="1.5"/>
+      <rect x="18" y="18" width="94" height="104" rx="8" fill="#FAF0D7" stroke="#B88628" stroke-width="1.5"/>
+      <rect x="18" y="18" width="94" height="20" rx="6" fill="#4A0E17"/>
+      <text x="65" y="31" text-anchor="middle" font-size="8.5" font-weight="800" fill="#F3E5AB">PAGE 1 SUMMARY</text>
+      <circle cx="65" cy="64" r="18" fill="none" stroke="#1B6B50" stroke-width="5"/>
+      <text x="65" y="68" text-anchor="middle" font-size="11" font-weight="900" fill="#4A2E16">88</text>
+      <rect x="30" y="92" width="70" height="6" rx="3" fill="#10B981"/>
+      <rect x="30" y="104" width="54" height="6" rx="3" fill="#D4A23E"/>
+      <rect x="128" y="18" width="214" height="46" rx="8" fill="#FAF0D7" stroke="#DEC07C"/>
+      <text x="140" y="36" font-size="10" font-weight="800" fill="#4A2E16">16-Zone &amp; Panchtatva SVG Charts</text>
+      <text x="140" y="52" font-size="8.5" fill="#3B2410">Color-coded Balanced / Neutral / Priority</text>
+      <rect x="128" y="74" width="214" height="48" rx="8" fill="#ECFDF5" stroke="#10B981"/>
+      <text x="140" y="93" font-size="10" font-weight="800" fill="#065F46">Vastu Purusha Mandala Watermark</text>
+      <text x="140" y="109" font-size="8.5" fill="#064E3B">Sandalwood Cream &amp; Gold A4 Print Ready</text>
     </svg>`,
-    tipEn: 'Tap the Pre-Filled WhatsApp button at the bottom of Page 20 inside the PDF anytime to share your report reference directly.',
-    tipHi: 'PDF के अंतिम पृष्ठ पर दिए गए WhatsApp बटन पर टैप करके आप सीधे अपना रिपोर्ट संदर्भ साझा कर सकते हैं।'
+    illustrationSvgHi: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140" width="360" height="140">
+      <rect x="0" y="0" width="360" height="140" rx="14" fill="#FFFDF8" stroke="#DEC07C" stroke-width="1.5"/>
+      <rect x="18" y="18" width="94" height="104" rx="8" fill="#FAF0D7" stroke="#B88628" stroke-width="1.5"/>
+      <rect x="18" y="18" width="94" height="20" rx="6" fill="#4A0E17"/>
+      <text x="65" y="31" text-anchor="middle" font-size="8.5" font-weight="800" fill="#F3E5AB">पृष्ठ 1 सारांश</text>
+      <circle cx="65" cy="64" r="18" fill="none" stroke="#1B6B50" stroke-width="5"/>
+      <text x="65" y="68" text-anchor="middle" font-size="11" font-weight="900" fill="#4A2E16">88</text>
+      <rect x="30" y="92" width="70" height="6" rx="3" fill="#10B981"/>
+      <rect x="30" y="104" width="54" height="6" rx="3" fill="#D4A23E"/>
+      <rect x="128" y="18" width="214" height="46" rx="8" fill="#FAF0D7" stroke="#DEC07C"/>
+      <text x="140" y="36" font-size="10" font-weight="800" fill="#4A2E16">16-ज़ोन एवं पंचतत्व चार्ट</text>
+      <text x="140" y="52" font-size="8.5" fill="#3B2410">उत्तम / सामान्य / ध्यान योग्य वर्गीकरण</text>
+      <rect x="128" y="74" width="214" height="48" rx="8" fill="#ECFDF5" stroke="#10B981"/>
+      <text x="140" y="93" font-size="10" font-weight="800" fill="#065F46">वास्तु पुरुष मंडल वॉटरमार्क</text>
+      <text x="140" y="109" font-size="8.5" fill="#064E3B">चंदन क्रीम और स्वर्ण A4 प्रिंट गुणवत्ता</text>
+    </svg>`
   },
   {
-    id: 'privacy-and-samagri',
-    stepNumber: '05',
-    icon: ShieldCheck,
-    titleEn: 'Zero-Retention Privacy ("Delete All Data") & Energized Samagri',
-    titleHi: 'ज़ीरो-रिटेंशन गोपनीयता (डेटा हटाएं) एवं अभिमंत्रित वास्तु सामग्री',
-    summaryEn:
-      'Erase every record in one click whenever you wish, and source verified Abhimantrit Vastu Samagri strictly from Vedic Wisdom.',
-    summaryHi:
-      'जब चाहें एक क्लिक में अपना सारा डेटा स्थायी रूप से मिटाएं और प्रमाणित अभिमंत्रित सामग्री सीधे वैदिक विज़डम से प्राप्त करें।',
+    id: 'privacy',
+    num: '05',
+    titleEn: 'Privacy, Security & One-Click "Delete All My Data"',
+    titleHi: 'गोपनीयता, सुरक्षा एवं एक-क्लिक "मेरा सारा डेटा हटाएं"',
+    subtitleEn: 'Full user control under India DPDP Act & global GDPR privacy standards',
+    subtitleHi: 'भारत DPDP अधिनियम एवं वैश्विक GDPR गोपनीयता मानकों के अनुरूप पूर्ण नियंत्रण',
+    icon: <Trash2 className="w-4 h-4" />,
     stepsEn: [
-      'Auto-Save Drafts: Audit inputs are temporarily saved in sessionStorage so mobile screen refreshes or redirects never lose your progress.',
-      'One-Click "Delete All My Data": Available in your Dashboard, live Report Page, and Footer to permanently erase Firestore cloud reports, clear localStorage & sessionStorage, and sign out.',
-      'Energized (Abhimantrit) Samagri Advisory: Free DIY remedies are intentionally omitted to prevent improper placement.',
-      'Direct Specialist Desk: Contact Vedic Wisdom on WhatsApp (+91 9039757766) for authentic, direction-specific Abhimantrit Vastu Samagri.'
+      'Your uploaded floor plans and camera aura scans are processed 100% locally inside your browser — raw images are never uploaded to external ad servers.',
+      'Your session auto-locks safely after 15 minutes of inactivity to protect shared family or office devices.',
+      'You can permanently erase everything at any time via the red "Delete All My Data" button in the Header, Footer, or Dashboard.',
+      'Confirming deletion immediately removes all saved cloud reports, clears local browser storage and session storage, and signs you out cleanly.'
     ],
     stepsHi: [
-      'स्वचालित ड्राफ्ट सुरक्षा: आपके इनपुट अस्थायी रूप से sessionStorage में सुरक्षित रहते हैं ताकि पेज रीलोड होने पर डेटा न खोए।',
-      '1-क्लिक "मेरा सारा डेटा हटाएं": डैशबोर्ड, रिपोर्ट पेज और फ़ुटर में उपलब्ध बटन से Firestore क्लाउड रिपोर्ट्स, localStorage और sessionStorage स्थायी रूप से मिटाया जा सकता है।',
-      'अभिमंत्रित वास्तु सामग्री निर्देश: गलत प्रयोग से बचने हेतु रिपोर्ट में सामान्य DIY उपाय नहीं दिए जाते।',
-      'वैदिक विज़डम डेस्क: सटीक एवं शास्त्रोक्त अभिमंत्रित सामग्री के लिए WhatsApp +91 9039757766 पर संपर्क करें।'
+      'आपके अपलोड किए गए फ्लोर प्लान और कैमरा आभा स्कैन 100% आपके ब्राउज़र में ही स्थानीय रूप से प्रोसेस होते हैं — छवियाँ किसी विज्ञापन सर्वर पर नहीं भेजी जातीं।',
+      'साझा या ऑफिस डिवाइस की सुरक्षा के लिए 15 मिनट की निष्क्रियता के बाद आपका सत्र स्वतः लॉक हो जाता है।',
+      'आप किसी भी समय हेडर, फुटर या डैशबोर्ड में दिए लाल "मेरा सारा डेटा हटाएं" बटन से अपनी सारी जानकारी स्थायी रूप से मिटा सकते हैं।',
+      'पुष्टि करते ही आपकी सभी क्लाउड रिपोर्ट्स, स्थानीय ब्राउज़र स्टोरेज और लॉगिन सत्र तुरंत स्थायी रूप से हट जाते हैं।'
     ],
-    illustrationSvg: `<svg viewBox="0 0 220 110" width="220" height="110" xmlns="http://www.w3.org/2000/svg">
-      <rect width="220" height="110" rx="12" fill="#FDFBF5" stroke="#DEC07C" stroke-width="1.5"/>
-      <rect x="14" y="20" width="90" height="70" rx="8" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5"/>
-      <text x="59" y="42" text-anchor="middle" font-size="8.5" font-weight="800" fill="#9F1239">Delete All Data</text>
-      <text x="59" y="57" text-anchor="middle" font-size="7.5" fill="#881337">Firestore + Local</text>
-      <text x="59" y="70" text-anchor="middle" font-size="7.5" fill="#881337">+ Session + Logout</text>
-      <rect x="116" y="20" width="90" height="70" rx="8" fill="#FAF0D7" stroke="#B88628" stroke-width="1.5"/>
-      <text x="161" y="42" text-anchor="middle" font-size="8.5" font-weight="800" fill="#4A2E16">Abhimantrit</text>
-      <text x="161" y="56" text-anchor="middle" font-size="8" font-weight="700" fill="#8B4513">Vastu Samagri</text>
-      <text x="161" y="72" text-anchor="middle" font-size="8" font-weight="800" fill="#065F46">+91 9039757766</text>
+    proTipEn:
+      'Download your PDF dossier first if you plan to use "Delete All My Data" — once erased, cloud copies cannot be recovered.',
+    proTipHi:
+      'यदि आप "मेरा सारा डेटा हटाएं" उपयोग करने जा रहे हैं, तो पहले अपनी PDF रिपोर्ट डाउनलोड कर लें — हटने के बाद क्लाउड डेटा पुनः प्राप्त नहीं किया जा सकता।',
+    illustrationSvgEn: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140" width="360" height="140">
+      <rect x="0" y="0" width="360" height="140" rx="14" fill="#FFFDF8" stroke="#DEC07C" stroke-width="1.5"/>
+      <rect x="24" y="24" width="144" height="92" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+      <text x="96" y="54" text-anchor="middle" font-size="11" font-weight="900" fill="#065F46">DPDP / GDPR</text>
+      <text x="96" y="74" text-anchor="middle" font-size="9" fill="#064E3B">100% Local Processing</text>
+      <text x="96" y="92" text-anchor="middle" font-size="9" fill="#064E3B">Zero Ad Tracking</text>
+      <rect x="192" y="24" width="144" height="92" rx="12" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5"/>
+      <text x="264" y="54" text-anchor="middle" font-size="11" font-weight="900" fill="#9F1239">Delete All Data</text>
+      <text x="264" y="74" text-anchor="middle" font-size="9" fill="#881337">Cloud + Local Storage</text>
+      <text x="264" y="92" text-anchor="middle" font-size="9" fill="#881337">Instant Permanent Wipe</text>
     </svg>`,
-    tipEn: 'Your privacy is absolute: deleting your data clears all local browser keys and cloud-stored reports immediately.',
-    tipHi: 'आपकी गोपनीयता सर्वोपरि है: डेटा हटाने पर ब्राउज़र और क्लाउड दोनों से सभी रिकॉर्ड तुरंत समाप्त हो जाते हैं।'
+    illustrationSvgHi: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140" width="360" height="140">
+      <rect x="0" y="0" width="360" height="140" rx="14" fill="#FFFDF8" stroke="#DEC07C" stroke-width="1.5"/>
+      <rect x="24" y="24" width="144" height="92" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+      <text x="96" y="54" text-anchor="middle" font-size="11" font-weight="900" fill="#065F46">DPDP / GDPR</text>
+      <text x="96" y="74" text-anchor="middle" font-size="9" fill="#064E3B">100% स्थानीय प्रोसेसिंग</text>
+      <text x="96" y="92" text-anchor="middle" font-size="9" fill="#064E3B">शून्य विज्ञापन ट्रैकिंग</text>
+      <rect x="192" y="24" width="144" height="92" rx="12" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5"/>
+      <text x="264" y="54" text-anchor="middle" font-size="11" font-weight="900" fill="#9F1239">सारा डेटा हटाएं</text>
+      <text x="264" y="74" text-anchor="middle" font-size="9" fill="#881337">क्लाउड + ब्राउज़र स्टोरेज</text>
+      <text x="264" y="92" text-anchor="middle" font-size="9" fill="#881337">तत्काल स्थायी निष्कासन</text>
+    </svg>`
   }
 ];
 
@@ -239,237 +337,232 @@ export const UserManualModal: React.FC<UserManualModalProps> = ({
   onOpenDeleteData
 }) => {
   const [manualLang, setManualLang] = useState<Language>(currentLang);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeChapterId, setActiveChapterId] = useState<string>('all');
+  const [activeChapterId, setActiveChapterId] = useState<string>(CHAPTERS[0].id);
 
-  const isHi = manualLang === 'hi';
+  useEffect(() => {
+    setManualLang(currentLang);
+  }, [currentLang]);
 
-  const filteredChapters = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return CHAPTERS.filter((ch) => {
-      if (activeChapterId !== 'all' && ch.id !== activeChapterId) return false;
-      if (!q) return true;
-      const hay = [
-        ch.titleEn,
-        ch.titleHi,
-        ch.summaryEn,
-        ch.summaryHi,
-        ...ch.stepsEn,
-        ...ch.stepsHi,
-        ch.tipEn,
-        ch.tipHi
-      ]
-        .join(' ')
-        .toLowerCase();
-      return hay.includes(q);
-    });
-  }, [searchQuery, activeChapterId]);
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
+  const isHi = manualLang === 'hi';
+  const activeChapter = CHAPTERS.find((c) => c.id === activeChapterId) || CHAPTERS[0];
+
+  const switchLang = (lang: Language) => {
+    setManualLang(lang);
+    onLanguageChange?.(lang);
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#3B2410]/65 backdrop-blur-sm animate-in fade-in duration-200">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="user-manual-modal-title"
-        className="relative w-full max-w-4xl max-h-[92vh] overflow-hidden rounded-3xl bg-[#FDFBF5] border-2 border-[#C89632] shadow-2xl flex flex-col text-[#3B2410]"
-      >
-        {/* Header */}
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#4A2E16]/55 backdrop-blur-sm animate-in fade-in duration-200"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="user-manual-title"
+    >
+      <div className="relative w-full max-w-4xl max-h-[92vh] rounded-3xl bg-[#FDFBF5] border-2 border-[#DEC07C] shadow-2xl overflow-hidden flex flex-col">
+        {/* Top Bar */}
         <div className="px-5 py-4 bg-gradient-to-r from-[#FAF0D7] via-[#F3E3C3] to-[#EFE0C2] border-b border-[#DEC07C] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-[#4A2E16] text-[#F3E5AB] shadow-xs">
-              <BookOpen className="w-5 h-5" />
+          <div className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-2xl bg-[#FFFDF8] border border-[#DEC07C] flex items-center justify-center">
+              <BookOpen className="w-5 h-5 text-[#B88628]" />
             </div>
             <div>
-              <h2 id="user-manual-modal-title" className="font-serif text-lg sm:text-xl font-extrabold text-[#4A2E16]">
-                {isHi ? 'उपयोग मार्गदर्शिका (User Manual)' : 'User Manual (उपयोग मार्गदर्शिका)'}
+              <h2 id="user-manual-title" className="font-serif text-lg sm:text-xl font-extrabold text-[#4A2E16]">
+                {isHi ? 'उपयोग मार्गदर्शिका' : 'User Manual'}
               </h2>
-              <p className="text-xs font-semibold text-[#8B4513]">
-                VastuVeda AI — Vedic Wisdom • {isHi ? 'स्टेप-बाय-स्टेप सचित्र मार्गदर्शिका' : 'Searchable Illustrated Platform Guide'}
+              <p className="text-xs font-semibold text-[#3B2410]">
+                {isHi
+                  ? 'वास्तुवेद एआई — वैदिक विज़डम • चरण-दर-चरण उपयोग निर्देशिका'
+                  : 'VastuVeda AI — Vedic Wisdom • Step-by-Step Illustrated Guide'}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Language Toggle inside Manual */}
+            {/* Language Switch */}
             <div className="flex items-center bg-[#FFFDF8] rounded-xl p-0.5 border border-[#DEC07C]">
               <button
                 type="button"
-                onClick={() => {
-                  setManualLang('en');
-                  onLanguageChange?.('en');
-                }}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg cursor-pointer transition-all ${
+                onClick={() => switchLang('en')}
+                className={`px-2.5 py-1 text-xs font-bold rounded-lg cursor-pointer ${
                   manualLang === 'en'
                     ? 'bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] text-[#38210D]'
-                    : 'text-[#4A2E16] hover:bg-[#FAF0D7]'
+                    : 'text-[#3B2410]'
                 }`}
               >
-                English
+                EN
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setManualLang('hi');
-                  onLanguageChange?.('hi');
-                }}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg cursor-pointer transition-all ${
+                onClick={() => switchLang('hi')}
+                className={`px-2.5 py-1 text-xs font-bold rounded-lg cursor-pointer ${
                   manualLang === 'hi'
                     ? 'bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] text-[#38210D]'
-                    : 'text-[#4A2E16] hover:bg-[#FAF0D7]'
+                    : 'text-[#3B2410]'
                 }`}
               >
-                हिंदी
+                हिन्दी
               </button>
             </div>
 
             <button
               type="button"
+              onClick={() => window.print()}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFDF8] border border-[#DEC07C] text-xs font-bold text-[#4A2E16] hover:bg-[#FAF0D7] cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5 text-[#B88628]" />
+              <span>{isHi ? 'प्रिंट' : 'Print'}</span>
+            </button>
+
+            <button
+              type="button"
               onClick={onClose}
-              aria-label="Close User Manual"
-              className="min-h-[40px] min-w-[40px] rounded-xl bg-[#FFFDF8] border border-[#DEC07C] text-[#4A2E16] hover:bg-[#FAF0D7] flex items-center justify-center cursor-pointer"
+              className="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-[#FFFDF8] border border-[#DEC07C] text-[#4A2E16] hover:bg-[#FAF0D7] flex items-center justify-center cursor-pointer"
+              aria-label={isHi ? 'उपयोग मार्गदर्शिका बंद करें' : 'Close User Manual'}
             >
               <X className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        {/* Search + Chapter Filter Strip */}
-        <div className="px-5 py-3 bg-[#FFFDF8] border-b border-[#DEC07C] space-y-2.5">
-          <div className="relative">
-            <Search className="w-4 h-4 text-[#8B6F21] absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={
-                isHi
-                  ? 'खोजें: ट्रू नॉर्थ, प्लॉट आकार, 32-पद, ऑडियो, PDF या डेटा हटाना...'
-                  : 'Search guide: True North, Plot Shape, 32-Pada, SVG charts, Audio, PDF, Delete Data...'
-              }
-              className="w-full min-h-[42px] pl-10 pr-4 py-2 rounded-xl border border-[#DEC07C] bg-[#FDFBF5] text-xs sm:text-sm font-medium text-[#4A2E16] focus:border-[#B88628] focus:outline-none"
-            />
-          </div>
-
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-            <button
-              type="button"
-              onClick={() => setActiveChapterId('all')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer border transition-all ${
-                activeChapterId === 'all'
-                  ? 'bg-[#4A2E16] text-[#FAF0D7] border-[#4A2E16]'
-                  : 'bg-[#FAF0D7] text-[#4A2E16] border-[#DEC07C]'
-              }`}
-            >
-              {isHi ? 'सभी 5 अध्याय' : 'All 5 Modules'}
-            </button>
-            {CHAPTERS.map((ch) => (
-              <button
-                key={ch.id}
-                type="button"
-                onClick={() => setActiveChapterId(ch.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer border transition-all ${
-                  activeChapterId === ch.id
-                    ? 'bg-[#4A2E16] text-[#FAF0D7] border-[#4A2E16]'
-                    : 'bg-[#FFFDF8] text-[#4A2E16] border-[#DEC07C] hover:bg-[#FAF0D7]'
-                }`}
-              >
-                {ch.stepNumber}. {isHi ? ch.titleHi.split('(')[0].trim() : ch.titleEn.split('(')[0].trim()}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Body Chapters */}
-        <div className="p-5 overflow-y-auto space-y-4">
-          {filteredChapters.length === 0 ? (
-            <div className="p-8 text-center rounded-2xl bg-[#FFFDF8] border border-[#DEC07C] text-sm font-semibold text-[#4A2E16]">
-              {isHi
-                ? 'आपकी खोज से मेल खाने वाला कोई विषय नहीं मिला। कृपया दूसरा शब्द लिखें।'
-                : 'No manual chapters matched your search. Clear the filter or try another keyword.'}
-            </div>
-          ) : (
-            filteredChapters.map((ch) => {
-              const Icon = ch.icon;
+        {/* Body Layout */}
+        <div className="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-12">
+          {/* Chapter Sidebar */}
+          <nav
+            aria-label={isHi ? 'मार्गदर्शिका अध्याय' : 'User Manual Chapters'}
+            className="md:col-span-4 p-4 bg-[#FAF0D7]/60 border-b md:border-b-0 md:border-r border-[#DEC07C] space-y-2"
+          >
+            {CHAPTERS.map((ch) => {
+              const active = ch.id === activeChapter.id;
               return (
-                <div
+                <button
                   key={ch.id}
-                  className="p-4 sm:p-5 rounded-2xl bg-[#FFFDF8] border-2 border-[#DEC07C] shadow-sm space-y-3"
+                  type="button"
+                  onClick={() => setActiveChapterId(ch.id)}
+                  className={`w-full text-left p-3 rounded-2xl border transition-all flex items-center justify-between gap-2 cursor-pointer ${
+                    active
+                      ? 'bg-[#FFFDF8] border-[#B88628] shadow-sm text-[#4A2E16]'
+                      : 'bg-transparent border-transparent hover:bg-[#FFFDF8]/70 text-[#3B2410]'
+                  }`}
                 >
-                  <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-                    <div className="space-y-1.5 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#4A2E16] text-[#F3E5AB] text-[11px] font-black">
-                          {isHi ? `चरण ${ch.stepNumber}` : `STEP ${ch.stepNumber}`}
-                        </span>
-                        <Icon className="w-4 h-4 text-[#B88628]" />
-                      </div>
-                      <h3 className="font-serif text-base sm:text-lg font-extrabold text-[#4A2E16]">
-                        {isHi ? ch.titleHi : ch.titleEn}
-                      </h3>
-                      <p className="text-xs sm:text-sm font-medium text-[#3B2410]">
-                        {isHi ? ch.summaryHi : ch.summaryEn}
-                      </p>
-                    </div>
-
-                    <div
-                      className="shrink-0 mx-auto md:mx-0"
-                      dangerouslySetInnerHTML={{ __html: ch.illustrationSvg }}
-                    />
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 text-xs font-black ${
+                        active
+                          ? 'bg-gradient-to-br from-[#E5B95C] to-[#D4A23E] text-[#38210D]'
+                          : 'bg-[#F3E3C3] text-[#4A2E16]'
+                      }`}
+                    >
+                      {ch.num}
+                    </span>
+                    <span className="text-xs sm:text-sm font-bold leading-snug line-clamp-2">
+                      {isHi ? ch.titleHi : ch.titleEn}
+                    </span>
                   </div>
-
-                  <ul className="space-y-1.5 pt-2 border-t border-[#DEC07C]/60">
-                    {(isHi ? ch.stepsHi : ch.stepsEn).map((step, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-xs sm:text-sm text-[#3B2410] leading-relaxed">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                        <span>{step}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="p-2.5 rounded-xl bg-[#FAF0D7] border border-[#DEC07C] text-xs font-semibold text-[#4A2E16]">
-                    {isHi ? ch.tipHi : ch.tipEn}
-                  </div>
-                </div>
+                  <ChevronRight className={`w-4 h-4 shrink-0 ${active ? 'text-[#B88628]' : 'text-[#8B4513]/40'}`} />
+                </button>
               );
-            })
-          )}
+            })}
+          </nav>
+
+          {/* Active Chapter Detail */}
+          <div className="md:col-span-8 p-5 sm:p-6 space-y-5">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF0D7] border border-[#DEC07C] text-[11px] font-extrabold text-[#4A2E16]">
+                {activeChapter.icon}
+                <span>
+                  {isHi ? `अध्याय ${activeChapter.num}` : `Chapter ${activeChapter.num}`}
+                </span>
+              </div>
+              <h3 className="font-serif text-xl sm:text-2xl font-extrabold text-[#4A2E16]">
+                {isHi ? activeChapter.titleHi : activeChapter.titleEn}
+              </h3>
+              <p className="text-xs sm:text-sm font-semibold text-[#8B4513]">
+                {isHi ? activeChapter.subtitleHi : activeChapter.subtitleEn}
+              </p>
+            </div>
+
+            {/* Inline SVG Visual Illustration */}
+            <div
+              className="w-full [&>svg]:w-full [&>svg]:h-auto rounded-2xl overflow-hidden shadow-xs"
+              dangerouslySetInnerHTML={{
+                __html: isHi ? activeChapter.illustrationSvgHi : activeChapter.illustrationSvgEn
+              }}
+            />
+
+            {/* Numbered Step-by-Step Instructions */}
+            <ol className="space-y-2.5">
+              {(isHi ? activeChapter.stepsHi : activeChapter.stepsEn).map((step, i) => (
+                <li
+                  key={i}
+                  className="p-3.5 rounded-2xl bg-[#FFFDF8] border border-[#DEC07C] flex items-start gap-3 text-xs sm:text-sm text-[#3B2410] leading-relaxed"
+                >
+                  <span className="w-6 h-6 rounded-full bg-[#FAF0D7] border border-[#B88628] text-[#4A2E16] font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
+                    {i + 1}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+
+            {/* Pro Tip Callout */}
+            <div className="p-4 rounded-2xl bg-gradient-to-r from-[#FAF0D7] to-[#F3E3C3] border border-[#B88628] flex items-start gap-3 text-xs sm:text-sm text-[#4A2E16]">
+              <Sparkles className="w-5 h-5 text-[#B88628] shrink-0 mt-0.5" />
+              <div>
+                <div className="font-extrabold mb-0.5">
+                  {isHi ? 'विशेष सुझाव:' : 'Pro Tip:'}
+                </div>
+                <p className="text-[#3B2410] leading-relaxed">
+                  {isHi ? activeChapter.proTipHi : activeChapter.proTipEn}
+                </p>
+              </div>
+            </div>
+
+            {activeChapter.id === 'privacy' && onOpenDeleteData && (
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenDeleteData();
+                  }}
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 shadow-sm cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  <span>{isHi ? 'मेरा सारा डेटा हटाएं' : 'Open Delete All My Data'}</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Footer Actions */}
-        <div className="px-5 py-3.5 bg-[#FAF0D7] border-t border-[#DEC07C] flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            {onOpenDeleteData && (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenDeleteData();
-                }}
-                className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 hover:bg-rose-100 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>{isHi ? 'मेरा सारा डेटा हटाएं' : 'Delete All My Data'}</span>
-              </button>
-            )}
-            <a
-              href="https://wa.me/919039757766?text=Namaste%20Vedic%20Wisdom%20Specialist%20Desk%2C%20I%20need%20help%20with%20VastuVeda%20AI%20or%20Abhimantrit%20Vastu%20Samagri."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5"
-            >
-              <MessageCircle className="w-3.5 h-3.5" />
-              <span>WhatsApp +91 9039757766</span>
-            </a>
-          </div>
-
+        {/* Footer */}
+        <div className="px-5 py-3.5 bg-[#FAF0D7] border-t border-[#DEC07C] flex flex-wrap items-center justify-between gap-2 text-xs text-[#4A2E16]">
+          <span className="inline-flex items-center gap-1.5 font-bold">
+            <ShieldCheck className="w-4 h-4 text-[#1B6B50]" />
+            <span>
+              {isHi
+                ? '100% बिना तोड़फोड़ वैदिक वास्तु • व्हाट्सएप डेस्क: +91 9039757766'
+                : '100% Zero-Demolition Vedic Vastu • WhatsApp Desk: +91 9039757766'}
+            </span>
+          </span>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] px-5 py-1.5 rounded-xl bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] border border-[#B88628] text-[#38210D] text-xs font-extrabold cursor-pointer"
+            className="min-h-[40px] px-5 py-2 rounded-xl bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] border border-[#B88628] text-[#38210D] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
           >
-            {isHi ? 'समझ गया / बंद करें' : 'Got It / Close'}
+            <CheckCircle2 className="w-4 h-4" />
+            <span>{isHi ? 'समझ गया, शुरू करें' : 'Got It, Let’s Begin'}</span>
           </button>
         </div>
       </div>

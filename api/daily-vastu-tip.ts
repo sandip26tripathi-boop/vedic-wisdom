@@ -144,7 +144,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     });
 
     const whatsappMessageEn = [
-      `🙏 *Suprabhat! Warm Vedic Wisdom Morning Greeting*`,
+      `🙏 *Good Morning! Warm Vedic Wisdom Greeting*`,
       `📅 *${formattedDateEn}*`,
       `✨ *${base.auspiciousTagEn}*`,
       ``,
@@ -154,8 +154,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       ``,
       `✅ *Quick Action:* ${base.remedyActionEn}`,
       ``,
-      `— *Sandeep K. Tripathi*`,
-      `🌐 www.vedicwisdom.world`
+      `— *VastuVeda AI — Vedic Wisdom*`,
+      `🌐 https://vedic-wisdom-coral.vercel.app`
     ].join('\n');
 
     const whatsappMessageHi = [
@@ -169,8 +169,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       ``,
       `✅ *आज का सरल उपाय:* ${base.remedyActionHi}`,
       ``,
-      `— *संदीप के. त्रिपाठी*`,
-      `🌐 www.vedicwisdom.world`
+      `— *वास्तुवेद एआई — वैदिक विज़डम*`,
+      `🌐 https://vedic-wisdom-coral.vercel.app`
     ].join('\n');
 
     let dispatchStatus: {

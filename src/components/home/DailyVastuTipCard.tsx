@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { doc, setDoc } from 'firebase/firestore';
 import { db } from '../../services/firebase.ts';
 import { getTodayVastuTip } from '../../data/dailyVastuTips.ts';
@@ -225,7 +225,7 @@ export const DailyVastuTipCard: React.FC<DailyVastuTipCardProps> = ({ currentLan
               />
               <span className="text-[15px] leading-[1.5] text-stone-700 dark:text-[#3B2410]">
                 {isHi
-                  ? 'मैं वैदिक विज़डम (VastuVeda AI) से प्रतिदिन प्रातः व्हाट्सएप पर वास्तु टिप एवं शुभ दिन शुभकामनाएं प्राप्त करने की सहमति देता/देती हूं।'
+                  ? 'मैं वैदिक विज़डम (वास्तुवेद एआई) से प्रतिदिन प्रातः व्हाट्सएप पर वास्तु टिप एवं शुभ दिन शुभकामनाएं प्राप्त करने की सहमति देता/देती हूं।'
                   : 'I agree to receive daily morning Vastu tips & auspicious greetings on WhatsApp from VastuVeda AI — Vedic Wisdom.'}
               </span>
             </label>

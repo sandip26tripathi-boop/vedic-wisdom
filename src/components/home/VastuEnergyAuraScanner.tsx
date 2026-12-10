@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   Camera,
@@ -372,18 +372,18 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
   const stateBadge =
     energyState === 'low'
       ? {
-          label: isHi ? 'कम ऊर्जा क्षेत्र (Low)' : 'Low / Exhausted Energy',
+          label: isHi ? 'कम ऊर्जा क्षेत्र' : 'Low / Exhausted Energy',
           cls: 'bg-amber-100 text-amber-900 dark:bg-[#F3E3C3] dark:text-[#4A2E16]',
           ring: 'border-amber-500'
         }
       : energyState === 'balanced'
       ? {
-          label: isHi ? 'संतुलित ऊर्जा क्षेत्र (Balanced)' : 'Balanced Energy',
+          label: isHi ? 'संतुलित ऊर्जा क्षेत्र' : 'Balanced Energy',
           cls: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-[#1B6B50]',
           ring: 'border-emerald-500'
         }
       : {
-          label: isHi ? 'अत्यधिक ऊर्जा / तनाव (Over-Active)' : 'Over-Active / High Stress',
+          label: isHi ? 'अत्यधिक ऊर्जा / उच्च तनाव' : 'Over-Active / High Stress',
           cls: 'bg-rose-100 text-rose-900 dark:bg-rose-900/50 dark:text-rose-200',
           ring: 'border-rose-500'
         };
@@ -454,14 +454,14 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
               >
                 {stressLevel === 'low'
                   ? isHi
-                    ? 'निम्न (Low)'
+                    ? 'निम्न'
                     : 'Low'
                   : stressLevel === 'moderate'
                   ? isHi
-                    ? 'मध्यम (Moderate)'
+                    ? 'मध्यम'
                     : 'Moderate'
                   : isHi
-                  ? 'उच्च (High)'
+                  ? 'उच्च'
                   : 'High'}
               </span>
             </div>
@@ -525,7 +525,7 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
                   ? 'कैमरा स्कैन बंद करें'
                   : 'Stop Camera Aura Scan'
                 : isHi
-                ? 'कमरे की लाइट व रंग स्कैन करें (Camera)'
+                ? 'कमरे की लाइट व रंग स्कैन करें'
                 : 'Scan Room Light & Color Aura'}
             </span>
           </button>
@@ -543,7 +543,7 @@ export const VastuEnergyAuraScanner: React.FC<VastuEnergyAuraScannerProps> = ({
             <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
               <div className="w-24 h-24 rounded-2xl border-2 border-dashed border-amber-300/90 flex items-center justify-center">
                 <span className="text-[10px] font-bold text-[#4A2E16] bg-[#FAF0D7] px-1.5 py-0.5 rounded">
-                  AURA SAMPLE
+                  {isHi ? 'आभा सैंपल' : 'AURA SAMPLE'}
                 </span>
               </div>
             </div>

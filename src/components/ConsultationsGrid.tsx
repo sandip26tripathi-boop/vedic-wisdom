@@ -311,7 +311,7 @@ export const ConsultationsGrid: React.FC<ConsultationsGridProps> = ({
                     addToCart({
                       id: service.id,
                       title: service.title,
-                      category: activeWing === 'astrology' ? 'Astrology Consultation' : 'Astro-Vastu Audit',
+                      category: activeWing === 'astrology' ? 'Astrology Analysis' : 'Astro-Vastu Audit',
                       price: service.priceInr,
                       turnaround: currentLang === 'en' ? service.timelineEn : service.timelineHi,
                       badge: service.badge
@@ -330,7 +330,7 @@ export const ConsultationsGrid: React.FC<ConsultationsGridProps> = ({
                     addToCart({
                       id: service.id,
                       title: service.title,
-                      category: activeWing === 'astrology' ? 'Astrology Consultation' : 'Astro-Vastu Audit',
+                      category: activeWing === 'astrology' ? 'Astrology Analysis' : 'Astro-Vastu Audit',
                       price: service.priceInr,
                       turnaround: currentLang === 'en' ? service.timelineEn : service.timelineHi,
                       badge: service.badge

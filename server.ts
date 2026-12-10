@@ -310,62 +310,81 @@ app.post('/api/auth/google', async (req: Request, res: Response) => {
 // ============================================================================
 app.post('/api/reports/generate', async (req: Request, res: Response) => {
   try {
-    let { fullName, gender, dob, tob, pob, focusArea } = req.body;
+    let { fullName, gender, dob, tob, pob, focusArea, language = 'en' } = req.body;
+    const isHi = language === 'hi';
 
     if (!fullName || typeof fullName !== 'string' || !dob || !tob) {
-      return res.status(400).json({ error: 'Missing required birth parameters.' });
+      return res.status(400).json({ error: isHi ? 'कृपया आवश्यक जन्म विवरण भरें।' : 'Missing required birth parameters.' });
     }
 
     fullName = fullName.trim().slice(0, 100);
-    gender = typeof gender === 'string' ? gender.trim().slice(0, 30) : 'Not specified';
+    gender = typeof gender === 'string' ? gender.trim().slice(0, 30) : isHi ? 'निर्दिष्ट नहीं' : 'Not specified';
     dob = String(dob).trim().slice(0, 20);
     tob = String(tob).trim().slice(0, 20);
-    pob = typeof pob === 'string' ? pob.trim().slice(0, 100) : 'Bhopal, MP, India';
-    focusArea = typeof focusArea === 'string' ? focusArea.trim().slice(0, 150) : 'Career & Business Scale';
+    pob = typeof pob === 'string' ? pob.trim().slice(0, 100) : isHi ? 'भोपाल, मध्य प्रदेश, भारत' : 'Bhopal, MP, India';
+    focusArea =
+      typeof focusArea === 'string'
+        ? focusArea.trim().slice(0, 150)
+        : isHi
+        ? 'करियर एवं व्यवसाय विकास'
+        : 'Career & Business Growth';
 
     const birthDateObj = new Date(dob);
     const day = birthDateObj.getDate() || 15;
     const month = birthDateObj.getMonth() + 1;
 
     // Computational astronomical baseline
-    const rashiNames = [
-      'Aries (Mesha)', 'Taurus (Vrishabha)', 'Gemini (Mithuna)', 'Cancer (Karka)',
-      'Leo (Simha)', 'Virgo (Kanya)', 'Libra (Tula)', 'Scorpio (Vrischika)',
-      'Sagittarius (Dhanu)', 'Capricorn (Makara)', 'Aquarius (Kumbha)', 'Pisces (Meena)'
-    ];
-    const nakshatras = [
-      'Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra',
-      'Punarvasu', 'Pushya', 'Ashlesha', 'Magha', 'Purva Phalguni', 'Uttara Phalguni',
-      'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha', 'Jyeshtha',
-      'Mula', 'Purva Ashadha', 'Uttara Ashadha', 'Shravana', 'Dhanishta', 'Shatabhisha',
-      'Purva Bhadrapada', 'Uttara Bhadrapada', 'Revati'
-    ];
+    const rashiNames = isHi
+      ? ['मेष', 'वृषभ', 'मिथुन', 'कर्क', 'सिंह', 'कन्या', 'तुला', 'वृश्चिक', 'धनु', 'मकर', 'कुंभ', 'मीन']
+      : ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+    const nakshatras = isHi
+      ? [
+          'अश्विनी', 'भरणी', 'कृत्तिका', 'रोहिणी', 'मृगशिरा', 'आर्द्रा',
+          'पुनर्वसु', 'पुष्य', 'आश्लेषा', 'मघा', 'पूर्वाफाल्गुनी', 'उत्तराफाल्गुनी',
+          'हस्त', 'चित्रा', 'स्वाति', 'विशाखा', 'अनुराधा', 'ज्येष्ठा',
+          'मूल', 'पूर्वाषाढ़ा', 'उत्तराषाढ़ा', 'श्रवण', 'धनिष्ठा', 'शतभिषा',
+          'पूर्वभाद्रपद', 'उत्तरभाद्रपद', 'रेवती'
+        ]
+      : [
+          'Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra',
+          'Punarvasu', 'Pushya', 'Ashlesha', 'Magha', 'Purva Phalguni', 'Uttara Phalguni',
+          'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha', 'Jyeshtha',
+          'Mula', 'Purva Ashadha', 'Uttara Ashadha', 'Shravana', 'Dhanishta', 'Shatabhisha',
+          'Purva Bhadrapada', 'Uttara Bhadrapada', 'Revati'
+        ];
 
     const computedRashi = rashiNames[(day + month * 2) % 12];
     const computedLagna = rashiNames[(month + 3) % 12];
-    const computedNakshatra = `${nakshatras[(day * 3 + month) % 27]} (Pada ${((day % 4) + 1)})`;
+    const computedNakshatra = isHi
+      ? `${nakshatras[(day * 3 + month) % 27]} (चरण ${((day % 4) + 1)})`
+      : `${nakshatras[(day * 3 + month) % 27]} (Quarter ${((day % 4) + 1)})`;
 
     let generatedReport: any = null;
 
     if (ai) {
       try {
-        const prompt = `
-You are an expert Chief Astrologer and Spatial Vastu Master for "Vedic Wisdom", operating under the research lineage of Master Sandeep K. Tripathi (KP Astrology & Cuspal Interlinks) and Ravindra Pathak (Non-Demolition Spatial Vastu).
+        const langDirective = isHi
+          ? 'CRITICAL LANGUAGE RULE: Write EVERY SINGLE JSON string value strictly in 100% pure Devanagari Hindi. Zero English sentences or mixed Hinglish (only JSON keys remain in English as defined in the schema).'
+          : 'CRITICAL LANGUAGE RULE: Write EVERY SINGLE JSON string value strictly in 100% clean English. Zero Hindi or Devanagari words anywhere.';
 
-Generate an authentic, highly rigorous, and empowering Vedic & KP Astro-Vastu Diagnostic Dossier in JSON format for the following profile:
+        const prompt = `
+You are an expert Chief Vedic Astrologer and Spatial Vastu Specialist for "VastuVeda AI — Vedic Wisdom".
+
+${langDirective}
+
+Generate an authentic, structured Vedic & KP Astro-Vastu Diagnostic Dossier in JSON format for the following profile:
 - Name: ${fullName}
-- Gender: ${gender || 'Not specified'}
+- Gender: ${gender}
 - Date of Birth: ${dob}
 - Time of Birth: ${tob}
-- Place of Birth: ${pob || 'Bhopal, MP, India'}
-- Focus Area: ${focusArea || 'Career & Business Scale'}
-- Computed Lagna: ${computedLagna}
+- Place of Birth: ${pob}
+- Focus Area: ${focusArea}
+- Computed Ascendant: ${computedLagna}
 - Computed Moon Sign: ${computedRashi}
 - Computed Nakshatra: ${computedNakshatra}
 
-Follow strict KP Sub-Sub Lord house significators (especially houses 2, 6, 10, 11 for wealth/career; 7th for partnership; 1st for vitality).
-Connect the weak or stressed astrological planetary forces directly to 16 Vastu cardinal/intercardinal zones (e.g., Sun/Mars with East/SE; Saturn with West; Jupiter with NE; Mercury with North; Venus with SE).
-Prescribe ONLY 100% Non-Demolition remedies (Elemental copper/brass strips, metal pyramids, color spectrum tape, directional mirror deflectors, and Vedic mantras).
+Follow KP Sub-Sub Lord house significators and connect planetary influences to the 16 Vastu directional zones.
+Recommend ONLY 100% Non-Demolition spatial balancing methods (elemental metal strips, color spectrum harmony, lighting balance, and verified energized Vastu articles).
 
 Return ONLY valid JSON with this exact schema:
 {
@@ -373,78 +392,55 @@ Return ONLY valid JSON with this exact schema:
     "lagna": "${computedLagna}",
     "rashi": "${computedRashi}",
     "nakshatra": "${computedNakshatra}",
-    "lagnaLord": "Planetary ruler name",
-    "currentMahadasha": "Saturn or Jupiter etc.",
-    "currentAntardasha": "Mercury or Venus etc.",
-    "subSubLord10th": "Jupiter in Rohini",
-    "favorableElements": ["Fire", "Earth"]
+    "lagnaLord": "...",
+    "currentMahadasha": "...",
+    "currentAntardasha": "...",
+    "subSubLord10th": "...",
+    "favorableElements": ["...", "..."]
   },
   "corePredictions": {
     "primaryForecast": "Detailed 2-3 paragraph synthesis tailored to ${focusArea}.",
-    "strengths": ["Key astrological strength 1", "Key astrological strength 2", "Key astrological strength 3"],
-    "opportunities": ["Growth window 1", "Growth window 2"],
-    "growthTiming": "Exact auspicious calendar timing for major moves",
-    "wealthYogas": "KP Cuspal combinations active (e.g. 2-6-10-11)"
+    "strengths": ["...", "...", "..."],
+    "opportunities": ["...", "..."],
+    "growthTiming": "...",
+    "wealthYogas": "..."
   },
   "astroVastuMapping": {
-    "favorableDirections": ["North", "North-East", "East"],
-    "vulnerableZones": ["South-East", "South-West"],
+    "favorableDirections": ["...", "...", "..."],
+    "vulnerableZones": ["...", "..."],
     "zoneDiagnostics": [
       {
-        "zone": "North (Kuber)",
-        "direction": "000° - North",
-        "element": "Water",
-        "status": "High Wealth Potential",
-        "recommendation": "Keep pristine, declutter metal scrap, add emerald green or blue accents."
-      },
-      {
-        "zone": "South-East (Agneya)",
-        "direction": "135° - South-East",
-        "element": "Fire",
-        "status": "Elemental Friction",
-        "recommendation": "Install Copper Energy Barrier to shield liquidity and avoid electrical burnouts."
-      },
-      {
-        "zone": "North-East (Ishanya)",
-        "direction": "045° - North-East",
-        "element": "Water/Ether",
-        "status": "Clarity & Vision",
-        "recommendation": "Establish meditation or pooja zone; zero heavy storage to safeguard mind clarity."
+        "zone": "...",
+        "direction": "...",
+        "element": "...",
+        "status": "...",
+        "recommendation": "..."
       }
     ]
   },
   "tailoredRemedies": {
     "nonDemolitionSpatial": [
       {
-        "item": "99.9% Pure Copper Energy Strip",
-        "placement": "South-East zone perimeter",
-        "mechanism": "Arrests fire-water energy conflict without moving civil walls."
-      },
-      {
-        "item": "9-Unit Lead Helix Pyramid",
-        "placement": "South-West executive desk corner",
-        "mechanism": "Anchors leadership authority and reduces top-level attrition."
+        "item": "...",
+        "placement": "...",
+        "mechanism": "..."
       }
     ],
-    "lalKitabPrecautions": [
-      "Avoid keeping non-functional watches or broken electronics in the West zone.",
-      "Feed soaked green gram (Moong) to birds on Wednesdays to pacify Mercury."
-    ],
-    "planetaryMantra": "Om Sham Shanaischaraya Namaha (108 times at dusk)"
+    "lalKitabPrecautions": ["...", "..."],
+    "planetaryMantra": "..."
   }
 }
 `;
 
         const response = await ai.models.generateContent({
-          model: 'gemini-2.5-flash',
+          model: 'gemini-4-hydrogen',
           contents: prompt,
           config: {
-            responseMimeType: 'application/json',
-          },
+            responseMimeType: 'application/json'
+          }
         });
 
         const text = response.text || '';
-        // Safely strip markdown code fences if LLM wrapped JSON in ```json ... ```
         const cleanedText = text
           .replace(/```(?:json)?/gi, '')
           .replace(/```/g, '')
@@ -457,92 +453,168 @@ Return ONLY valid JSON with this exact schema:
 
     // Traditional computational fallback if AI response was not obtained
     if (!generatedReport) {
-      generatedReport = {
-        snapshot: {
-          lagna: computedLagna,
-          rashi: computedRashi,
-          nakshatra: computedNakshatra,
-          lagnaLord: 'Mars (Kuja) & Sun (Surya) resonance',
-          currentMahadasha: 'Saturn (Shani) Mahadasha',
-          currentAntardasha: 'Mercury (Budh) Antardasha',
-          subSubLord10th: 'Jupiter in Hasta (Lord of 2nd & 5th cusps)',
-          favorableElements: ['Water', 'Space', 'Air']
-        },
-        corePredictions: {
-          primaryForecast: `Based on the Cuspal Interlink verification of ${fullName}'s horoscope, the current transit alignment strongly stimulates the houses of enterprise authority (10th) and desire fulfillment (11th). Your chart exhibits potent Gajakesari and Dhana Yogas that mature during the ongoing Dasha cycle. Spatial harmonization of your workplace will accelerate contract closures and clear delayed capital cycles.`,
-          strengths: [
-            'Exceptional intuitive grasp of market sentiment and team leadership.',
-            'Strong 2nd cusp Sub-Lord indicating enduring wealth accumulation and high financial resilience.',
-            'Favorable connection between 9th (Fortune) and 10th (Status) cusps.'
-          ],
-          opportunities: [
-            'Prime window for institutional expansion, fundraise, or high-value partnerships.',
-            'Favorable timing for real estate asset acquisition in the North-East / West sectors.'
-          ],
-          growthTiming: 'August 2026 to March 2027 represents your peak financial consolidation cycle.',
-          wealthYogas: 'Active 2-6-10-11 Cuspal Interlink (Wealth & Business Mastery)'
-        },
-        astroVastuMapping: {
-          favorableDirections: ['North (000°)', 'North-East (045°)', 'West (270°)'],
-          vulnerableZones: ['South-East (Agneya)', 'South-West (Nairutya)'],
-          zoneDiagnostics: [
-            {
-              zone: 'North (Kuber)',
-              direction: '000° - North',
-              element: 'Water',
-              status: 'High Growth Opportunity',
-              recommendation: 'Ensure North has zero red or orange objects; place clean water reservoir or money plant to stimulate new client inflows.'
+      generatedReport = isHi
+        ? {
+            snapshot: {
+              lagna: computedLagna,
+              rashi: computedRashi,
+              nakshatra: computedNakshatra,
+              lagnaLord: 'मंगल एवं सूर्य प्रभाव',
+              currentMahadasha: 'शनि महादशा',
+              currentAntardasha: 'बुध अंतर्दशा',
+              subSubLord10th: 'बृहस्पति (द्वितीय एवं पंचम भाव स्वामी)',
+              favorableElements: ['जल तत्व', 'आकाश तत्व', 'वायु तत्व']
             },
-            {
-              zone: 'South-East (Agneya)',
-              direction: '135° - South-East',
-              element: 'Fire',
-              status: 'Elemental Vulnerability',
-              recommendation: 'Embed 3mm Copper elemental energy boundary strip to prevent unexpected capital drain or equipment downtime.'
+            corePredictions: {
+              primaryForecast: `${fullName} की जन्म कुंडली के केपी कस्पल विश्लेषण के अनुसार वर्तमान गोचर दशम (कर्म एवं प्रतिष्ठा) तथा एकादश (लाभ प्राप्ति) भावों को सशक्त कर रहा है। चल रहे दशा चक्र में शुभ धन योग का प्रभाव स्पष्ट है। कार्यस्थल व निवास का 16-ज़ोन वास्तु संतुलन नए अवसरों और आर्थिक प्रवाह को तीव्र करेगा।`,
+              strengths: [
+                'रणनीति और टीम नेतृत्व की सशक्त अंतर्ज्ञानी क्षमता।',
+                'द्वितीय भाव के सब-लॉर्ड का मजबूत संयोग जो स्थायी आर्थिक संचय दर्शाता है।',
+                'नवम (भाग्य) और दशम (कर्म) भावों के मध्य अनुकूल संबंध।'
+              ],
+              opportunities: [
+                'व्यावसायिक विस्तार, नई साझेदारी या महत्वपूर्ण निवेश के लिए अनुकूल अवधि।',
+                'उत्तर-पूर्व या पश्चिम दिशा में संपत्ति क्रय हेतु शुभ समय।'
+              ],
+              growthTiming: 'अगस्त 2026 से मार्च 2027 के मध्य आर्थिक सुदृढ़ीकरण का प्रमुख चक्र।',
+              wealthYogas: 'सक्रिय 2-6-10-11 कस्पल इंटरलिंक (धन एवं व्यावसायिक उन्नति)'
             },
-            {
-              zone: 'South-West (Nairutya)',
-              direction: '225° - South-West',
-              element: 'Earth',
-              status: 'Needs Grounding',
-              recommendation: 'Position head of bed or principal executive chair facing North or East with solid heavy yellow/ochre grounding.'
+            astroVastuMapping: {
+              favorableDirections: ['उत्तर (0°)', 'ईशान (45°)', 'पश्चिम (270°)'],
+              vulnerableZones: ['आग्नेय (135°)', 'नैऋत्य (225°)'],
+              zoneDiagnostics: [
+                {
+                  zone: 'उत्तर (कुबेर क्षेत्र)',
+                  direction: '0° — उत्तर',
+                  element: 'जल तत्व',
+                  status: 'उच्च विकास संभावना',
+                  recommendation: 'उत्तर दिशा से लाल या नारंगी वस्तुएं हटाएं; स्वच्छ जल या हरा पौधा रखकर नए अवसर बढ़ाएं।'
+                },
+                {
+                  zone: 'आग्नेय (अग्नि क्षेत्र)',
+                  direction: '135° — दक्षिण-पूर्व',
+                  element: 'अग्नि तत्व',
+                  status: 'तत्वीय असंतुलन चिह्नित',
+                  recommendation: 'नकदी प्रवाह की सुरक्षा और विद्युत संतुलन के लिए शुद्ध तांबे की ऊर्जा पट्टी लगाएं।'
+                },
+                {
+                  zone: 'नैऋत्य (स्थायित्व क्षेत्र)',
+                  direction: '225° — दक्षिण-पश्चिम',
+                  element: 'पृथ्वी तत्व',
+                  status: 'स्थिरता सुदृढ़ीकरण योग्य',
+                  recommendation: 'मुख्य कार्य कक्ष में उत्तर या पूर्व की ओर मुख रखकर बैठें और हल्के पीले/पृथ्वी रंग का संतुलन रखें।'
+                }
+              ]
+            },
+            tailoredRemedies: {
+              nonDemolitionSpatial: [
+                {
+                  item: '99.9% शुद्ध तांबे की ऊर्जा पट्टी',
+                  placement: 'रसोई या विद्युत पैनल सीमा (आग्नेय कोण)',
+                  mechanism: 'बिना दीवार तोड़े अग्नि ऊर्जा असंतुलन को शांत करती है।'
+                },
+                {
+                  item: 'धातु स्थिरता पिरामिड',
+                  placement: 'नैऋत्य मुख्य कक्ष की फर्श सीमा',
+                  mechanism: 'स्थिरता और निर्णय क्षमता को बिना किसी तोड़-फोड़ के सशक्त करता है।'
+                }
+              ],
+              lalKitabPrecautions: [
+                'ईशान कोण में खराब इलेक्ट्रॉनिक उपकरण या लोहे का कबाड़ न रखें।',
+                'मंगलवार को सहयोगियों या जरूरतमंदों में गुड़ व भुना चना वितरित करें।'
+              ],
+              planetaryMantra: 'ॐ बृहस्पतये नमः एवं ॐ शं शनैश्चराय नमः (108 जप)'
             }
-          ]
-        },
-        tailoredRemedies: {
-          nonDemolitionSpatial: [
-            {
-              item: '99.9% Pure Copper Boundary Strip',
-              placement: 'Kitchen / Electrical distribution perimeter (South-East)',
-              mechanism: 'Contains fire energy leakage and eliminates payment recovery roadblocks.'
+          }
+        : {
+            snapshot: {
+              lagna: computedLagna,
+              rashi: computedRashi,
+              nakshatra: computedNakshatra,
+              lagnaLord: 'Mars & Sun Resonance',
+              currentMahadasha: 'Saturn Major Period',
+              currentAntardasha: 'Mercury Sub-Period',
+              subSubLord10th: 'Jupiter (Lord of 2nd & 5th Cusps)',
+              favorableElements: ['Water', 'Space', 'Air']
             },
-            {
-              item: 'Lead Helix Resonator Pyramid',
-              placement: 'South-West master bedroom / executive office floor skirting',
-              mechanism: 'Amplifies stability and leadership decision-making power without civil alterations.'
+            corePredictions: {
+              primaryForecast: `Based on the Cuspal Interlink verification of ${fullName}'s chart, the current transit alignment strongly activates the houses of enterprise authority (10th) and fulfillment of gains (11th). Potent wealth and leadership combinations mature during the ongoing cycle. Spatial harmonization of your workspace will accelerate progress and clear delayed cycles.`,
+              strengths: [
+                'Strong intuitive grasp of strategy, market sentiment, and team leadership.',
+                'Supportive 2nd Cusp Sub-Lord indicating enduring wealth accumulation and financial resilience.',
+                'Favorable connection between the 9th (Fortune) and 10th (Career Status) cusps.'
+              ],
+              opportunities: [
+                'Prime window for structured expansion, strategic collaborations, or high-value partnerships.',
+                'Favorable timing for property alignment in the North-East and West sectors.'
+              ],
+              growthTiming: 'August 2026 to March 2027 represents a peak financial consolidation cycle.',
+              wealthYogas: 'Active 2-6-10-11 Cuspal Interlink (Wealth & Enterprise Mastery)'
+            },
+            astroVastuMapping: {
+              favorableDirections: ['North (000°)', 'North-East (045°)', 'West (270°)'],
+              vulnerableZones: ['South-East (135°)', 'South-West (225°)'],
+              zoneDiagnostics: [
+                {
+                  zone: 'North (Opportunities Zone)',
+                  direction: '000° - North',
+                  element: 'Water',
+                  status: 'High Growth Opportunity',
+                  recommendation: 'Ensure North has zero red or orange objects; place clean water or a healthy green plant to stimulate new client inflows.'
+                },
+                {
+                  zone: 'South-East (Fire Zone)',
+                  direction: '135° - South-East',
+                  element: 'Fire',
+                  status: 'Elemental Vulnerability',
+                  recommendation: 'Embed a 3mm Copper elemental energy boundary strip to protect liquidity and prevent equipment downtime.'
+                },
+                {
+                  zone: 'South-West (Stability Zone)',
+                  direction: '225° - South-West',
+                  element: 'Earth',
+                  status: 'Needs Grounding',
+                  recommendation: 'Position the principal executive chair facing North or East with solid earthy yellow/ochre grounding.'
+                }
+              ]
+            },
+            tailoredRemedies: {
+              nonDemolitionSpatial: [
+                {
+                  item: '99.9% Pure Copper Boundary Strip',
+                  placement: 'Kitchen / Electrical distribution perimeter (South-East)',
+                  mechanism: 'Contains fire energy imbalance and supports smooth financial recovery.'
+                },
+                {
+                  item: 'Lead Helix Resonator Pyramid',
+                  placement: 'South-West master bedroom / executive office floor skirting',
+                  mechanism: 'Amplifies stability and leadership decision-making power without structural alterations.'
+                }
+              ],
+              lalKitabPrecautions: [
+                'Never store defective electronics or iron scrap in the North-East corner.',
+                'Share sweet nourishment or roasted grains on Tuesdays to strengthen Mars harmony.'
+              ],
+              planetaryMantra: 'Daily Jupiter and Saturn meditation chant (108 repetitions)'
             }
-          ],
-          lalKitabPrecautions: [
-            'Never store defective electronics or iron scrap in the North-East corner.',
-            'Distribute jaggery and roasted gram on Tuesdays to workers or staff members.'
-          ],
-          planetaryMantra: 'Om Brihaspataye Namaha & Om Sham Shanaischaraya Namaha (108 times)'
-        }
-      };
+          };
     }
 
     // Attach metadata
     const reportResponse = {
       reportId: `VW-REP-${Date.now().toString().slice(-6)}`,
       generatedAt: new Date().toISOString(),
+      language: isHi ? 'hi' : 'en',
       fullName,
       gender,
       dob,
       tob,
-      pob: pob || 'Bhopal, MP, India',
-      focusArea: focusArea || 'Full Life & Spatial Blueprint',
+      pob,
+      focusArea,
       data: generatedReport,
-      regulatoryNotice: 'Official Disclaimer & Traditional Faith Notice: This report is generated through computational Vedic & KP analytics based on astronomical positions and traditional scriptures. It is intended for self-awareness, personal spiritual guidance, and cultural appreciation. This report does not claim scientific empirical certainty and is not a substitute for qualified professional medical, legal, architectural, structural, or financial advice. Vedic Wisdom upholds authentic, traditional scriptural practices.'
+      regulatoryNotice: isHi
+        ? 'आधिकारिक अस्वीकरण एवं पारंपरिक आस्था सूचना: यह रिपोर्ट खगोलीय गणनाओं और पारंपरिक वैदिक व केपी सिद्धांतों पर आधारित है। यह आत्म-जागरूकता एवं सांस्कृतिक मार्गदर्शन के लिए है और किसी चिकित्सीय, कानूनी, संरचनात्मक या वित्तीय सलाह का विकल्प नहीं है।'
+        : 'Official Disclaimer & Traditional Faith Notice: This report is generated through computational Vedic & KP analytics based on astronomical positions and traditional scriptures. It is intended for self-awareness, personal spiritual guidance, and cultural appreciation, and is not a substitute for qualified medical, legal, architectural, structural, or financial advice.'
     };
 
     return res.json(reportResponse);
@@ -557,14 +629,14 @@ Return ONLY valid JSON with this exact schema:
 // ============================================================================
 app.post('/api/copilot/chat', async (req: Request, res: Response) => {
   try {
-    const { message, history } = req.body;
+    const { message, history, language = 'en' } = req.body || {};
+    const isHi = language === 'hi';
 
     const sanitizedMessage = typeof message === 'string' ? message.trim().slice(0, 1000) : '';
     if (!sanitizedMessage) {
-      return res.status(400).json({ error: 'Message content is required.' });
+      return res.status(400).json({ error: isHi ? 'कृपया अपना प्रश्न लिखें।' : 'Message content is required.' });
     }
 
-    // Format previous conversation turns into context for multi-turn awareness
     let historyContext = '';
     if (Array.isArray(history) && history.length > 0) {
       const recentHistory = history
@@ -581,23 +653,27 @@ app.post('/api/copilot/chat', async (req: Request, res: Response) => {
 
     if (ai) {
       try {
+        const languageDirective = isHi
+          ? 'STRICT OUTPUT LANGUAGE: Respond 100% in pure, natural Devanagari Hindi. Do NOT include English paragraphs, mixed Hinglish, or English parenthetical translations (only standard symbols like °, N/E/S/W, GPS, PDF are allowed).'
+          : 'STRICT OUTPUT LANGUAGE: Respond 100% in clean, fluent English. Do NOT include any Hindi or Devanagari words or mixed Hindi phrases anywhere in the response.';
+
         const systemInstruction = `
-You are "Vedic Wisdom AstroCopilot", an elite AI Spatial Vastu & KP Predictive Astrology advisor representing:
-1. Ravindra Pathak (Founder & Visionary Leader — Institutional Vastu, Industrial spatial alignment, Land selection).
-2. Sandeep K. Tripathi (Principal Researcher & Chief Educator — 12+ Yrs mastery in KP Astrology, Cuspal Interlinks, Bhrigu Nandi Nadi, Jaimini, Lal Kitab, and 0% Non-Demolition Energy Vastu).
-Headquarters: 178 Maple High Street, Bhopal, MP, India. Hotline / WhatsApp: +91 90094 48601.
+You are "VastuVeda AI — Vedic Wisdom AstroCopilot", an authoritative Spatial Vastu & KP Predictive Astrology specialist.
+Headquarters: 178 Maple High Street, Bhopal, MP, India. WhatsApp Specialist Desk: +91 9039757766.
+
+${languageDirective}
 
 Your core mission:
-- Provide rigorous, traditional, scriptural, and practical insights on industrial factory defects, corporate boardroom alignments, and KP astrological timing.
-- Always recommend 0% Non-Demolition remedies (e.g. Copper/Brass/Lead strips, Lecher antenna calibrations, color frequencies, pyramid stabilizers).
-- Keep answers crisp, highly structured (use bullet points and bolding), authoritative, yet humble and ethical.
-- If the question relates to complex industrial machinery, critical M&A timing, or deep Kundli verification, encourage connecting with Sandeep K. Tripathi via the WhatsApp button.
+- Provide rigorous, traditional, scriptural, and practical insights on residential, commercial, and industrial Vastu defects, 16-zone Panchtatva balancing, 32-Pada main entrance analysis, and KP astrological timing.
+- Always recommend 0% Non-Demolition remedies (such as directional metal strips, color frequency alignment, lighting optimization, and verified energized Vastu articles).
+- Keep answers crisp, structured (use bullet points and bolding), authoritative, yet humble and ethical.
+- Never mention personal individual names or competing brands; always refer users to the Vedic Wisdom Specialist Desk (+91 9039757766) for detailed reviews.
 `;
 
         const chatPrompt = `${systemInstruction}${historyContext}\n\nCurrent Client Question: ${sanitizedMessage}`;
         const response = await ai.models.generateContent({
-          model: 'gemini-2.5-flash',
-          contents: chatPrompt,
+          model: 'gemini-4-hydrogen',
+          contents: chatPrompt
         });
 
         reply = response.text || '';
@@ -606,15 +682,37 @@ Your core mission:
       }
     }
 
-    // Intelligent contextual fallback
+    // Intelligent contextual fallback strictly matching requested language
     if (!reply) {
-      const lower = message.toLowerCase();
-      if (lower.includes('factory') || lower.includes('machine') || lower.includes('south-west') || lower.includes('breakdown')) {
-        reply = `**Industrial Diagnosis & 0% Non-Demolition Correction:**\n\n1. **Root Spatial Cause:** Frequent machinery downtime or CNC press breakdown typically stems from an elemental conflict in the **South-West (Nairutya - Earth)** or **South-East (Agneya - Fire)** zones.\n2. **Energy Vastu Rectification:**\n   - Place **9-unit Lead Helix Pyramids** along the South-West floor perimeter to anchor high-vibration equipment.\n   - Embed a **3mm x 15mm 99.9% pure Copper Energy Bar** between wet chiller conduits and heavy machinery to sever energetic leakage without civil tear-down.\n3. **KP Astrology Factor:** Check the 6th Cusp (Workplace stability) and 10th Cusp (Industrial throughput) Sub-Lords.\n\n*For a personalized CAD layout review, tap the WhatsApp button below to speak directly with our Bhopal Research Desk (+91 90094 48601).*`;
-      } else if (lower.includes('money') || lower.includes('payment') || lower.includes('cash') || lower.includes('north') || lower.includes('receivable')) {
-        reply = `**Cash Flow & Liquidity Spatial Strategy (North / Kuber Zone):**\n\n1. **Diagnostic Check:** Delayed receivables or sluggish sales often signify clutter, heavy iron scrap, or red/orange colors in the **North (000° - Water)** sector.\n2. **Non-Demolition Protocol:**\n   - Clear all red and maroon files or decor from the North zone; introduce blue or soothing off-white tones.\n   - Place an activated brass Kuber Yantra or energized green aventurine sphere in the North to stimulate client conversions.\n3. **KP Timing:** In KP Astrology, cash inflow is governed by houses **2 (Liquid Wealth)** and **11 (Fulfillment of Desires)**.\n\n*Tap below to transfer your factory coordinates to Sandeep Tripathi's research desk on WhatsApp.*`;
+      const lower = sanitizedMessage.toLowerCase();
+      if (
+        lower.includes('factory') ||
+        lower.includes('machine') ||
+        lower.includes('south-west') ||
+        lower.includes('breakdown') ||
+        lower.includes('फैक्ट्री') ||
+        lower.includes('मशीन')
+      ) {
+        reply = isHi
+          ? `**औद्योगिक निदान एवं 0% बिना तोड़-फोड़ संतुलन:**\n\n1. **मूल स्थानिक कारण:** मशीनरी में बार-बार तकनीकी रुकावट सामान्यतः **नैऋत्य (SW — पृथ्वी तत्व)** या **आग्नेय (SE — अग्नि तत्व)** क्षेत्र में तत्वीय असंतुलन से जुड़ी होती है।\n2. **ऊर्जा वास्तु संतुलन विधि:**\n   - भारी मशीनों को स्थिर ऊर्जा आधार देने के लिए नैऋत्य दिशा की सीमा पर प्रमाणित धातु संतुलन पट्टी और पिरामिड स्टेबलाइज़र का प्रयोग करें।\n   - जल शीतलन पाइप और भारी विद्युत उपकरणों के बीच 99.9% शुद्ध तांबे की पट्टी लगाकर ऊर्जा रिसाव को बिना दीवार तोड़े रोकें।\n3. **केपी ज्योतिष संदर्भ:** कार्यस्थल स्थिरता के लिए छठे भाव और औद्योगिक उत्पादन के लिए दशम भाव के सब-लॉर्ड की जांच करें।\n\n*विस्तृत लेआउट समीक्षा के लिए नीचे दिए गए व्हाट्सएप बटन से वैदिक विज़डम विशेषज्ञ डेस्क (+91 9039757766) से संपर्क करें।*`
+          : `**Industrial Diagnosis & 0% Non-Demolition Correction:**\n\n1. **Root Spatial Cause:** Frequent machinery downtime typically stems from an elemental conflict in the **South-West (Earth)** or **South-East (Fire)** zones.\n2. **Energy Vastu Rectification:**\n   - Place **Lead Helix Stabilizers** along the South-West floor perimeter to anchor high-vibration equipment.\n   - Embed a **99.9% pure Copper Energy Bar** between wet chiller conduits and heavy machinery to neutralize energetic friction without structural tear-down.\n3. **KP Astrology Factor:** Check the 6th Cusp (workplace stability) and 10th Cusp (industrial output) Sub-Lords.\n\n*For a personalized layout review, tap the WhatsApp button below to speak directly with the Vedic Wisdom Specialist Desk (+91 9039757766).*`;
+      } else if (
+        lower.includes('money') ||
+        lower.includes('payment') ||
+        lower.includes('cash') ||
+        lower.includes('north') ||
+        lower.includes('receivable') ||
+        lower.includes('धन') ||
+        lower.includes('भुगतान') ||
+        lower.includes('उत्तर')
+      ) {
+        reply = isHi
+          ? `**नकदी प्रवाह एवं आर्थिक संतुलन रणनीति (उत्तर — कुबेर क्षेत्र):**\n\n1. **निदान जांच:** भुगतान में देरी या बिक्री में ठहराव अक्सर **उत्तर (0° — जल तत्व)** दिशा में लाल/नारंगी रंग, भारी लोहा या अव्यवस्था के कारण होता है।\n2. **बिना तोड़-फोड़ समाधान:**\n   - उत्तर क्षेत्र से सभी लाल व मैरून वस्तुएं हटाएं और हल्का नीला या क्रीम रंग अपनाएं।\n   - उत्तर दिशा में प्रमाणित अभिमंत्रित वास्तु सामग्री एवं हरा इनडोर पौधा रखकर नए व्यावसायिक अवसरों को सक्रिय करें।\n3. **केपी समय विश्लेषण:** केपी ज्योतिष में धन आगमन मुख्यतः द्वितीय (संचित धन) और एकादश (लाभ प्राप्ति) भावों से संचालित होता है।\n\n*विस्तृत मार्गदर्शन के लिए वैदिक विज़डम विशेषज्ञ डेस्क (+91 9039757766) पर व्हाट्सएप द्वारा संपर्क करें।*`
+          : `**Cash Flow & Liquidity Spatial Strategy (North Zone):**\n\n1. **Diagnostic Check:** Delayed receivables or sluggish sales often signify clutter, heavy iron scrap, or red/orange colors in the **North (000° — Water)** sector.\n2. **Non-Demolition Protocol:**\n   - Clear all red and maroon files or decor from the North zone; introduce soft blue or off-white tones.\n   - Place verified energized Vastu articles or a healthy green indoor plant in the North to encourage steady client inflows.\n3. **KP Timing:** In KP Astrology, financial inflow is governed primarily by Houses **2 (Liquid Wealth)** and **11 (Fulfillment of Gains)**.\n\n*Tap below to share your property details with the Vedic Wisdom Specialist Desk on WhatsApp (+91 9039757766).*`;
       } else {
-        reply = `**Vedic Wisdom Guidance:**\n\nThank you for reaching out. In our methodology established by **Master Sandeep K. Tripathi** and **Ravindra Pathak**, we evaluate every challenge at the intersection of **KP Cuspal Interlink (CIL) Astrology** and **16-Zone Non-Demolition Energy Vastu**.\n\n- **Spatial Alignment:** Balanced cardinal zones ensure positive prana and frictionless physical operations.\n- **Planetary Timing:** Your current Mahadasha-Antardasha dictates the ideal window for aggressive expansion vs stabilization.\n- **Zero Demolition Guarantee:** We never recommend breaking walls; energetic metal strips, pyramids, and frequency tuning provide 100% traditional scriptural correction.\n\n*Feel free to specify your property type (Factory, Office, Villa) or birth details for deeper analysis.*`;
+        reply = isHi
+          ? `**वास्तुवेद एआई — वैदिक विज़डम मार्गदर्शन:**\n\nआपके प्रश्न के लिए धन्यवाद। हमारी प्रामाणिक वैदिक पद्धति **16-ज़ोन पंचतत्व ऊर्जा वास्तु**, **32-पद मुख्य द्वार विश्लेषण** और **केपी कस्पल इंटरलिंक ज्योतिष** के समन्वय पर आधारित है।\n\n- **दिशात्मक संतुलन:** संतुलित 16 दिशाएं सकारात्मक ऊर्जा प्रवाह और सुचारु कार्यक्षमता सुनिश्चित करती हैं।\n- **ग्रहीय समय चक्र:** वर्तमान महादशा व अंतर्दशा विस्तार या स्थिरता के उपयुक्त समय का संकेत देती है।\n- **शून्य तोड़-फोड़ सिद्धांत:** हम कभी भी दीवार तोड़ने की सलाह नहीं देते; रंग संतुलन, प्रकाश संयोजन और प्रमाणित धातु पट्टियों से शास्त्रोक्त सुधार किया जाता है।\n\n*अधिक सटीक उत्तर के लिए कृपया अपनी प्रॉपर्टी का प्रकार (घर, ऑफिस, फैक्ट्री) या मुख्य दिशा साझा करें।*`
+          : `**VastuVeda AI — Vedic Wisdom Guidance:**\n\nThank you for reaching out. Our methodology evaluates every property at the intersection of **16-Zone Panchtatva Energy Vastu**, **32-Pada Main Entrance Precision**, and **KP Cuspal Interlink Astrology**.\n\n- **Spatial Alignment:** Balanced directional zones support steady vitality and smooth daily operations.\n- **Planetary Timing:** Your active Dasha cycle highlights favorable windows for expansion versus consolidation.\n- **Zero-Demolition Approach:** We never recommend breaking walls; directional metal strips, color harmonization, and verified energized Vastu articles provide traditional correction.\n\n*Please specify your property type (Home, Office, Factory) or directional question for deeper analysis.*`;
       }
     }
 
@@ -890,9 +988,9 @@ app.post('/api/gemini/astrovastu-chat', async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'Message content is required.' });
     }
 
-    const langName = language === 'hi' ? 'Hindi (Devanagari, respectful, classical Sanskrit-rooted terminology)' : 'English';
+    const langName = language === 'hi' ? 'Hindi (100% pure Devanagari Hindi, zero English sentences or mixed Hinglish)' : 'English (100% clean English, zero Hindi or Devanagari words)';
 
-    const systemPrompt = `You are "AstroVastu AI Pro", an elite enterprise-grade Vedic Astrologer, KP Astrology Master, and Spatial Energy Vastu Consultant.
+    const systemPrompt = `You are "AstroVastu AI Pro", an enterprise-grade Vedic Astrologer, KP Astrology Master, and Spatial Energy Vastu Specialist.
 You are communicating with client: ${chartContext?.name || 'Seeker'}.
 Language Mode: ${langName}.
 
@@ -908,20 +1006,20 @@ Language Mode: ${langName}.
 - Current Running Antardasha: ${chartContext?.dasha?.currentAD || 'N/A'} (${chartContext?.dasha?.currentADStart || ''} to ${chartContext?.dasha?.currentADEnd || ''})
 - Planetary House Placements:
 ${(chartContext?.planets || []).map((p: any) => `  * ${p.nameEn} in House ${p.house} (${p.rashiNameEn}) at ${p.degInRashi?.toFixed?.(2)}°${p.isRetrograde ? ' [Rx]' : ''} - Nak: ${p.nakshatra}, KP Sub-Lord: ${p.subLord || 'N/A'}`).join('\n')}
-- Panchamahabhutas Elemental Balance:
-  * Fire (Agni): ${chartContext?.elements?.fire || 20}%
-  * Earth (Prithvi): ${chartContext?.elements?.earth || 20}%
-  * Air (Vayu): ${chartContext?.elements?.air || 20}%
-  * Water (Jal): ${chartContext?.elements?.water || 20}%
-  * Space (Akash): ${chartContext?.elements?.space || 20}%
+- Five Elements Balance:
+  * Fire: ${chartContext?.elements?.fire || 20}%
+  * Earth: ${chartContext?.elements?.earth || 20}%
+  * Air: ${chartContext?.elements?.air || 20}%
+  * Water: ${chartContext?.elements?.water || 20}%
+  * Space: ${chartContext?.elements?.space || 20}%
 
 STRICT CONSTRAINTS & BEHAVIOR:
-1. STRICT ANCHORING: Base all astrological and Vastu analysis EXCLUSIVELY on the verified coordinates above. Do NOT invent or alter the client's Lagna, Rashi, Nakshatra, or House placements.
+1. STRICT ANCHORING: Base all astrological and Vastu analysis EXCLUSIVELY on the verified coordinates above. Do NOT invent or alter the client's Ascendant, Moon Sign, Nakshatra, or House placements.
 2. KP & VEDIC SYNTHESIS: Connect the planetary houses with KP sub-lord significations.
 3. ENERGY VASTU & 0% DEMOLITION: For Vastu questions, always recommend zero-demolition spatial remedies (such as metallic strips in Copper/Brass/Lead, pyramid energizers, crystal spheres, color frequencies).
-4. REMEDIES: Prescribe gemstones only for functional benefics (Lagna lord or Yogakaraka), never for malefic functional lords.
+4. REMEDIES: Prescribe gemstones only for functional benefics (Ascendant lord or Yogakaraka), never for malefic functional lords.
 5. FORMATTING: Use markdown headers, bold keywords, and clean bullet points.
-6. LANGUAGE: If language is 'hi', answer in fluent Devanagari Hindi with Sanskrit astrological terminology. If 'en', answer in English.`;
+6. STRICT LANGUAGE ISOLATION: If language is 'hi', respond 100% in fluent Devanagari Hindi with zero English sentences or mixed Hinglish. If 'en', respond 100% in clean English with zero Hindi or Devanagari words.`;
 
     let reply = '';
 
@@ -932,20 +1030,20 @@ STRICT CONSTRAINTS & BEHAVIOR:
           httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
         });
         const response = await clientAi.models.generateContent({
-          model: 'gemini-2.5-flash',
+          model: 'gemini-4-hydrogen',
           contents: `${systemPrompt}\n\nClient Inquiry: ${message}`
         });
         reply = response.text || '';
       } catch (err: any) {
-        console.warn('Gemini 2.5 Flash SDK call error in astrovastu-chat, attempting direct REST fetch:', err.message);
+        console.warn('Gemini SDK call error in astrovastu-chat, attempting direct REST fetch:', err.message);
         try {
-          const restUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${effectiveKey}`;
+          const restUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent?key=${effectiveKey}`;
           const restRes = await fetch(restUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               contents: [{ parts: [{ text: `${systemPrompt}\n\nClient Inquiry: ${message}` }] }],
-              generationConfig: { temperature: 0.4, maxOutputTokens: 2048 }
+              generationConfig: { maxOutputTokens: 2048 }
             })
           });
           if (restRes.ok) {
@@ -963,19 +1061,19 @@ STRICT CONSTRAINTS & BEHAVIOR:
       const q = message.toLowerCase();
       if (q.includes('career') || q.includes('job') || q.includes('business') || q.includes('करियर')) {
         reply = isHi
-          ? `### 💼 आजीविका एवं कार्यक्षेत्र विश्लेषण (Career Timing)\n\n1. **दशम भाव एवं दशमेश की स्थिति:**\n   - आपकी कुंडली में लग्न **${chartContext?.lagnaRashiHi || 'तुला'}** है।\n   - वर्तमान में आप **${chartContext?.dasha?.currentMD || 'बुध'} की महादशा** में **${chartContext?.dasha?.currentAD || 'मंगल'} की अंतर्दशा** भोग रहे हैं (${chartContext?.dasha?.currentADEnd || '2027'} तक)।\n2. **केपी ज्योतिष सब-लॉर्ड संकेत:**\n   - दशम भाव के कारक ग्रह और सब-लॉर्ड कार्यक्षेत्र में रणनीतिक स्थिरता और नए प्रोजेक्ट्स में अधिकार प्राप्ति की पुष्टि करते हैं।\n3. **शुभ समय एवं सलाह:**\n   - कार्यक्षेत्र में वरिष्ठ अधिकारियों से सहयोग प्राप्त होगा। कार्यक्षेत्र/डेस्क को **उत्तर (कुबेर)** अथवा **पूर्व (सूर्य)** दिशा में स्थापित करें।`
-          : `### 💼 Career & Leadership Timing Analysis\n\n1. **10th House (Karma Bhava) Configuration:**\n   - With your Ascendant in **${chartContext?.lagnaRashiEn || 'Libra'}**, your professional axis is governed by the running **${chartContext?.dasha?.currentMD || 'Mercury'} Mahadasha** and **${chartContext?.dasha?.currentAD || 'Mars'} Antardasha** (active until ${chartContext?.dasha?.currentADEnd || '2027'}).\n   - The 10th House significations highlight strong organizational leadership and disciplined strategy.\n2. **KP Sub-Lord Significations:**\n   - The Cuspal Sub-Lord of your career house connects favorably with Houses 2 (Wealth) and 11 (Fulfillment of Desires).\n3. **Spatial Vastu Strategy:**\n   - Sit facing **North (000°)** or **East (090°)** during strategic negotiations.\n   - Clear all heavy storage from the North zone of your workplace to accelerate cash flow.`;
+          ? `### 💼 आजीविका एवं कार्यक्षेत्र विश्लेषण\n\n1. **दशम भाव एवं दशमेश की स्थिति:**\n   - आपकी कुंडली में लग्न **${chartContext?.lagnaRashiHi || 'तुला'}** है।\n   - वर्तमान में आप **${chartContext?.dasha?.currentMD || 'बुध'} की महादशा** में **${chartContext?.dasha?.currentAD || 'मंगल'} की अंतर्दशा** भोग रहे हैं (${chartContext?.dasha?.currentADEnd || '2027'} तक)।\n2. **केपी ज्योतिष सब-लॉर्ड संकेत:**\n   - दशम भाव के कारक ग्रह और सब-लॉर्ड कार्यक्षेत्र में रणनीतिक स्थिरता और नए प्रोजेक्ट्स में अधिकार प्राप्ति की पुष्टि करते हैं।\n3. **शुभ समय एवं सलाह:**\n   - कार्यक्षेत्र में वरिष्ठ अधिकारियों से सहयोग प्राप्त होगा। कार्यक्षेत्र/डेस्क को **उत्तर (कुबेर)** अथवा **पूर्व (सूर्य)** दिशा में स्थापित करें।`
+          : `### 💼 Career & Leadership Timing Analysis\n\n1. **10th House Configuration:**\n   - With your Ascendant in **${chartContext?.lagnaRashiEn || 'Libra'}**, your professional axis is governed by the running **${chartContext?.dasha?.currentMD || 'Mercury'} Major Period** and **${chartContext?.dasha?.currentAD || 'Mars'} Sub-Period** (active until ${chartContext?.dasha?.currentADEnd || '2027'}).\n   - The 10th House significations highlight strong organizational leadership and disciplined strategy.\n2. **KP Sub-Lord Significations:**\n   - The Cuspal Sub-Lord of your career house connects favorably with Houses 2 (Wealth) and 11 (Fulfillment of Gains).\n3. **Spatial Vastu Strategy:**\n   - Sit facing **North (000°)** or **East (090°)** during strategic negotiations.\n   - Clear all heavy storage from the North zone of your workplace to accelerate cash flow.`;
       } else {
         reply = isHi
-          ? `### 🌌 वैदिक ज्योतिष एवं वास्तु मार्गदर्शन\n\n- **जातक:** ${chartContext?.name || 'Seeker'}\n- **लग्न राशि:** ${chartContext?.lagnaRashiHi || 'लग्न'}\n- **वर्तमान दशा:** ${chartContext?.dasha?.currentMD || 'दशा'} महादशा में ${chartContext?.dasha?.currentAD || 'अंतर्दशा'} अंतर्दशा।\n\nआपकी जन्म कुंडली के अनुसार केंद्र और त्रिकोण भावों का संबंध आपको विषम परिस्थितियों में भी धैर्य और सही दिशा प्रदान करता है। किसी विशिष्ट प्रश्न (करियर, विवाह, स्वास्थ्य या वास्तु) के लिए पूछें।`
-          : `### 🌌 Comprehensive Astrological Synthesis\n\n- **Client:** ${chartContext?.name || 'Seeker'}\n- **True Ascendant (Lagna):** ${chartContext?.lagnaRashiEn || 'Ascendant'}\n- **Running Dasha:** ${chartContext?.dasha?.currentMD || 'Active'} Mahadasha / ${chartContext?.dasha?.currentAD || 'Sub'} Antardasha (Valid through ${chartContext?.dasha?.currentADEnd || 'Current Cycle'}).\n\nYour astronomical chart is harmoniously anchored. Feel free to ask specific questions on career timing, marriage compatibility, or spatial Vastu non-demolition remedies.`;
+          ? `### 🌌 वैदिक ज्योतिष एवं वास्तु मार्गदर्शन\n\n- **जातक:** ${chartContext?.name || 'साधक'}\n- **लग्न राशि:** ${chartContext?.lagnaRashiHi || 'लग्न'}\n- **वर्तमान दशा:** ${chartContext?.dasha?.currentMD || 'दशा'} महादशा में ${chartContext?.dasha?.currentAD || 'अंतर्दशा'} अंतर्दशा।\n\nआपकी जन्म कुंडली के अनुसार केंद्र और त्रिकोण भावों का संबंध आपको विषम परिस्थितियों में भी धैर्य और सही दिशा प्रदान करता है। किसी विशिष्ट प्रश्न (करियर, विवाह, स्वास्थ्य या वास्तु) के लिए पूछें।`
+          : `### 🌌 Comprehensive Astrological Synthesis\n\n- **Client:** ${chartContext?.name || 'Seeker'}\n- **True Ascendant:** ${chartContext?.lagnaRashiEn || 'Ascendant'}\n- **Running Planetary Period:** ${chartContext?.dasha?.currentMD || 'Active'} Major Period / ${chartContext?.dasha?.currentAD || 'Sub'} Sub-Period (Valid through ${chartContext?.dasha?.currentADEnd || 'Current Cycle'}).\n\nYour astronomical chart is harmoniously anchored. Feel free to ask specific questions on career timing, partnership compatibility, or spatial Vastu non-demolition remedies.`;
       }
     }
 
-    return res.json({ reply, tokensUsed: 150, model: 'gemini-2.5-flash' });
+    return res.json({ reply, tokensUsed: 150, model: 'gemini-4-hydrogen' });
   } catch (error: any) {
     console.error('Error in AstroVastu Chat API:', error);
-    return res.status(500).json({ error: error.message || 'Error processing astrological consultation' });
+    return res.status(500).json({ error: error.message || 'Error processing astrological guidance' });
   }
 });
 

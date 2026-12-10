@@ -1,167 +1,141 @@
 import React, { useState } from 'react';
 import {
+  BookOpen,
   GraduationCap,
-  Compass,
-  Layers,
-  DoorOpen,
-  Building2,
-  Factory,
+  Award,
+  Sparkles,
   CheckCircle2,
   MessageCircle,
-  BookOpen,
-  Clock
+  Layers,
+  ShieldCheck
 } from 'lucide-react';
 import { Language } from '../../types/index.ts';
 
-export interface VedicCourseTier {
-  level: number;
+export interface VastuCourseTier {
+  id: string;
+  tierNumber: number;
   badgeEn: string;
   badgeHi: string;
   titleEn: string;
   titleHi: string;
   descEn: string;
   descHi: string;
-  durationEn: string;
-  durationHi: string;
   highlightsEn: string[];
   highlightsHi: string[];
-  icon: React.FC<{ className?: string }>;
 }
 
-export const VEDIC_VASTU_COURSES: VedicCourseTier[] = [
+export const VEDIC_VASTU_COURSES: VastuCourseTier[] = [
   {
-    level: 1,
+    id: 'basic-vastu',
+    tierNumber: 1,
     badgeEn: 'Level 1 • Foundation',
-    badgeHi: 'स्तर 1 • आधारभूत पाठ्यक्रम',
-    titleEn: 'Level 1: Basic Vastu Course',
-    titleHi: 'स्तर 1: बेसिक वास्तु पाठ्यक्रम (Basic Vastu Course)',
+    badgeHi: 'स्तर 1 • आधारभूत',
+    titleEn: 'Basic Vastu Course',
+    titleHi: 'बेसिक वास्तु पाठ्यक्रम',
     descEn:
-      'Ideal for beginners and homeowners. Covers fundamental principles of Vedic Vastu Shastra, cardinal & ordinal directions, Panchtatva (5 Elements) balance, and basic residential space alignment without structural demolition.',
+      'Learn the timeless fundamentals of Vedic Vastu Shastra, 8 & 16 directional energy zones, Panchtatva (Five Elements), and practical home balance.',
     descHi:
-      'शुरुआती विद्यार्थियों और गृहस्वामियों के लिए उपयुक्त। इसमें वैदिक वास्तु शास्त्र के मूल सिद्धांत, मुख्य एवं उप-दिशाएँ, पंचतत्व संतुलन और बिना तोड़-फोड़ घरेलू स्थान सामंजस्य सिखाया जाता है।',
-    durationEn: '4 Weeks • Structured Diagram Study',
-    durationHi: '4 सप्ताह • सचित्र अध्ययन',
+      'वैदिक वास्तु शास्त्र के मूलभूत सिद्धांत, 8 और 16 दिशाओं की ऊर्जा, पंचतत्व संतुलन और घर के लिए व्यावहारिक वास्तु नियम सीखें।',
     highlightsEn: [
-      'Fundamental Vedic Vastu Shastra philosophy & True North basics',
-      '4 Cardinal & 4 Ordinal directional properties',
-      'Panchtatva (Water, Air, Fire, Earth, Space) elemental cycle',
-      'Zero-demolition color & arrangement alignment for homes'
+      'Panchtatva (Water, Air, Fire, Earth, Space) fundamentals',
+      'Accurate True North compass reading & Brahmasthan marking',
+      'Room-by-room residential harmony checklist'
     ],
     highlightsHi: [
-      'वैदिक वास्तु शास्त्र के मूल सिद्धांत एवं सटीक उत्तर दिशा ज्ञान',
-      '4 मुख्य एवं 4 उप-दिशाओं के प्राकृतिक गुणधर्म',
-      'पंचतत्व (जल, वायु, अग्नि, पृथ्वी, आकाश) ऊर्जा चक्र',
-      'बिना तोड़-फोड़ घरेलू स्थान व रंग सामंजस्य विधियां'
-    ],
-    icon: Compass
+      'पंचतत्व (जल, वायु, अग्नि, पृथ्वी, आकाश) के मूल सिद्धांत',
+      'सटीक उत्तर दिशा कंपास मापन व ब्रह्मस्थान निर्धारण',
+      'कमरे-दर-कमरे आवासीय वास्तु संतुलन विधि'
+    ]
   },
   {
-    level: 2,
-    badgeEn: 'Level 2 • Applied Foundation',
-    badgeHi: 'स्तर 2 • व्यावहारिक फाउंडेशन',
-    titleEn: 'Level 2: Applied Vastu Foundation Course',
-    titleHi: 'स्तर 2: व्यावहारिक वास्तु फाउंडेशन पाठ्यक्रम',
+    id: 'intermediate-vastu',
+    tierNumber: 2,
+    badgeEn: 'Level 2 • Practitioner',
+    badgeHi: 'स्तर 2 • अभ्यास स्तर',
+    titleEn: 'Intermediate Vastu Course',
+    titleHi: 'मध्यम वास्तु पाठ्यक्रम',
     descEn:
-      'Builds deeper analytical clarity on the 16 Vedic Vastu Zones, directional attributes, room placement harmony (kitchen, bedroom, pooja, study, water bodies), and plot shape assessment.',
+      'Master 32-Pada Vastu Purusha Mandala entrances, plot shape geometry, corner cuts/extensions, and zero-demolition color & elemental balancing.',
     descHi:
-      'इसमें 16 वैदिक वास्तु दिशाओं के गुणधर्म, विभिन्न कक्षों (रसोई, शयनकक्ष, पूजा घर, अध्ययन कक्ष, जल स्रोत) के उचित स्थान और भूखंड के आकार के मूल्यांकन की गहन समझ दी जाती है।',
-    durationEn: '6 Weeks • Case Examples & Drills',
-    durationHi: '6 सप्ताह • केस उदाहरण एवं अभ्यास',
+      '32-पद वास्तु पुरुष मंडल मुख्य द्वार विश्लेषण, भूखंड ज्यामिति, कटे/बढ़े कोनों का प्रभाव और बिना तोड़फोड़ रंग व तत्व संतुलन में दक्षता पाएं।',
     highlightsEn: [
-      'Complete 16 Vedic Vastu Zones (22.5° sectors) & attributes',
-      'Kitchen, Master Bedroom, Pooja Sanctuary & Study alignment',
-      'Underground sump, overhead water tank & sanitation zoning',
-      'Regular, Irregular, Triangular & Circular plot shape analysis'
+      'Complete 32-Pada Main Entrance diagnostics (N1–W8)',
+      'Plot shapes, L-shape/T-shape centroid & Brahmasthan analysis',
+      'Non-demolition color, lighting & directional remedies'
     ],
     highlightsHi: [
-      'सभी 16 वैदिक वास्तु ज़ोन (प्रत्येक 22.5°) का गहन अध्ययन',
-      'रसोईघर, मुख्य शयनकक्ष, पूजा कक्ष व अध्ययन कक्ष का सही विन्यास',
-      'भूमिगत जल टैंक, ओवरहेड टैंक एवं स्वच्छता कक्षों का दिशा निर्धारण',
-      'आयताकार, अनियमित, त्रिकोणीय एवं गोलाकार भूखंड मूल्यांकन'
-    ],
-    icon: Layers
+      'संपूर्ण 32-पद मुख्य द्वार विश्लेषण (N1–W8)',
+      'भूखंड आकृति, कटे/बढ़े कोने एवं ब्रह्मस्थान ज्यामिति गणना',
+      'बिना तोड़फोड़ रंग, प्रकाश एवं दिशात्मक संतुलन तकनीक'
+    ]
   },
   {
-    level: 3,
-    badgeEn: 'Level 3 • Advanced Science',
-    badgeHi: 'स्तर 3 • उन्नत शास्त्र',
-    titleEn: 'Level 3: Advance Vastu Course',
-    titleHi: 'स्तर 3: एडवांस वास्तु पाठ्यक्रम (Advance Vastu Course)',
+    id: 'advance-vastu',
+    tierNumber: 3,
+    badgeEn: 'Level 3 • Advanced',
+    badgeHi: 'स्तर 3 • उन्नत स्तर',
+    titleEn: 'Advance Vastu Course',
+    titleHi: 'उन्नत वास्तु पाठ्यक्रम',
     descEn:
-      'In-depth study of the 32-Pada Vastu Purusha Mandala, degree-based main entrance analysis (11.25° per Pada), Brahmasthan centroid geometry, and subtle elemental balancing techniques.',
+      'Dive deep into 16-Zone energy profiling, Devta fields, commercial/industrial space diagnostics, and structured floor plan zoning.',
     descHi:
-      '32-पद वास्तु पुरुष मंडल, डिग्री-आधारित मुख्य द्वार विश्लेषण (11.25° प्रति पद), ब्रह्मस्थान ज्यामिति और सूक्ष्म पंचतत्व संतुलन तकनीकों का गहन शास्त्रीय अध्ययन।',
-    durationEn: '6 Weeks • Trigonometric Precision Lab',
-    durationHi: '6 सप्ताह • डिग्री-आधारित अभ्यास',
+      '16-ज़ोन ऊर्जा विश्लेषण, देवता क्षेत्र, व्यावसायिक व औद्योगिक वास्तु जांच तथा फ्लोर प्लान ग्रिड मैपिंग का गहन अध्ययन करें।',
     highlightsEn: [
-      'All 32 Vastu Purusha Mandala Padas (N1–N8, E1–E8, S1–S8, W1–W8)',
-      'Door width arc calculation (11.25° per Pada) & overlap percentages',
-      'Geometric Brahmasthan centroid & extended/cut corner balancing',
-      'Subtle elemental metals, lights & energized Samagri placement principles'
+      '16-Zone attributes & 45 Devta energy field fundamentals',
+      'Office, shop, clinic & industrial Vastu balancing frameworks',
+      'Scaled floor plan gridding & centroid alignment'
     ],
     highlightsHi: [
-      '32-पद वास्तु पुरुष मंडल एवं सभी वैदिक देवताओं के गुणधर्म',
-      'द्वार की चौड़ाई से 11.25° प्रति पद का सटीक प्रतिशत विश्लेषण',
-      'ब्रह्मस्थान केंद्रक ज्यामिति व कटे/बढ़े कोनों का गणितीय संतुलन',
-      'सूक्ष्म पंचतत्व धातु पट्टी व अभिमंत्रित सामग्री उपयोग के सिद्धांत'
-    ],
-    icon: DoorOpen
+      '16-ज़ोन गुणधर्म एवं 45 देवता ऊर्जा क्षेत्र का गहरा ज्ञान',
+      'ऑफिस, दुकान, क्लिनिक व फैक्ट्री वास्तु संतुलन प्रणाली',
+      'फ्लोर प्लान ग्रिडिंग व ब्रह्मस्थान संरेखण तकनीक'
+    ]
   },
   {
-    level: 4,
-    badgeEn: 'Level 4 • Professional Mastery',
-    badgeHi: 'स्तर 4 • प्रोफेशनल प्रशिक्षण',
-    titleEn: 'Level 4: Professional Vastu Course',
-    titleHi: 'स्तर 4: प्रोफेशनल वास्तु पाठ्यक्रम (Professional Vastu Course)',
+    id: 'professional-vastu',
+    tierNumber: 4,
+    badgeEn: 'Level 4 • Mastery',
+    badgeHi: 'स्तर 4 • विशेषज्ञ स्तर',
+    titleEn: 'Professional Vastu Course',
+    titleHi: 'व्यावसायिक वास्तु पाठ्यक्रम',
     descEn:
-      'Comprehensive practitioner-level training covering complete floor-plan grid mapping, complex irregular plot diagnostics, multi-floor residential/commercial audits, and structured spatial reporting.',
+      'Comprehensive training for independent Vastu practitioners covering complete site audits, multi-page report preparation, and ethical zero-demolition case studies.',
     descHi:
-      'संपूर्ण नक्शा ग्रिड मैपिंग, जटिल एवं अनियमित भूखंडों का विश्लेषण, बहु-मंज़िला आवासीय व व्यावसायिक भवनों के मूल्यांकन और व्यवस्थित वास्तु रिपोर्ट तैयार करने का पूर्ण प्रशिक्षण।',
-    durationEn: '8 Weeks • 25 Real Blueprint Case Studies',
-    durationHi: '8 सप्ताह • 25 वास्तविक नक्शा केस स्टडी',
+      'स्वतंत्र वास्तु विशेषज्ञ बनने हेतु संपूर्ण प्रशिक्षण — साइट ऑडिट, विस्तृत रिपोर्ट निर्माण और बिना तोड़फोड़ वास्तविक केस स्टडी विश्लेषण।',
     highlightsEn: [
-      'True North scaled 16-zone floor plan & CAD gridding workflow',
-      'Complex L-shape, cut-corner & multi-floor residential/office audits',
-      'Commercial cabins, reception, cash locker & client-flow layout',
-      'Authoring structured bilingual 15–20 page spatial audit dossiers'
+      'End-to-end residential, commercial & factory audit workflow',
+      'Preparing authoritative 16-Zone & 32-Pada client dossiers',
+      'Real-world case studies with non-structural remedies'
     ],
     highlightsHi: [
-      'स्केल्ड फ्लोर प्लान पर 16-ज़ोन ग्रिड मैपिंग व ट्रू नॉर्थ संरेखण',
-      'जटिल L-आकार व बहु-मंज़िला मकान/ऑफिस का विस्तृत विश्लेषण',
-      'कमर्शियल केबिन, रिसेप्शन, तिजोरी एवं कार्य-प्रवाह का वास्तु विन्यास',
-      'व्यवस्थित द्विभाषी 15–20 पेज वास्तु मूल्यांकन रिपोर्ट लेखन'
-    ],
-    icon: Building2
+      'आवासीय, व्यावसायिक व औद्योगिक साइट ऑडिट की संपूर्ण प्रक्रिया',
+      'प्रभावी 16-ज़ोन व 32-पद वास्तु रिपोर्ट तैयार करना',
+      'वास्तविक केस स्टडी और बिना तोड़फोड़ समाधान पद्धति'
+    ]
   },
   {
-    level: 5,
-    badgeEn: 'Level 5 • Industrial Specialization',
-    badgeHi: 'स्तर 5 • औद्योगिक विशेषज्ञता',
-    titleEn: 'Level 5: Factory & Industrial Vastu Course',
-    titleHi: 'स्तर 5: फ़ैक्टरी एवं इंडस्ट्रियल वास्तु पाठ्यक्रम',
+    id: 'astro-vastu',
+    tierNumber: 5,
+    badgeEn: 'Level 5 • Specialized',
+    badgeHi: 'स्तर 5 • विशिष्ट संकाय',
+    titleEn: 'Astro Vastu Course',
+    titleHi: 'एस्ट्रो वास्तु पाठ्यक्रम',
     descEn:
-      'Specialized industrial spatial planning covering factory layouts, heavy machinery zones, raw material & finished goods storage, boilers/transformers (Agni zone), administrative blocks, and workflow harmony.',
+      'Unite planetary directions and natal house significators with 16-Zone Vastu Shastra to align spaces harmoniously with individual energy cycles.',
     descHi:
-      'औद्योगिक इकाइयों व फ़ैक्टरी लेआउट, भारी मशीनरी क्षेत्र, कच्चे व तैयार माल के भंडारण, बॉयलर/ट्रांसफ़ॉर्मर (अग्नि क्षेत्र), प्रशासनिक भवन और सुचारू कार्यप्रवाह संतुलन का विशेष प्रशिक्षण।',
-    durationEn: '8 Weeks • Industrial Plant Case Studies',
-    durationHi: '8 सप्ताह • इंडस्ट्रियल प्लांट केस स्टडी',
+      'जन्म कुंडली के ग्रहों व भावों को 16-ज़ोन वास्तु शास्त्र के साथ जोड़कर व्यक्ति-विशेष के अनुकूल स्थानिक ऊर्जा संतुलन करना सीखें।',
     highlightsEn: [
-      'Large-scale factory plot slopes, main cargo gates & security axis',
-      'Heavy machinery load zoning (South / South-West / West)',
-      'Boilers, furnaces, DG sets & electrical transformers (Agni SE zone)',
-      'Raw material vs. dispatch inventory flow & admin office placement'
+      'Mapping 12 astrological houses & planets onto 16 Vastu zones',
+      'Personalized direction remedies aligned with planetary periods',
+      'Integrated Vedic Astrology & Zero-Demolition Vastu synthesis'
     ],
     highlightsHi: [
-      'औद्योगिक भूखंड ढलान, मुख्य मालवाहक गेट व सुरक्षा कक्ष विन्यास',
-      'भारी मशीनरी व उत्पादन लाइन का भार-संतुलन (दक्षिण / नैऋत्य / पश्चिम)',
-      'बॉयलर, भट्टी, जनरेटर व ट्रांसफ़ॉर्मर (आग्नेय अग्नि क्षेत्र) संरेखण',
-      'कच्चे व तैयार माल के गोदाम व प्रशासनिक ब्लॉक का सुचारू समन्वय'
-    ],
-    icon: Factory
+      '12 भावों व नवग्रहों का 16 वास्तु ज़ोन से सटीक समन्वय',
+      'दशा और ग्रह स्थिति के अनुसार व्यक्तिगत दिशात्मक उपाय',
+      'वैदिक ज्योतिष और बिना तोड़फोड़ वास्तु का समग्र अनुप्रयोग'
+    ]
   }
 ];
-
-type CourseViewMode = 'bilingual' | 'en' | 'hi';
 
 interface VedicVastuCoursesPanelProps {
   currentLang: Language;
@@ -172,186 +146,164 @@ export const VedicVastuCoursesPanel: React.FC<VedicVastuCoursesPanelProps> = ({
   currentLang,
   compact = false
 }) => {
-  const [viewMode, setViewMode] = useState<CourseViewMode>('bilingual');
-  const isHi = viewMode === 'hi' || (viewMode === 'bilingual' && currentLang === 'hi');
-  const showEn = viewMode === 'bilingual' || viewMode === 'en';
-  const showHi = viewMode === 'bilingual' || viewMode === 'hi';
+  const isHi = currentLang === 'hi';
+  const [expandedId, setExpandedId] = useState<string | null>(VEDIC_VASTU_COURSES[0].id);
 
-  const buildCourseWhatsAppUrl = (course: VedicCourseTier) => {
-    const text = `Namaste Vedic Vastu Shastra Educator Desk at VastuVeda AI — Vedic Wisdom, I would like the detailed syllabus, batch schedule, and enrollment details for "${course.titleEn}" (${course.badgeEn}).`;
-    return `https://wa.me/919039757766?text=${encodeURIComponent(text)}`;
+  const buildWhatsAppUrl = (course: VastuCourseTier) => {
+    const msg = isHi
+      ? `नमस्ते वैदिक विज़डम विशेषज्ञ डेस्क, मैं "${course.titleHi}" (स्तर ${course.tierNumber}) के पाठ्यक्रम, बैच समय और प्रवेश प्रक्रिया की जानकारी प्राप्त करना चाहता/चाहती हूँ।`
+      : `Namaste Vedic Wisdom Specialist Desk, I am interested in enrolling in "${course.titleEn}" (Level ${course.tierNumber}). Please share the syllabus, batch schedule, and admission details.`;
+    return `https://wa.me/919039757766?text=${encodeURIComponent(msg)}`;
   };
 
   return (
-    <div id="vastu-courses" className={`space-y-5 text-left ${compact ? '' : 'scroll-mt-24'}`}>
-      {/* Intro & Bilingual Toggle Strip */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-[#FAF0D7] via-[#F3E3C3] to-[#EFE0C2] border-2 border-[#DEC07C] flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
-        <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-2xl bg-[#4A2E16] text-[#F3E5AB] shrink-0">
-            <GraduationCap className="w-6 h-6" />
-          </div>
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#8B4513]">
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>VastuVeda AI — Vedic Wisdom • Vedic Vastu Shastra Educator &amp; Researcher</span>
+    <section
+      id="vastu-courses"
+      aria-label={isHi ? 'वैदिक वास्तु शास्त्र पाठ्यक्रम' : 'Vedic Vastu Shastra Courses'}
+      className={compact ? 'space-y-4' : 'space-y-6'}
+    >
+      {/* Header Banner */}
+      <div className="p-5 sm:p-7 rounded-3xl bg-gradient-to-br from-[#FAF0D7] via-[#F3E3C3] to-[#EFE0C2] border-2 border-[#DEC07C] shadow-[0_8px_24px_rgba(198,139,44,0.14)]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFFDF8] border border-[#DEC07C] text-xs font-bold text-[#4A2E16]">
+              <GraduationCap className="w-4 h-4 text-[#B88628]" />
+              <span>
+                {isHi
+                  ? 'वास्तुवेद एआई — वैदिक विज़डम • वैदिक वास्तु शास्त्र शिक्षण एवं शोध'
+                  : 'VastuVeda AI — Vedic Wisdom • Vedic Vastu Shastra Education & Research'}
+              </span>
             </div>
-            <h2 className="font-serif text-xl sm:text-2xl font-black text-[#4A2E16]">
+
+            <h2 className="font-serif text-2xl sm:text-3xl font-extrabold text-[#4A2E16]">
               {isHi
-                ? '5-स्तरीय वैदिक वास्तु शास्त्र शैक्षणिक पाठ्यक्रम'
-                : '5-Tier Vedic Vastu Shastra Educational Curriculum'}
+                ? 'वैदिक वास्तु शास्त्र प्रशिक्षण पाठ्यक्रम'
+                : 'Authentic Vedic Vastu Shastra Courses'}
             </h2>
-            <p className="text-xs sm:text-sm font-medium text-[#3B2410]">
+
+            <p className="text-sm sm:text-base text-[#3B2410] max-w-2xl leading-relaxed">
               {isHi
-                ? 'बुनियादी गृह-संतुलन से लेकर 32-पद व इंडस्ट्रियल फ़ैक्टरी वास्तु तक संरचित प्रशिक्षण।'
-                : 'Progressive learning from foundational spatial harmony to 32-Pada Mandala & Industrial Factory planning.'}
+                ? 'आधारभूत स्तर से व्यावसायिक और एस्ट्रो वास्तु तक 5-स्तरीय व्यवस्थित पाठ्यक्रम — 100% बिना तोड़फोड़, तार्किक एवं प्रामाणिक वैदिक पद्धति पर आधारित।'
+                : 'Structured 5-tier Vedic Vastu curriculum from Foundation to Professional and Astro Vastu — grounded in 100% zero-demolition, logical classical principles.'}
             </p>
           </div>
         </div>
-
-        {/* Clean Toggle: Both / English / हिंदी */}
-        <div
-          role="group"
-          aria-label="Course Language View"
-          className="inline-flex items-center bg-[#FFFDF8] p-1 rounded-2xl border border-[#DEC07C] shadow-xs shrink-0 self-start md:self-center"
-        >
-          {(
-            [
-              { id: 'bilingual', label: 'EN + हिंदी' },
-              { id: 'en', label: 'English' },
-              { id: 'hi', label: 'हिंदी' }
-            ] as const
-          ).map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => setViewMode(opt.id)}
-              className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
-                viewMode === opt.id
-                  ? 'bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] text-[#38210D] border border-[#B88628] shadow-xs'
-                  : 'text-[#4A2E16] hover:bg-[#FAF0D7]'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
       </div>
 
-      {/* 5 Course Cards Grid */}
-      <div className="grid grid-cols-1 gap-4">
+      {/* 5-Course Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         {VEDIC_VASTU_COURSES.map((course) => {
-          const Icon = course.icon;
-          const highlightsList = viewMode === 'hi' ? course.highlightsHi : course.highlightsEn;
-
+          const isExpanded = expandedId === course.id;
           return (
             <article
-              key={course.level}
-              className="p-4 sm:p-6 rounded-3xl bg-[#FFFDF8] border-2 border-[#DEC07C] hover:border-[#B88628] shadow-sm hover:shadow-md transition-all space-y-4"
+              key={course.id}
+              className="flex flex-col justify-between p-5 rounded-3xl bg-[#FFFDF8] border-2 border-[#DEC07C] hover:border-[#B88628] shadow-[0_6px_20px_rgba(198,139,44,0.10)] transition-all space-y-4"
             >
-              {/* Card Top Meta */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#DEC07C]/60">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-2.5 rounded-xl bg-[#FAF0D7] border border-[#DEC07C] text-[#4A2E16]">
-                    <Icon className="w-5 h-5 text-[#B88628]" />
-                  </div>
-                  <span className="px-3 py-1 rounded-full bg-[#4A2E16] text-[#F3E5AB] text-[11px] font-extrabold tracking-wide">
-                    {showHi && !showEn
-                      ? course.badgeHi
-                      : showEn && !showHi
-                      ? course.badgeEn
-                      : `${course.badgeEn} • ${course.badgeHi}`}
+              <div className="space-y-3">
+                {/* Tier Pill */}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF0D7] border border-[#DEC07C] text-[11px] font-extrabold text-[#4A2E16]">
+                    <Award className="w-3.5 h-3.5 text-[#B88628]" />
+                    <span>{isHi ? course.badgeHi : course.badgeEn}</span>
+                  </span>
+                  <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#E5B95C] to-[#D4A23E] text-[#38210D] font-black text-sm flex items-center justify-center shadow-xs">
+                    0{course.tierNumber}
                   </span>
                 </div>
 
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF0D7] border border-[#DEC07C] text-xs font-bold text-[#8B4513]">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>{viewMode === 'hi' ? course.durationHi : course.durationEn}</span>
-                </span>
-              </div>
-
-              {/* Bilingual Course Title */}
-              <div className="space-y-1">
-                {showEn && (
-                  <h3 className="font-serif text-lg sm:text-xl font-extrabold text-[#4A2E16]">
-                    {course.titleEn}
+                {/* Course Title */}
+                <div>
+                  <h3 className="font-serif text-lg sm:text-xl font-extrabold text-[#4A2E16] leading-snug">
+                    {isHi ? course.titleHi : course.titleEn}
                   </h3>
-                )}
-                {showHi && (
-                  <h4
-                    className={`font-serif font-extrabold ${
-                      showEn ? 'text-sm sm:text-base text-[#8B4513]' : 'text-lg sm:text-xl text-[#4A2E16]'
-                    }`}
-                  >
-                    {course.titleHi}
-                  </h4>
-                )}
-              </div>
-
-              {/* Bilingual Descriptions */}
-              <div className="space-y-2.5">
-                {showEn && (
-                  <p className="text-xs sm:text-sm text-[#3B2410] leading-relaxed font-medium">
-                    {course.descEn}
-                  </p>
-                )}
-                {showHi && (
-                  <p className="text-xs sm:text-sm text-[#4A2E16] leading-relaxed font-medium p-3 rounded-2xl bg-[#FAF0D7]/55 border border-[#DEC07C]/70">
-                    {course.descHi}
-                  </p>
-                )}
-              </div>
-
-              {/* Key Syllabus Highlights */}
-              <div className="space-y-2 pt-1">
-                <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#8B4513]">
-                  {viewMode === 'hi' ? 'प्रमुख पाठ्यक्रम बिंदु (Key Syllabus):' : 'Key Syllabus Highlights:'}
                 </div>
-                <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                  {highlightsList.map((point, idx) => (
-                    <li
-                      key={idx}
-                      className="flex items-start gap-2 text-xs sm:text-[13px] text-[#3B2410] bg-[#FDFBF5] p-2.5 rounded-xl border border-[#DEC07C]/60"
-                    >
-                      <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                      <span>
-                        {point}
-                        {viewMode === 'bilingual' && (
-                          <span className="block text-[11px] text-[#8B4513] mt-0.5">
-                            {course.highlightsHi[idx]}
-                          </span>
-                        )}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+
+                {/* Course Description */}
+                <p className="text-xs sm:text-sm text-[#3B2410] leading-relaxed">
+                  {isHi ? course.descHi : course.descEn}
+                </p>
+
+                {/* Curriculum Highlights Toggle */}
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(isExpanded ? null : course.id)}
+                    className="text-xs font-extrabold text-[#B88628] hover:text-[#4A2E16] inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Layers className="w-3.5 h-3.5" />
+                    <span>
+                      {isExpanded
+                        ? isHi
+                          ? 'मुख्य विषय छिपाएं ▲'
+                          : 'Hide Key Syllabus ▲'
+                        : isHi
+                        ? 'मुख्य विषय देखें ▼'
+                        : 'View Key Syllabus ▼'}
+                    </span>
+                  </button>
+
+                  {isExpanded && (
+                    <ul className="mt-2.5 space-y-1.5 p-3 rounded-2xl bg-[#FAF0D7]/70 border border-[#DEC07C]/70 text-xs text-[#3B2410]">
+                      {(isHi ? course.highlightsHi : course.highlightsEn).map((pt, i) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#1B6B50] shrink-0 mt-0.5" />
+                          <span>{pt}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               </div>
 
-              {/* Direct WhatsApp Syllabus & Enrollment Button */}
-              <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-                <span className="text-[11px] font-bold text-[#8B4513]">
-                  {viewMode === 'hi'
-                    ? 'वैदिक विज़डम — शुद्ध वैदिक वास्तु शोध व शिक्षण डेस्क'
-                    : 'VastuVeda AI — Vedic Wisdom • Vedic Vastu Shastra Educator'}
-                </span>
-
+              {/* Enroll / Inquiry CTA */}
+              <div className="pt-2 border-t border-[#DEC07C]/60">
                 <a
-                  href={buildCourseWhatsAppUrl(course)}
+                  href={buildWhatsAppUrl(course)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[46px] w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-sm transition-colors"
+                  className="min-h-[46px] w-full px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] hover:opacity-95 border border-[#B88628] text-[#38210D] text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition-all"
                 >
-                  <MessageCircle className="w-4 h-4 shrink-0" />
+                  <MessageCircle className="w-4 h-4 text-[#38210D]" />
                   <span>
-                    {viewMode === 'hi'
-                      ? 'पाठ्यक्रम विवरण व प्रवेश हेतु पूछें (WhatsApp)'
-                      : 'Request Syllabus & Details (WhatsApp)'}
+                    {isHi ? 'प्रवेश एवं पाठ्यक्रम जानकारी पाएं' : 'Inquire / Enroll via WhatsApp'}
                   </span>
                 </a>
               </div>
             </article>
           );
         })}
+
+        {/* Guarantee / Certification Highlight Card */}
+        <div className="flex flex-col justify-between p-5 rounded-3xl bg-gradient-to-br from-[#FAF0D7] to-[#EFE0C2] border-2 border-[#B88628] shadow-md space-y-4">
+          <div className="space-y-2.5">
+            <div className="w-11 h-11 rounded-2xl bg-[#FFFDF8] border border-[#DEC07C] flex items-center justify-center">
+              <Sparkles className="w-6 h-6 text-[#B88628]" />
+            </div>
+            <h3 className="font-serif text-lg sm:text-xl font-extrabold text-[#4A2E16]">
+              {isHi
+                ? '100% बिना तोड़फोड़ वैदिक दृष्टिकोण'
+                : '100% Zero-Demolition Vedic Approach'}
+            </h3>
+            <p className="text-xs sm:text-sm text-[#3B2410] leading-relaxed">
+              {isHi
+                ? 'सभी पाठ्यक्रमों में व्यावहारिक केस स्टडी, 32-पद प्रवेश मूल्यांकन, 16-ज़ोन पंचतत्व संतुलन और वैदिक विज़डम विशेषज्ञ डेस्क द्वारा सीधा मार्गदर्शन सम्मिलित है।'
+                : 'Every level includes practical floor plan case studies, 32-Pada threshold precision, 16-Zone Panchtatva mastery, and direct guidance from the Vedic Wisdom Specialist Desk.'}
+            </p>
+          </div>
+          <div className="space-y-2 text-xs font-bold text-[#4A2E16]">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#1B6B50]" />
+              <span>{isHi ? 'वैदिक विज़डम पाठ्यक्रम प्रमाण-पत्र' : 'Vedic Wisdom Course Certificate'}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-[#B88628]" />
+              <span>
+                {isHi ? 'हिन्दी एवं अंग्रेज़ी अध्ययन सामग्री उपलब्ध' : 'English & Hindi Study Material Included'}
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
   );
 };

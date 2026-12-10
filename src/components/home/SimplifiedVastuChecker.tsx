@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import {
   Compass,
   CheckCircle2,
@@ -82,7 +82,9 @@ import {
   Volume2,
   VolumeX,
   Ruler,
-  BarChart3
+  BarChart3,
+  Minus,
+  Plus
 } from 'lucide-react';
 import { Language } from '../../types';
 import {
@@ -128,6 +130,23 @@ const FloorPlanVastuAnalyzer = lazy(() =>
 
 const DailyVastuTipCard = lazy(() =>
   import('./DailyVastuTipCard.tsx').then((m) => ({ default: m.DailyVastuTipCard }))
+);
+
+import {
+  advanceUnwrappedAngle,
+  computeCircularMeanDegrees,
+  computeTrueNorthFromAlpha,
+  computeTrueNorthFromWebkitHeading,
+  createCircularFilterState,
+  getScreenOrientationAngle,
+  normalizeAngle,
+  shortestAngleDelta,
+  stepCircularLowPass
+} from '../../utils/compassMath';
+import type { SatelliteTrueNorthSyncPayload } from './SatelliteCompassOverlay';
+
+const SatelliteCompassOverlay = lazy(() =>
+  import('./SatelliteCompassOverlay').then((m) => ({ default: m.SatelliteCompassOverlay }))
 );
 
 const VedicVastuCoursesPanel = lazy(() =>
@@ -281,17 +300,22 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
   const [currentStep, setCurrentStep] = useState<'hero' | 'more-sections' | 'step1-lock' | 'step2-walk' | 'step3-report'>('hero');
   const [lockedModuleNotice, setLockedModuleNotice] = useState<{ nameEn: string; nameHi: string } | null>(null);
 
-  // Direction Lock Mode: Slow Compass Only
+  // Direction Lock Mode: 3-Mode Zero-Deflection (Mobile Compass | Satellite Rooftop | Quick Facing)
   const [lockMode, setLockMode] = useState<'quick' | 'compass' | 'satellite'>('compass');
 
-  // Smoothed & Throttled Sensor Readings (1100ms UI interval + 4° dead-band + circular sin/cos alpha=0.03)
+  // Smoothed & Oil-Damped True North Sensor Readings (500ms circular vector low-pass)
   const [liveHeading, setLiveHeading] = useState<number>(0);
+  const [visualDialDeg, setVisualDialDeg] = useState<number>(0);
   const [isSensorActive, setIsSensorActive] = useState<boolean>(false);
   const [sensorPermissionError, setSensorPermissionError] = useState<string | null>(null);
   const [isRelativeSensorOnly, setIsRelativeSensorOnly] = useState<boolean>(false);
+  const [sensorSource, setSensorSource] = useState<'none' | 'absolute' | 'webkit' | 'relative'>('none');
+  const [iosCompassAccuracy, setIosCompassAccuracy] = useState<number | null>(null);
+  const [showCalibrationHint, setShowCalibrationHint] = useState<boolean>(false);
   const [calibrationOffset, setCalibrationOffset] = useState<number>(0);
+  const [satelliteSyncInfo, setSatelliteSyncInfo] = useState<SatelliteTrueNorthSyncPayload | null>(null);
 
-  // 2-Second Averager Lock State
+  // Lock Direction Stabilization State
   const [isFrozen, setIsFrozen] = useState<boolean>(false);
   const [frozenHeading, setFrozenHeading] = useState<number>(0);
   const [isCapturingLock, setIsCapturingLock] = useState<boolean>(false);
@@ -311,15 +335,15 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
   const [isPdfGenerating, setIsPdfGenerating] = useState<boolean>(false);
   const [isSavedToCloud, setIsSavedToCloud] = useState<boolean>(false);
 
-  // Circular Vector Filter Refs (heavy damping alpha = 0.03)
-  const sinSmoothRef = useRef<number>(0);
-  const cosSmoothRef = useRef<number>(1);
-  const hasSeededFilterRef = useRef<boolean>(false);
+  // Circular Vector Low-Pass Filter Refs (500ms oil-damped time constant)
+  const circularFilterRef = useRef(createCircularFilterState());
+  const latestSmoothedRef = useRef<number>(0);
+  const latestRawSensorRef = useRef<number | null>(null);
   const isCapturingLockRef = useRef<boolean>(false);
   const displayedHeadingRef = useRef<number>(0);
   const hasAbsoluteSensorRef = useRef<boolean>(false);
   const hasReceivedSensorEventRef = useRef<boolean>(false);
-  const captureSamplesRef = useRef<{ sin: number; cos: number }[]>([]);
+  const captureSamplesDegRef = useRef<number[]>([]);
   const checkerRef = useRef<HTMLDivElement>(null);
   const skipFirstDraftSaveRef = useRef<boolean>(true);
 
@@ -422,48 +446,66 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
     return () => window.removeEventListener('online', onOnline);
   }, [user?.id]);
 
-  // Self-Healing Sensor Stall Watchdog (switches smoothly to Manual Dial if no sensor responds in 3.5s)
+  // Self-Healing Sensor Stall Watchdog (switches smoothly to Manual Dial + shows calibration hint if no sensor responds in 3.5s)
   useEffect(() => {
     if (!isSensorActive || isFrozen || useManualCompass) return;
     hasReceivedSensorEventRef.current = false;
     const stallTimer = window.setTimeout(() => {
       if (!hasReceivedSensorEventRef.current) {
         setUseManualCompass(true);
+        setShowCalibrationHint(true);
         setSensorPermissionError(
           isHi
-            ? 'लाइव सेंसर उपलब्ध नहीं है — स्वतः मैन्युअल डायल सक्रिय कर दिया गया है।'
-            : 'No live compass hardware detected — auto-switched smoothly to Manual Dial.'
+            ? 'लाइव कंपास सेंसर नहीं मिला — मैन्युअल डायल सक्रिय है। सटीक दिशा के लिए सैटेलाइट रूफटॉप मोड या नीचे -1°/+1° का उपयोग करें।'
+            : 'Live compass sensor unavailable on this device — switched smoothly to Manual Dial. Use Satellite Rooftop or -1°/+1° fine-tune below.'
         );
       }
     }, 3500);
     return () => window.clearTimeout(stallTimer);
   }, [isSensorActive, isFrozen, useManualCompass, isHi]);
 
-  // Start Live Motion / Compass Sensor
-  const initCompassSensor = async () => {
+  // Start / Calibrate Live Motion & Compass Sensor (Explicit iOS 13+ Permission + Figure-8 Calibration Hint)
+  const initCompassSensor = async (openCalibrationPrompt = false) => {
     setSensorPermissionError(null);
-    if (typeof (DeviceOrientationEvent as any)?.requestPermission === 'function') {
+    if (openCalibrationPrompt) {
+      setShowCalibrationHint(true);
+    }
+
+    const DeviceOrientationCtor =
+      typeof window !== 'undefined'
+        ? (window.DeviceOrientationEvent as unknown as {
+            requestPermission?: () => Promise<'granted' | 'denied'>;
+          })
+        : undefined;
+
+    if (typeof DeviceOrientationCtor?.requestPermission === 'function') {
       try {
-        const response = await (DeviceOrientationEvent as any).requestPermission();
+        const response = await DeviceOrientationCtor.requestPermission();
         if (response !== 'granted') {
           setSensorPermissionError(
             isHi
-              ? 'सेंसर अनुमति अस्वीकृत हुई। आप क्विक फेसिंग या मैन्युअल डायल का उपयोग कर सकते हैं।'
-              : 'Motion sensor access denied. Use Quick-Select Facing or Manual Dial.'
+              ? 'iOS मोशन सेंसर अनुमति अस्वीकृत हुई। कृपया Safari सेटिंग्स से अनुमति दें अथवा सैटेलाइट रूफटॉप / मैन्युअल डायल चुनें।'
+              : 'iOS motion sensor access denied. Allow Motion & Orientation Access or use Satellite Rooftop / Manual Dial.'
           );
+          setShowCalibrationHint(true);
           setUseManualCompass(true);
           return;
         }
       } catch {
         setSensorPermissionError(
           isHi
-            ? 'डिवाइस सेंसर समर्थित नहीं है। क्विक फेसिंग या मैन्युअल डायल का उपयोग करें।'
-            : 'Motion sensors not supported on this browser. Use Quick-Select or Manual Dial.'
+            ? 'इस ब्राउज़र पर लाइव सेंसर समर्थित नहीं है। सैटेलाइट रूफटॉप या मैन्युअल डायल का उपयोग करें।'
+            : 'Motion sensors require an explicit tap on HTTPS mobile Safari/Chrome. Use Satellite Rooftop or Manual Dial.'
         );
+        setShowCalibrationHint(true);
         setUseManualCompass(true);
         return;
       }
     }
+
+    circularFilterRef.current = createCircularFilterState();
+    setUseManualCompass(false);
+    setIsFrozen(false);
     setIsSensorActive(true);
   };
 
@@ -472,20 +514,31 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
     isCapturingLockRef.current = isCapturingLock;
   }, [isCapturingLock]);
 
-  // True Magnetic Heading + Screen Orientation Compensation + Circular Vector (alpha = 0.03) + 1100ms Throttle + 4° Dead-Band
+  // True North Orientation Engine:
+  // 1. Prioritize `deviceorientationabsolute` (Android Chrome True North: `(360 - alpha + screenAngle) % 360`)
+  // 2. Fallback to `deviceorientation` with `webkitCompassHeading` (iOS Safari) + screen orientation compensation
+  // 3. 500ms oil-damped circular vector low-pass smoothing (`atan2(sin, cos)`) — zero 0°/360° wrap jump
   useEffect(() => {
     if (!isSensorActive || isFrozen) return;
 
-    hasSeededFilterRef.current = false;
+    circularFilterRef.current = createCircularFilterState();
     hasAbsoluteSensorRef.current = false;
     setIsRelativeSensorOnly(false);
+    setIosCompassAccuracy(null);
 
     let relativeWarnTimer: number | undefined;
 
-    const processHeadingSample = (rawDeg: number, isAbsoluteSource: boolean) => {
+    const processHeadingSample = (
+      trueBearingDeg: number,
+      source: 'absolute' | 'webkit' | 'relative',
+      iosAccuracy?: number
+    ) => {
       hasReceivedSensorEventRef.current = true;
-      if (isAbsoluteSource) {
+      latestRawSensorRef.current = trueBearingDeg;
+
+      if (source === 'absolute' || source === 'webkit') {
         hasAbsoluteSensorRef.current = true;
+        setSensorSource(source);
         setIsRelativeSensorOnly(false);
         if (relativeWarnTimer !== undefined) {
           window.clearTimeout(relativeWarnTimer);
@@ -494,74 +547,83 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
       } else if (!hasAbsoluteSensorRef.current && relativeWarnTimer === undefined) {
         relativeWarnTimer = window.setTimeout(() => {
           if (!hasAbsoluteSensorRef.current && hasReceivedSensorEventRef.current) {
+            setSensorSource('relative');
             setIsRelativeSensorOnly(true);
+            setShowCalibrationHint(true);
           }
         }, 1500);
       }
 
-      const screenAngle =
-        typeof window !== 'undefined'
-          ? (window.screen?.orientation?.angle ?? (window as any).orientation ?? 0)
-          : 0;
-      const compensatedDeg = (((rawDeg + screenAngle) % 360) + 360) % 360;
-      const normRad = compensatedDeg * (Math.PI / 180);
-      const rawSin = Math.sin(normRad);
-      const rawCos = Math.cos(normRad);
+      if (typeof iosAccuracy === 'number' && Number.isFinite(iosAccuracy)) {
+        setIosCompassAccuracy(iosAccuracy);
+        if (iosAccuracy < 0 || iosAccuracy > 25) {
+          setShowCalibrationHint(true);
+        }
+      }
 
-      if (!hasSeededFilterRef.current) {
-        // Seed circular filter on first sample to avoid 0-deg origin lag and 180-deg cancellation
-        sinSmoothRef.current = rawSin;
-        cosSmoothRef.current = rawCos;
-        hasSeededFilterRef.current = true;
-        const initDeg = Math.round(compensatedDeg) % 360;
+      const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      const wasSeeded = circularFilterRef.current.seeded;
+      const smoothed = stepCircularLowPass(circularFilterRef.current, trueBearingDeg, nowMs, 500);
+      latestSmoothedRef.current = smoothed;
+
+      if (!wasSeeded) {
+        const initDeg = Math.round(smoothed) % 360;
         displayedHeadingRef.current = initDeg;
         setLiveHeading(initDeg);
-      } else {
-        // Heavy oil-damped circular vector low-pass filter (damping = 0.03)
-        const alpha = 0.03;
-        sinSmoothRef.current = sinSmoothRef.current * (1 - alpha) + rawSin * alpha;
-        cosSmoothRef.current = cosSmoothRef.current * (1 - alpha) + rawCos * alpha;
       }
 
       if (isCapturingLockRef.current) {
-        captureSamplesRef.current.push({ sin: rawSin, cos: rawCos });
+        captureSamplesDegRef.current.push(trueBearingDeg);
       }
     };
 
     const handleAbsoluteOrientation = (e: DeviceOrientationEvent) => {
       if (e.alpha !== null && !Number.isNaN(e.alpha)) {
-        processHeadingSample((360 - e.alpha) % 360, true);
+        const screenAngle = getScreenOrientationAngle();
+        const bearing = computeTrueNorthFromAlpha(e.alpha, screenAngle);
+        processHeadingSample(bearing, 'absolute');
       }
     };
 
     const handleOrientation = (e: DeviceOrientationEvent) => {
-      if ((e as any).webkitCompassHeading !== undefined && (e as any).webkitCompassHeading !== null) {
-        processHeadingSample((e as any).webkitCompassHeading, true);
-      } else if ((e as any).absolute === true && e.alpha !== null && !Number.isNaN(e.alpha)) {
-        processHeadingSample((360 - e.alpha) % 360, true);
+      const webkitHeading = (e as unknown as { webkitCompassHeading?: number }).webkitCompassHeading;
+      const webkitAccuracy = (e as unknown as { webkitCompassAccuracy?: number }).webkitCompassAccuracy;
+      const screenAngle = getScreenOrientationAngle();
+
+      if (typeof webkitHeading === 'number' && !Number.isNaN(webkitHeading)) {
+        const bearing = computeTrueNorthFromWebkitHeading(webkitHeading, screenAngle);
+        processHeadingSample(bearing, 'webkit', webkitAccuracy);
+      } else if (
+        !hasAbsoluteSensorRef.current &&
+        (e as unknown as { absolute?: boolean }).absolute === true &&
+        e.alpha !== null &&
+        !Number.isNaN(e.alpha)
+      ) {
+        const bearing = computeTrueNorthFromAlpha(e.alpha, screenAngle);
+        processHeadingSample(bearing, 'absolute');
       } else if (!hasAbsoluteSensorRef.current && e.alpha !== null && !Number.isNaN(e.alpha)) {
-        processHeadingSample((360 - e.alpha) % 360, false);
+        const bearing = computeTrueNorthFromAlpha(e.alpha, screenAngle);
+        processHeadingSample(bearing, 'relative');
       }
     };
 
-    window.addEventListener('deviceorientationabsolute' as any, handleAbsoluteOrientation, true);
+    window.addEventListener('deviceorientationabsolute' as keyof WindowEventMap, handleAbsoluteOrientation as EventListener, true);
     window.addEventListener('deviceorientation', handleOrientation, true);
 
-    // 1100ms (1.1s) slow display throttle + 4° dead-band threshold (zero wobble)
+    // Smooth 80ms UI sync driven by the 500ms oil-damped circular low-pass filter
     const uiInterval = window.setInterval(() => {
-      if (!hasSeededFilterRef.current) return;
-      const angleRad = Math.atan2(sinSmoothRef.current, cosSmoothRef.current);
-      const nextDeg = ((Math.round((angleRad * 180) / Math.PI) % 360) + 360) % 360;
-      const diff = ((nextDeg - displayedHeadingRef.current + 540) % 360) - 180;
-
-      if (Math.abs(diff) >= 4) {
-        displayedHeadingRef.current = nextDeg;
-        setLiveHeading(nextDeg);
+      if (!circularFilterRef.current.seeded) return;
+      const smoothed = latestSmoothedRef.current;
+      const diff = Math.abs(shortestAngleDelta(displayedHeadingRef.current, smoothed));
+      if (diff >= 0.5) {
+        const rounded = Math.round(normalizeAngle(smoothed)) % 360;
+        displayedHeadingRef.current = smoothed;
+        setLiveHeading(rounded);
       }
-    }, 1100);
+    }, 80);
 
     return () => {
-      window.removeEventListener('deviceorientationabsolute' as any, handleAbsoluteOrientation, true);
+      window.removeEventListener('deviceorientationabsolute' as keyof WindowEventMap, handleAbsoluteOrientation as EventListener, true);
       window.removeEventListener('deviceorientation', handleOrientation, true);
       window.clearInterval(uiInterval);
       if (relativeWarnTimer !== undefined) {
@@ -576,9 +638,19 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
     ? manualHeading
     : liveHeading;
 
-  const activeHeading = (((rawActiveHeading + calibrationOffset) % 360) + 360) % 360;
+  const activeHeading = isFrozen
+    ? normalizeAngle(frozenHeading)
+    : lockMode === 'quick' || useManualCompass
+    ? normalizeAngle(manualHeading)
+    : normalizeAngle(rawActiveHeading + calibrationOffset);
+
+  // Continuous unwrapped angle so CSS compass dial NEVER spins 358° backward across 0°/360°
+  useEffect(() => {
+    setVisualDialDeg((prev) => advanceUnwrappedAngle(prev, activeHeading));
+  }, [activeHeading]);
 
   const currentDir = get16Direction(activeHeading);
+  const currentPada = get32EntrancePada(activeHeading);
 
   const scrollToChecker = () => {
     checkerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -620,10 +692,38 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
     setTimeout(scrollToChecker, 60);
   };
 
+  // Fine-tune nudge (-1° / +1°) — works seamlessly whether Locked, Manual, or Live Sensor
+  const handleNudgeHeading = (deltaDeg: number) => {
+    if (isFrozen) {
+      setFrozenHeading((prev) => Math.round(normalizeAngle(prev + deltaDeg)));
+      return;
+    }
+    if (lockMode === 'quick' || useManualCompass || !isSensorActive) {
+      setManualHeading((prev) => Math.round(normalizeAngle(prev + deltaDeg)));
+      return;
+    }
+    setCalibrationOffset((prev) => Math.round(shortestAngleDelta(0, prev + deltaDeg)));
+  };
+
+  // Sync Indoor Mobile Compass heading with Satellite Rooftop True North Bearing
+  const handleSyncFromSatellite = (payload: SatelliteTrueNorthSyncPayload) => {
+    setSatelliteSyncInfo(payload);
+    setManualHeading(Math.round(normalizeAngle(payload.trueNorthBearing)));
+    if (isSensorActive && !useManualCompass && latestRawSensorRef.current !== null) {
+      const exactOffset = Math.round(
+        shortestAngleDelta(latestRawSensorRef.current, payload.trueNorthBearing)
+      );
+      setCalibrationOffset(exactOffset);
+    } else {
+      setCalibrationOffset(payload.magneticOffsetDeg);
+    }
+  };
+
   const handleLockCenterAndProceed = (deg?: number) => {
-    const finalDeg = deg !== undefined ? deg : activeHeading;
+    const finalDeg = Math.round(normalizeAngle(deg !== undefined ? deg : activeHeading));
     setManualHeading(finalDeg);
     setFrozenHeading(finalDeg);
+    setIsFrozen(true);
     setCurrentStep('step2-walk');
     setTimeout(scrollToChecker, 60);
   };
@@ -637,22 +737,19 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
     }
 
     if (lockMode !== 'compass' || useManualCompass || !isSensorActive) {
-      setFrozenHeading(activeHeading);
+      setFrozenHeading(Math.round(normalizeAngle(activeHeading)));
       setIsFrozen(true);
       return;
     }
 
-    captureSamplesRef.current = [
-      {
-        sin: Math.sin((activeHeading * Math.PI) / 180),
-        cos: Math.cos((activeHeading * Math.PI) / 180)
-      }
+    captureSamplesDegRef.current = [
+      latestRawSensorRef.current !== null ? latestRawSensorRef.current : liveHeading
     ];
     setIsCapturingLock(true);
-    setCaptureProgress(10);
+    setCaptureProgress(15);
 
     const startTime = Date.now();
-    const duration = 2000;
+    const duration = 900;
     const progressTimer = window.setInterval(() => {
       const elapsed = Date.now() - startTime;
       const pct = Math.min(100, Math.round((elapsed / duration) * 100));
@@ -660,19 +757,15 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
 
       if (elapsed >= duration) {
         window.clearInterval(progressTimer);
-        const samples = captureSamplesRef.current;
-        let avgDeg = activeHeading;
-        if (samples.length > 0) {
-          const sumSin = samples.reduce((acc, s) => acc + s.sin, 0);
-          const sumCos = samples.reduce((acc, s) => acc + s.cos, 0);
-          avgDeg = ((Math.round((Math.atan2(sumSin, sumCos) * 180) / Math.PI) % 360) + 360) % 360;
-        }
-        setFrozenHeading(avgDeg);
+        const samples = captureSamplesDegRef.current;
+        const avgRawDeg = samples.length > 0 ? computeCircularMeanDegrees(samples) : liveHeading;
+        const finalLocked = Math.round(normalizeAngle(avgRawDeg + calibrationOffset)) % 360;
+        setFrozenHeading(finalLocked);
         setIsFrozen(true);
         setIsCapturingLock(false);
         setCaptureProgress(0);
       }
-    }, 100);
+    }, 80);
   };
 
   const handleTapItem = (id: TagItemId) => {
@@ -1159,8 +1252,8 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
 
             <p className="text-sm sm:text-base md:text-[17px] leading-relaxed text-[#3B2410] max-w-3xl mx-auto font-medium">
               {isHi
-                ? 'अपनी प्रॉपर्टी का प्रकार चुनें, 3 ज़ीरो-डिफ्लेक्शन सटीक तरीकों (क्विक फेसिंग, 1100ms ऑयल-डैम्प्ड कंपास या सैटेलाइट रूफटॉप व्यू) से ट्रू नॉर्थ सेट करें, और तुरंत पंचतत्व एवं 32-पद वास्तु संतुलन PDF रिपोर्ट प्राप्त करें।'
-                : 'Choose your property type, calibrate True North via 3 zero-deflection precision modes (Quick Facing, 1100ms Oil-Damped Compass, or Satellite Rooftop View), and generate an instant Panchtatva & 32-Pada Spatial Harmony PDF.'}
+                ? 'अपनी प्रॉपर्टी का प्रकार चुनें, 3 ज़ीरो-डिफ्लेक्शन सटीक तरीकों (500ms ऑयल-डैम्प्ड ट्रू नॉर्थ कंपास, सैटेलाइट रूफटॉप ऑटो-ब्रह्मस्थान, या क्विक फेसिंग) से ट्रू नॉर्थ सेट करें, और तुरंत पंचतत्व एवं 32-पद वास्तु संतुलन PDF रिपोर्ट प्राप्त करें।'
+                : 'Choose your property type, calibrate True North via 3 zero-deflection precision modes (500ms Oil-Damped True North Compass, Satellite Rooftop Auto-Brahmasthan, or Quick Facing), and generate an instant Panchtatva & 32-Pada Spatial Harmony PDF.'}
             </p>
 
             {/* Primary CTA + Secondary "View Sample Report" Button */}
@@ -1810,107 +1903,498 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
         )}
 
         {/* =================================================================
-            STEP 1: ONLY SLOW COMPASS (CLEAN & DISTRACTION-FREE)
+            STEP 1: 3-MODE TRUE NORTH LOCK (MOBILE COMPASS | SATELLITE ROOFTOP | QUICK FACING)
         ================================================================== */}
         {currentStep === 'step1-lock' && analysisMode === 'walk' && (
-          <SelfHealingBoundary moduleName={isHi ? 'धीमा वास्तु कंपास' : 'Slow Compass'} isHi={isHi}>
-          <div className="p-5 sm:p-8 rounded-3xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border border-[#DEC07C] dark:border-stone-800 shadow-xl space-y-6">
+          <SelfHealingBoundary moduleName={isHi ? 'ट्रू नॉर्थ कंपास एवं सैटेलाइट मॉड्यूल' : 'True North Compass & Satellite Module'} isHi={isHi}>
+          <div className="p-4 sm:p-7 rounded-3xl bg-[#FFFDF8] dark:bg-[#FAF0D7] border-2 border-[#DEC07C] shadow-xl space-y-5">
             <div className="text-center space-y-2">
-              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-100 dark:bg-[#F3E3C3] text-xs font-bold text-[#4A2E16] dark:text-[#4A2E16]">
-                <Compass className="w-3.5 h-3.5" />
-                <span>{isHi ? 'चरण 1: धीमा एवं स्थिर वास्तु कंपास' : 'Step 1: Ultra-Stable Slow Compass'}</span>
+              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#FAF0D7] border border-[#DEC07C] text-xs font-bold text-[#4A2E16]">
+                <Compass className="w-3.5 h-3.5 text-[#B88628]" />
+                <span>
+                  {isHi
+                    ? 'चरण 1: सटीक ट्रू नॉर्थ एवं ब्रह्मस्थान लॉक (3-मोड)'
+                    : 'Step 1: Precision True North & Brahmasthan Lock'}
+                </span>
               </div>
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#4A2E16] dark:text-[#4A2E16]">
-                {isHi ? 'दिशा देखने के लिए फोन को सीधा पकड़ें' : 'Hold Your Phone Upright to Read Direction'}
+              <h2 className="font-serif text-xl sm:text-3xl font-bold text-[#4A2E16]">
+                {lockMode === 'satellite'
+                  ? isHi
+                    ? 'छत के कोने टैप करें — ब्रह्मस्थान व ट्रू नॉर्थ सिंक करें'
+                    : 'Tap Rooftop Corners — Auto Brahmasthan & True North Sync'
+                  : lockMode === 'quick'
+                  ? isHi
+                    ? 'अपनी मुख्य दिशा चुनें और डिग्री समायोजित करें'
+                    : 'Select Primary Facing & Fine-Tune Exact Degree'
+                  : isHi
+                  ? 'मोबाइल को सपाट पकड़ें और ट्रू नॉर्थ लॉक करें'
+                  : 'Hold Phone Flat & Lock Exact True North Direction'}
               </h2>
             </div>
 
-            <div className="space-y-5 text-center">
-              <div className="flex flex-col items-center space-y-4">
-                {/* Fixed 12-o'clock Top Lubber-Line Needle + Smoothly Rotating 1.2s Dial */}
-                <div className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-full border-4 border-[#4A2E16] dark:border-amber-500/70 bg-[#FDFBF5] dark:bg-[#F3E6CE] flex items-center justify-center shadow-inner overflow-hidden">
-                  {/* Fixed Top 12-o'clock Golden Pointer */}
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none">
-                    <div className="w-0 h-0 border-l-[8px] border-r-[8px] border-t-[16px] border-l-transparent border-r-transparent border-t-[#DEC07C] drop-shadow" />
-                    <div className="w-0.5 h-5 bg-rose-600 rounded-full" />
-                  </div>
+            {/* 3-Mode Selector Tabs: Mobile Compass | Satellite Rooftop | Quick Facing */}
+            <div className="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-[#F3E3C3]/80 border border-[#DEC07C]">
+              <button
+                type="button"
+                onClick={() => setLockMode('compass')}
+                className={`min-h-[44px] py-2 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  lockMode === 'compass'
+                    ? 'bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] text-[#38210D] border border-[#B88628] shadow-sm'
+                    : 'text-[#4A2E16] hover:bg-[#FFFDF8]/70'
+                }`}
+              >
+                <Compass className="w-4 h-4 shrink-0" />
+                <span>{isHi ? 'मोबाइल कंपास' : 'Mobile Compass'}</span>
+              </button>
 
-                  {/* Smoothly Rotating 360° Background Compass Dial */}
-                  <div
-                    className="absolute inset-2.5 rounded-full border border-dashed border-[#4A2E16]/30 dark:border-amber-400/30 pointer-events-none"
-                    style={{
-                      transform: `rotate(-${activeHeading}deg)`,
-                      transition: 'transform 1.2s cubic-bezier(0.22, 1, 0.36, 1)'
-                    }}
-                  >
-                    <span className="absolute top-1 left-1/2 -translate-x-1/2 text-xs font-black text-rose-600 dark:text-[#4A2E16]">N</span>
-                    <span className="absolute top-5 right-6 text-[9px] font-bold text-stone-500">NE</span>
-                    <span className="absolute right-1.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#4A2E16] dark:text-[#3B2410]">E</span>
-                    <span className="absolute bottom-5 right-6 text-[9px] font-bold text-stone-500">SE</span>
-                    <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-xs font-bold text-[#4A2E16] dark:text-[#3B2410]">S</span>
-                    <span className="absolute bottom-5 left-6 text-[9px] font-bold text-stone-500">SW</span>
-                    <span className="absolute left-1.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#4A2E16] dark:text-[#3B2410]">W</span>
-                    <span className="absolute top-5 left-6 text-[9px] font-bold text-stone-500">NW</span>
-                  </div>
+              <button
+                type="button"
+                onClick={() => setLockMode('satellite')}
+                className={`min-h-[44px] py-2 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  lockMode === 'satellite'
+                    ? 'bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] text-[#38210D] border border-[#B88628] shadow-sm'
+                    : 'text-[#4A2E16] hover:bg-[#FFFDF8]/70'
+                }`}
+              >
+                <Satellite className="w-4 h-4 shrink-0" />
+                <span>{isHi ? 'सैटेलाइट रूफटॉप' : 'Satellite Rooftop'}</span>
+              </button>
 
-                  <div className="z-10 text-center bg-[#FDFBF5]/90 dark:bg-[#F3E6CE]/90 px-4 py-2 rounded-2xl">
-                    <div className="text-4xl font-black text-[#4A2E16] dark:text-[#4A2E16] tabular-nums">
-                      {Math.round(activeHeading)}°
-                    </div>
-                    <div className="text-xs font-bold text-stone-700 dark:text-[#3B2410] mt-0.5">
-                      {currentDir.code} • {isHi ? currentDir.nameHi : currentDir.nameEn}
-                    </div>
-                  </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setLockMode('quick');
+                  setIsFrozen(false);
+                }}
+                className={`min-h-[44px] py-2 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  lockMode === 'quick'
+                    ? 'bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] text-[#38210D] border border-[#B88628] shadow-sm'
+                    : 'text-[#4A2E16] hover:bg-[#FFFDF8]/70'
+                }`}
+              >
+                <Navigation className="w-4 h-4 shrink-0" />
+                <span>{isHi ? 'क्विक फेसिंग' : 'Quick Facing'}</span>
+              </button>
+            </div>
+
+            {/* Satellite True North Sync Active Banner */}
+            {satelliteSyncInfo && (
+              <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-400/80 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-950">
+                <div className="flex items-center gap-2 font-bold">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>
+                    {isHi
+                      ? `सैटेलाइट ट्रू नॉर्थ सिंक सक्रिय: ${Math.round(satelliteSyncInfo.trueNorthBearing)}°${
+                          calibrationOffset !== 0
+                            ? ` (इनडोर चुंबकीय सुधार ${calibrationOffset > 0 ? '+' : ''}${calibrationOffset}°)`
+                            : ''
+                        }`
+                      : `Synced to Satellite True North (${Math.round(satelliteSyncInfo.trueNorthBearing)}°)${
+                          calibrationOffset !== 0
+                            ? ` • Indoor Offset ${calibrationOffset > 0 ? '+' : ''}${calibrationOffset}°`
+                            : ''
+                        }`}
+                  </span>
                 </div>
-
-                {!isSensorActive && !useManualCompass && (
+                <div className="flex items-center gap-2">
+                  {lockMode === 'compass' && isSensorActive && !useManualCompass && latestRawSensorRef.current !== null && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (latestRawSensorRef.current === null) return;
+                        const exactOffset = Math.round(
+                          shortestAngleDelta(latestRawSensorRef.current, satelliteSyncInfo.trueNorthBearing)
+                        );
+                        setCalibrationOffset(exactOffset);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold hover:bg-emerald-500 cursor-pointer"
+                    >
+                      {isHi ? 'सुई अभी मिलाएं' : 'Align Live Needle Now'}
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={initCompassSensor}
-                    className="min-h-[44px] px-5 py-2 rounded-xl bg-amber-100 dark:bg-[#F3E3C3] text-[#4A2E16] dark:text-[#4A2E16] text-xs font-bold cursor-pointer border border-[#DEC07C]/50"
+                    onClick={() => {
+                      setSatelliteSyncInfo(null);
+                      setCalibrationOffset(0);
+                    }}
+                    className="text-[11px] font-bold underline text-emerald-800 hover:text-emerald-950 cursor-pointer"
                   >
-                    {isHi ? 'कंपास सेंसर चालू करें' : 'Enable Compass Sensor'}
+                    {isHi ? 'सिंक रीसेट' : 'Clear Sync'}
                   </button>
+                </div>
+              </div>
+            )}
+
+            {/* MODE 1: TRUE NORTH 500ms OIL-DAMPED MOBILE COMPASS */}
+            {lockMode === 'compass' && (
+              <div className="space-y-4 text-center">
+                {/* Explicit iOS Permission + Figure-8 Calibration Trigger Bar */}
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => initCompassSensor(true)}
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-gradient-to-r from-[#FAF0D7] to-[#F3E3C3] hover:from-[#F3E3C3] hover:to-[#EFE0C2] text-[#4A2E16] text-xs font-extrabold cursor-pointer border-2 border-[#B88628] shadow-xs inline-flex items-center gap-1.5"
+                  >
+                    <Compass className="w-4 h-4 text-[#B88628]" />
+                    <span>
+                      {isHi ? 'कंपास चालू / कैलिब्रेट करें' : 'Enable / Calibrate Compass'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setLockMode('satellite')}
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#FFFDF8] hover:bg-[#FAF0D7] text-[#4A2E16] text-xs font-bold cursor-pointer border border-[#DEC07C] inline-flex items-center gap-1.5"
+                  >
+                    <Satellite className="w-4 h-4 text-emerald-700" />
+                    <span>{isHi ? 'सैटेलाइट से ट्रू नॉर्थ सिंक करें' : 'Sync with Satellite Map'}</span>
+                  </button>
+                </div>
+
+                {/* Live Sensor Source & Accuracy Status Pill */}
+                <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-bold">
+                  <span
+                    className={`px-3 py-1 rounded-full border ${
+                      isFrozen
+                        ? 'bg-emerald-100 border-emerald-400 text-emerald-900'
+                        : sensorSource === 'absolute' || sensorSource === 'webkit'
+                        ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                        : useManualCompass
+                        ? 'bg-[#FAF0D7] border-[#DEC07C] text-[#4A2E16]'
+                        : 'bg-amber-50 border-amber-300 text-amber-900'
+                    }`}
+                  >
+                    {isFrozen
+                      ? isHi
+                        ? 'दिशा लॉक्ड (स्थिर)'
+                        : 'Direction Locked (Frozen)'
+                      : useManualCompass
+                      ? isHi
+                        ? 'मैन्युअल डायल सक्रिय'
+                        : 'Manual Dial Active'
+                      : sensorSource === 'absolute'
+                      ? isHi
+                        ? 'Android Absolute True North • 500ms स्मूद'
+                        : 'True North Absolute • 500ms Oil-Damped'
+                      : sensorSource === 'webkit'
+                      ? isHi
+                        ? `iOS Safari Compass${iosCompassAccuracy !== null && iosCompassAccuracy >= 0 ? ` (±${Math.round(iosCompassAccuracy)}°)` : ''}`
+                        : `iOS True Compass${iosCompassAccuracy !== null && iosCompassAccuracy >= 0 ? ` (±${Math.round(iosCompassAccuracy)}°)` : ''}`
+                      : sensorSource === 'relative'
+                      ? isHi
+                        ? 'रिलेटिव सेंसर — कैलिब्रेट या सैटेलाइट सिंक करें'
+                        : 'Relative Sensor — Calibrate or Sync Satellite'
+                      : isHi
+                      ? 'सेंसर चालू करने के लिए ऊपर टैप करें'
+                      : 'Tap Enable / Calibrate Compass above'}
+                  </span>
+                </div>
+
+                {/* Figure-8 Calibration Hint Panel (Auto-shown on low accuracy / relative / unavailable / manual request) */}
+                {(showCalibrationHint || isRelativeSensorOnly || (iosCompassAccuracy !== null && (iosCompassAccuracy < 0 || iosCompassAccuracy > 25))) && (
+                  <div className="max-w-lg mx-auto p-3.5 rounded-2xl bg-[#FAF0D7] border border-[#B88628] text-left flex items-start gap-3 shadow-xs">
+                    <div className="shrink-0 w-12 h-12 rounded-xl bg-[#FFFDF8] border border-[#DEC07C] flex items-center justify-center">
+                      <svg viewBox="0 0 48 28" className="w-10 h-6 text-[#B88628]" fill="none">
+                        <path
+                          d="M14 6C8.5 6 4 10 4 14C4 18 8.5 22 14 22C20 22 28 6 34 6C39.5 6 44 10 44 14C44 18 39.5 22 34 22C28 22 20 6 14 6Z"
+                          stroke="currentColor"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                        />
+                        <circle cx="14" cy="6" r="2.5" fill="#DC2626" />
+                      </svg>
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-extrabold text-[#4A2E16]">
+                          {isHi ? 'त्वरित फिगर-8 (∞) कंपास कैलिब्रेशन' : 'Quick Figure-8 (∞) Calibration Hint'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setShowCalibrationHint(false)}
+                          className="p-0.5 text-[#4A2E16]/70 hover:text-[#4A2E16] cursor-pointer"
+                          aria-label="Dismiss calibration hint"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <p className="text-[11px] leading-relaxed text-[#3B2410]">
+                        {isHi
+                          ? 'फ़ोन को हवा में 2–3 बार अंग्रेज़ी के "8" (∞) आकार में घुमाएं और लोहे के ग्रिल/स्पीकर/मैग्नेटिक कवर से 3 फीट दूर रखें। इनडोर स्टील के कारण विचलन हो तो सैटेलाइट रूफटॉप से ट्रू नॉर्थ सिंक करें।'
+                          : 'Wave your phone smoothly in a Figure-8 (∞) motion 2–3 times away from iron grilles, speakers, or magnetic cases. For indoor rebar interference, sync with Satellite Rooftop True North.'}
+                      </p>
+                      {sensorPermissionError && (
+                        <p className="text-[11px] font-bold text-rose-800 pt-0.5">{sensorPermissionError}</p>
+                      )}
+                    </div>
+                  </div>
                 )}
 
-                {isRelativeSensorOnly && !useManualCompass && (
-                  <p className="text-[11px] font-bold text-rose-800 bg-rose-50 border border-rose-300 px-3 py-2 rounded-xl max-w-md mx-auto">
-                    {isHi
-                      ? 'सावधानी: यह ब्राउज़र केवल रिलेटिव (Relative) मूवमेंट दे रहा है — चुंबकीय उत्तर नहीं। सटीक दिशा के लिए कृपया मैन्युअल डायल चुनें।'
-                      : 'Warning: Relative motion sensor only (not North-referenced). Please use the Manual Dial with a verified compass reference.'}
-                  </p>
-                )}
+                <div className="flex flex-col items-center space-y-4">
+                  {/* Fixed 12-o'clock Lubber-Line Pointer + Unwrapped 500ms Oil-Damped Compass Dial */}
+                  <div className="relative w-60 h-60 sm:w-64 sm:h-64 rounded-full border-4 border-[#4A2E16] bg-[#FDFBF5] flex items-center justify-center shadow-inner overflow-hidden">
+                    {/* Fixed Top 12-o'clock Pointer */}
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none">
+                      <div className="w-0 h-0 border-l-[8px] border-r-[8px] border-t-[16px] border-l-transparent border-r-transparent border-t-[#B88628] drop-shadow" />
+                      <div className="w-0.5 h-5 bg-rose-600 rounded-full" />
+                    </div>
 
-                {useManualCompass && (
-                  <div className="w-full max-w-xs space-y-1.5 pt-1">
+                    {/* Smooth Continuous Unwrapped 360° Background Dial (Zero 0°/360° Wrap Whip) */}
+                    <div
+                      className="absolute inset-2.5 rounded-full border border-dashed border-[#4A2E16]/35 pointer-events-none"
+                      style={{
+                        transform: `rotate(${-visualDialDeg}deg)`,
+                        transition: 'transform 140ms linear'
+                      }}
+                    >
+                      <span className="absolute top-1 left-1/2 -translate-x-1/2 text-xs font-black text-rose-600">N</span>
+                      <span className="absolute top-5 right-6 text-[9px] font-bold text-[#8B6F21]">NE</span>
+                      <span className="absolute right-1.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#4A2E16]">E</span>
+                      <span className="absolute bottom-5 right-6 text-[9px] font-bold text-[#8B6F21]">SE</span>
+                      <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-xs font-bold text-[#4A2E16]">S</span>
+                      <span className="absolute bottom-5 left-6 text-[9px] font-bold text-[#8B6F21]">SW</span>
+                      <span className="absolute left-1.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#4A2E16]">W</span>
+                      <span className="absolute top-5 left-6 text-[9px] font-bold text-[#8B6F21]">NW</span>
+                    </div>
+
+                    <div className="z-10 text-center bg-[#FDFBF5]/95 px-4 py-2 rounded-2xl border border-[#DEC07C]/70 shadow-xs">
+                      <div className="text-4xl font-black text-[#4A2E16] tabular-nums leading-none">
+                        {Math.round(activeHeading)}°
+                      </div>
+                      <div className="text-xs font-bold text-[#3B2410] mt-1">
+                        {currentDir.code} • {isHi ? currentDir.nameHi : currentDir.nameEn}
+                      </div>
+                      <div className="text-[10px] font-bold text-[#8B6F21] mt-0.5">
+                        {isHi ? 'पद:' : 'Pada:'} {currentPada.code} ({isHi ? currentPada.devtaNameHi : currentPada.devtaName})
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Manual Fine-Tune Stepper (-1° / +1°) + Prominent Lock Direction Button */}
+                  <div className="flex flex-wrap items-center justify-center gap-2.5 w-full max-w-md">
+                    <button
+                      type="button"
+                      onClick={() => handleNudgeHeading(-1)}
+                      className="min-h-[46px] px-4 py-2 rounded-xl bg-[#FAF0D7] hover:bg-[#F3E3C3] border-2 border-[#DEC07C] text-[#4A2E16] font-black text-sm flex items-center gap-1 cursor-pointer active:scale-95"
+                      aria-label="Fine-tune compass minus 1 degree"
+                    >
+                      <Minus className="w-4 h-4" />
+                      <span>1°</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleToggleLockDirection}
+                      disabled={isCapturingLock}
+                      className={`flex-1 min-w-[165px] min-h-[46px] px-5 py-2.5 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md border-2 ${
+                        isFrozen
+                          ? 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-700'
+                          : 'bg-[#4A2E16] hover:bg-[#3B2410] text-[#FAF0D7] border-[#B88628]'
+                      }`}
+                    >
+                      {isFrozen ? (
+                        <>
+                          <Unlock className="w-4 h-4" />
+                          <span>{isHi ? 'लॉक खोलें (Unlock)' : 'Unlock Direction'}</span>
+                        </>
+                      ) : isCapturingLock ? (
+                        <>
+                          <RefreshCw className="w-4 h-4 animate-spin" />
+                          <span>{isHi ? `स्थिर हो रहा है... ${captureProgress}%` : `Locking... ${captureProgress}%`}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Lock className="w-4 h-4 text-[#E5B95C]" />
+                          <span>{isHi ? 'दिशा लॉक करें' : 'Lock Direction'}</span>
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleNudgeHeading(1)}
+                      className="min-h-[46px] px-4 py-2 rounded-xl bg-[#FAF0D7] hover:bg-[#F3E3C3] border-2 border-[#DEC07C] text-[#4A2E16] font-black text-sm flex items-center gap-1 cursor-pointer active:scale-95"
+                      aria-label="Fine-tune compass plus 1 degree"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>1°</span>
+                    </button>
+                  </div>
+
+                  {/* Manual Dial Toggle & Fine Slider */}
+                  <div className="w-full max-w-md p-3 rounded-2xl bg-[#FDFBF5] border border-[#DEC07C] space-y-2">
+                    <div className="flex items-center justify-between text-xs font-bold text-[#4A2E16]">
+                      <span>{isHi ? 'मैन्युअल डिग्री डायल (0°–359°)' : 'Manual Degree Dial (0°–359°)'}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (useManualCompass) {
+                            initCompassSensor(false);
+                          } else {
+                            setManualHeading(Math.round(activeHeading));
+                            setUseManualCompass(true);
+                          }
+                        }}
+                        className="text-[11px] font-extrabold underline text-[#B88628] cursor-pointer"
+                      >
+                        {useManualCompass
+                          ? isHi
+                            ? 'लाइव सेंसर पर लौटें'
+                            : 'Switch to Live Sensor'
+                          : isHi
+                          ? 'मैन्युअल मोड चुनें'
+                          : 'Use Manual Dial'}
+                      </button>
+                    </div>
                     <input
                       type="range"
                       min="0"
                       max="359"
-                      value={manualHeading}
-                      onChange={(e) => setManualHeading(Number(e.target.value))}
+                      value={Math.round(activeHeading)}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        setUseManualCompass(true);
+                        setManualHeading(val);
+                        if (isFrozen) setFrozenHeading(val);
+                      }}
                       aria-label={isHi ? 'कंपास दिशा घुमाएं' : 'Rotate Compass Dial'}
-                      className="w-full accent-[#4A2E16] dark:accent-amber-500 cursor-pointer"
+                      className="w-full accent-[#B88628] cursor-pointer"
                     />
                   </div>
-                )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleLockCenterAndProceed(activeHeading)}
+                  className="w-full sm:w-auto min-h-[50px] px-8 py-3.5 rounded-2xl bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] border border-[#B88628] text-[#38210D] font-extrabold text-base shadow-lg hover:shadow-xl cursor-pointer inline-flex items-center justify-center gap-2"
+                >
+                  <CheckCircle2 className="w-5 h-5 text-[#4A2E16]" />
+                  <span>
+                    {isHi
+                      ? `दिशा कन्फर्म करें (${Math.round(activeHeading)}°) और ज़ोन चुनें`
+                      : `Confirm Direction (${Math.round(activeHeading)}°) & Start Walk`}
+                  </span>
+                </button>
               </div>
+            )}
 
-              <button
-                type="button"
-                onClick={() => handleLockCenterAndProceed(activeHeading)}
-                className="w-full sm:w-auto min-h-[50px] px-8 py-4 rounded-2xl bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] border border-[#B88628] text-[#38210D] font-bold text-base shadow-lg cursor-pointer inline-flex items-center justify-center gap-2"
+            {/* MODE 2: SATELLITE ROOFTOP & AUTOMATIC BRAHMASTHAN CENTROID */}
+            {lockMode === 'satellite' && (
+              <SelfHealingBoundary
+                moduleName={isHi ? 'सैटेलाइट रूफटॉप मैप' : 'Satellite Rooftop Map'}
+                isHi={isHi}
+                onAutoReset={() => setLockMode('compass')}
               >
-                <Lock className="w-5 h-5 text-[#4A2E16]" />
-                <span>{isHi ? 'केंद्र लॉक करें और ज़ोन चुनें' : 'Lock Center & Start Walk'}</span>
-              </button>
+                <Suspense
+                  fallback={
+                    <div className="py-16 flex flex-col items-center justify-center gap-2 text-xs font-bold text-[#4A2E16]">
+                      <div className="w-8 h-8 rounded-full border-2 border-[#B88628] border-t-transparent animate-spin" />
+                      <span>{isHi ? 'सैटेलाइट मैप लोड हो रहा है...' : 'Loading Satellite Rooftop Map...'}</span>
+                    </div>
+                  }
+                >
+                  <SatelliteCompassOverlay
+                    currentLang={currentLang}
+                    initialAngle={Math.round(activeHeading)}
+                    liveRawCompassHeading={latestRawSensorRef.current}
+                    isLiveCompassActive={isSensorActive && !useManualCompass}
+                    onSyncTrueNorth={handleSyncFromSatellite}
+                    onLockTrueNorth={(deg, payload) => {
+                      if (payload) {
+                        handleSyncFromSatellite(payload);
+                      }
+                      handleLockCenterAndProceed(deg);
+                    }}
+                  />
+                </Suspense>
+              </SelfHealingBoundary>
+            )}
 
-              <p className="text-[11px] leading-relaxed text-[#3B2410]/85 max-w-xl mx-auto p-2.5 rounded-xl bg-[#FAF0D7]/70 border border-[#DEC07C]">
-                {isHi
-                  ? 'सटीकता नोट: स्मार्टफोन मैग्नेटोमीटर (1100ms ऑयल-डैम्प्ड रीडिंग) चुंबकीय उत्तर दिखाता है और यह सर्वे-ग्रेड उपकरण नहीं है। लोहे/चुंबक से दूर रहें अथवा स्वतंत्र रूप से सत्यापित भौगोलिक उत्तर (Geographic True North) के लिए सैटेलाइट रूफटॉप व्यू या मैन्युअल डिग्री का उपयोग करें।'
-                  : 'Accuracy Notice: Smartphone magnetometers (1100ms oil-damped polling) measure local magnetic heading, not survey-grade Geographic True North. Keep clear of metal/magnets, or use Satellite Rooftop / Manual Degrees for independently verified True North.'}
-              </p>
-            </div>
+            {/* MODE 3: QUICK 8-DIRECTION FACING + EXACT DEGREE FINE-TUNE */}
+            {lockMode === 'quick' && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {QUICK_FACING_OPTIONS.map((opt) => {
+                    const isSelected = Math.abs(shortestAngleDelta(manualHeading, opt.deg)) <= 11;
+                    return (
+                      <button
+                        key={opt.deg}
+                        type="button"
+                        onClick={() => setManualHeading(opt.deg)}
+                        className={`min-h-[54px] p-3 rounded-2xl border-2 text-center transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] border-[#B88628] text-[#38210D] shadow-md font-extrabold'
+                            : 'bg-[#FDFBF5] border-[#DEC07C] text-[#4A2E16] hover:bg-[#FAF0D7] font-bold'
+                        }`}
+                      >
+                        <div className="text-sm">{isHi ? opt.labelHi : opt.labelEn}</div>
+                        <div className="text-[11px] font-mono opacity-80">{opt.deg}°</div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="p-4 rounded-2xl bg-[#FDFBF5] border border-[#DEC07C] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-xs font-bold text-[#4A2E16]">
+                      {currentDir.code} • {isHi ? currentDir.nameHi : currentDir.nameEn} •{' '}
+                      {isHi ? 'पद:' : 'Pada:'} {currentPada.code}
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleNudgeHeading(-1)}
+                        className="w-9 h-9 rounded-xl bg-[#FAF0D7] border border-[#DEC07C] text-[#4A2E16] font-black flex items-center justify-center cursor-pointer"
+                        aria-label="Minus 1 degree"
+                      >
+                        <Minus className="w-4 h-4" />
+                      </button>
+                      <span className="min-w-[60px] text-center font-mono text-base font-black text-[#4A2E16]">
+                        {Math.round(manualHeading)}°
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleNudgeHeading(1)}
+                        className="w-9 h-9 rounded-xl bg-[#FAF0D7] border border-[#DEC07C] text-[#4A2E16] font-black flex items-center justify-center cursor-pointer"
+                        aria-label="Plus 1 degree"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="359"
+                    value={Math.round(manualHeading)}
+                    onChange={(e) => setManualHeading(Number(e.target.value))}
+                    className="w-full accent-[#B88628] cursor-pointer"
+                  />
+                </div>
+
+                <div className="text-center">
+                  <button
+                    type="button"
+                    onClick={() => handleLockCenterAndProceed(manualHeading)}
+                    className="w-full sm:w-auto min-h-[50px] px-8 py-3.5 rounded-2xl bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] border border-[#B88628] text-[#38210D] font-extrabold text-base shadow-lg cursor-pointer inline-flex items-center justify-center gap-2"
+                  >
+                    <Lock className="w-5 h-5 text-[#4A2E16]" />
+                    <span>
+                      {isHi
+                        ? `दिशा लॉक करें (${Math.round(manualHeading)}°) और आगे बढ़ें`
+                        : `Lock Direction (${Math.round(manualHeading)}°) & Start Walk`}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <p className="text-[11px] leading-relaxed text-[#3B2410]/85 max-w-2xl mx-auto p-2.5 rounded-xl bg-[#FAF0D7]/70 border border-[#DEC07C] text-center">
+              {isHi
+                ? 'सटीकता नोट: हमारा 500ms ऑयल-डैम्प्ड सर्कुलर कंपास Android Absolute True North और iOS webkitCompassHeading को स्क्रीन रोटेशन के साथ समायोजित करता है। लोहे/सरिया के प्रभाव को पूरी तरह हटाने के लिए सैटेलाइट रूफटॉप पर छत के कोने टैप करके ब्रह्मस्थान और ट्रू नॉर्थ सिंक करें।'
+                : 'Accuracy Notice: Our 500ms oil-damped circular compass prioritizes Android True North (`deviceorientationabsolute`) and iOS `webkitCompassHeading` with screen-angle compensation. To eliminate indoor rebar/electrical deflection, tap your rooftop corners in Satellite Rooftop mode to auto-compute the Brahmasthan and sync True North.'}
+            </p>
           </div>
           </SelfHealingBoundary>
         )}
@@ -1920,69 +2404,96 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
         ================================================================== */}
         {currentStep === 'step2-walk' && analysisMode === 'walk' && (
           <div className="space-y-5">
-            {/* Sticky Ultra-Stable Compass Bar */}
-            <div className="sticky top-20 z-30 p-4 rounded-2xl bg-gradient-to-r from-[#FAF0D7] via-[#F3E3C3] to-[#EFE0C2] text-[#4A2E16] shadow-xl border border-[#DEC07C]/40 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            {/* Sticky Ultra-Stable True North Compass Bar */}
+            <div className="sticky top-16 sm:top-20 z-30 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-[#FAF0D7] via-[#F3E3C3] to-[#EFE0C2] text-[#4A2E16] shadow-xl border-2 border-[#DEC07C] space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex items-center space-x-3">
-                  {/* Fixed Top Pointer + Slow Rotating Mini Dial */}
-                  <div className="relative w-12 h-12 rounded-full border-2 border-[#DEC07C] bg-[#FAF0D7] flex items-center justify-center shrink-0 overflow-hidden">
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 z-10 w-0 h-0 border-l-[4px] border-r-[4px] border-t-[7px] border-l-transparent border-r-transparent border-t-amber-300" />
+                  {/* Fixed Top Pointer + Unwrapped 500ms Oil-Damped Mini Dial */}
+                  <div className="relative w-12 h-12 rounded-full border-2 border-[#B88628] bg-[#FFFDF8] flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 z-10 w-0 h-0 border-l-[4px] border-r-[4px] border-t-[7px] border-l-transparent border-r-transparent border-t-[#B88628]" />
                     <div
-                      className="absolute inset-1 rounded-full border border-dashed border-white/30 flex items-start justify-center"
+                      className="absolute inset-1 rounded-full border border-dashed border-[#4A2E16]/30 flex items-start justify-center"
                       style={{
-                        transform: `rotate(-${activeHeading}deg)`,
-                        transition: 'transform 1.2s cubic-bezier(0.22, 1, 0.36, 1)'
+                        transform: `rotate(${-visualDialDeg}deg)`,
+                        transition: 'transform 140ms linear'
                       }}
                     >
-                      <span className="text-[8px] font-black text-rose-400 leading-none">N</span>
+                      <span className="text-[8px] font-black text-rose-600 leading-none">N</span>
                     </div>
                   </div>
                   <div>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span className="text-2xl font-black text-[#4A2E16] tabular-nums">{Math.round(activeHeading)}°</span>
-                      <span className="px-2 py-0.5 rounded-full bg-white/15 text-xs font-bold">{currentDir.code}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-[#FFFDF8] border border-[#DEC07C] text-xs font-extrabold text-[#4A2E16]">{currentDir.code}</span>
                       {isFrozen && (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black uppercase">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black uppercase">
                           {isHi ? 'लॉक्ड' : 'LOCKED'}
                         </span>
                       )}
+                      {satelliteSyncInfo && (
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-400 text-emerald-900 text-[10px] font-extrabold">
+                          {isHi ? 'ट्रू नॉर्थ सिंक' : 'True North Sync'}
+                        </span>
+                      )}
                     </div>
-                    <div className="text-xs text-[#3B2410] font-medium">
-                      {isHi ? currentDir.nameHi : currentDir.nameEn}
+                    <div className="text-xs text-[#3B2410] font-semibold">
+                      {isHi ? currentDir.nameHi : currentDir.nameEn} • {currentPada.code} ({isHi ? currentPada.devtaNameHi : currentPada.devtaName})
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                {/* Compact -1° / +1° Fine-Tune + Mode Switch + Lock Direction */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleNudgeHeading(-1)}
+                    className="w-9 h-9 rounded-xl bg-[#FFFDF8] hover:bg-[#FAF0D7] border border-[#DEC07C] text-[#4A2E16] font-black flex items-center justify-center cursor-pointer"
+                    aria-label="Fine-tune minus 1 degree"
+                    title="-1°"
+                  >
+                    <Minus className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleNudgeHeading(1)}
+                    className="w-9 h-9 rounded-xl bg-[#FFFDF8] hover:bg-[#FAF0D7] border border-[#DEC07C] text-[#4A2E16] font-black flex items-center justify-center cursor-pointer"
+                    aria-label="Fine-tune plus 1 degree"
+                    title="+1°"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+
                   <button
                     type="button"
                     onClick={() => setCurrentStep('step1-lock')}
-                    className="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer"
+                    className="px-3 py-2 rounded-xl bg-[#FFFDF8] hover:bg-[#FAF0D7] border border-[#DEC07C] text-[#4A2E16] text-xs font-bold cursor-pointer"
                   >
-                    {isHi ? 'मोड बदलें' : 'Change Mode'}
+                    {isHi ? 'सैटेलाइट / कैलिब्रेट' : 'Satellite / Calibrate'}
                   </button>
 
                   <button
                     type="button"
                     onClick={handleToggleLockDirection}
                     disabled={isCapturingLock}
-                    className={`px-4 py-2 rounded-xl font-bold text-xs flex items-center space-x-1.5 transition-all cursor-pointer shadow-md ${
-                      isFrozen ? 'bg-emerald-400 text-slate-950' : 'bg-amber-400 text-slate-950'
+                    className={`px-3.5 py-2 rounded-xl font-extrabold text-xs flex items-center space-x-1.5 transition-all cursor-pointer shadow-md border ${
+                      isFrozen
+                        ? 'bg-emerald-600 text-white border-emerald-700'
+                        : 'bg-gradient-to-r from-[#E5B95C] to-[#D4A23E] text-[#38210D] border-[#B88628]'
                     }`}
                   >
                     {isFrozen ? (
                       <>
-                        <Unlock className="w-4 h-4" />
+                        <Unlock className="w-3.5 h-3.5" />
                         <span>{isHi ? 'अनलॉक / अगला' : 'Unlock / Next'}</span>
                       </>
                     ) : isCapturingLock ? (
                       <>
-                        <RefreshCw className="w-4 h-4 animate-spin" />
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                         <span>{captureProgress}%</span>
                       </>
                     ) : (
                       <>
-                        <Lock className="w-4 h-4" />
+                        <Lock className="w-3.5 h-3.5" />
                         <span>{isHi ? 'दिशा लॉक करें' : 'Lock Direction'}</span>
                       </>
                     )}
@@ -1991,18 +2502,19 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
               </div>
 
               {/* Quick Direction Dial inside sticky bar */}
-              <div className="flex items-center gap-3 pt-1.5 border-t border-white/15 text-xs">
+              <div className="flex items-center gap-3 pt-1.5 border-t border-[#DEC07C]/60 text-xs">
                 <button
                   type="button"
                   onClick={() => {
-                    if (lockMode !== 'compass') {
+                    if (lockMode !== 'compass' || useManualCompass) {
                       setLockMode('compass');
-                      initCompassSensor();
+                      initCompassSensor(false);
                     } else {
-                      setUseManualCompass(!useManualCompass);
+                      setManualHeading(Math.round(activeHeading));
+                      setUseManualCompass(true);
                     }
                   }}
-                  className="text-[#4A2E16] hover:text-white underline font-semibold shrink-0 cursor-pointer"
+                  className="text-[#4A2E16] hover:text-[#B88628] underline font-bold shrink-0 cursor-pointer"
                 >
                   {lockMode === 'compass' && !useManualCompass
                     ? isHi
@@ -2010,7 +2522,7 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                       : 'Manual Dial'
                     : isHi
                     ? 'लाइव सेंसर'
-                    : 'Auto Sensor'}
+                    : 'Live Sensor'}
                 </button>
                 <input
                   type="range"
@@ -2018,11 +2530,12 @@ export const SimplifiedVastuChecker: React.FC<SimplifiedVastuCheckerProps> = ({
                   max="359"
                   value={Math.round(activeHeading)}
                   onChange={(e) => {
+                    const val = Number(e.target.value);
                     setUseManualCompass(true);
-                    setManualHeading(Number(e.target.value));
-                    if (isFrozen) setIsFrozen(false);
+                    setManualHeading(val);
+                    if (isFrozen) setFrozenHeading(val);
                   }}
-                  className="w-full accent-amber-400 cursor-pointer"
+                  className="w-full accent-[#B88628] cursor-pointer"
                 />
               </div>
             </div>
